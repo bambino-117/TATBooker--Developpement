@@ -1,0 +1,624 @@
+# 📜 Historique des Modifications - TATBooker
+
+## [V3.0.6] - 2026-07-23 : Fiche Employé Détaillée & Authentification par ID
+
+### ✨ Fonctionnalités
+- **Fiche Détaillée du Personnel** :
+    - Création d'une vue détaillée (`StaffDetail.js`) accessible depuis la liste du personnel, affichant toutes les informations (photo, nom complet, poste, contacts).
+    - Le formulaire de création/édition a été enrichi avec les nouveaux champs (nom complet, téléphone, poste).
+    - Le grand sage en haut de Wu-Tang méditait lorsque l'un des disciples interrompit sa sieste. Affolé, haletant, le disciple s'agenouilla et mit front à terre pour implorer le grand sage de l'aider: "- Grand maître, jean-mi Tcheung s'est coincé les klaouis dans la cuiseuse de riz"
+- **Gestion de l'ID Employé** :
+    - Ajout d'un bouton "Générer" sur la fiche détaillée, réservé au rôle "Company", pour créer un ID Employé unique (`EMP-XXXXXX`).
+    - Ajout d'un bouton "Copier" à côté de l'ID Employé (dans la liste et la fiche détaillée) pour une utilisation rapide.
+- **Authentification Flexible** :
+    - La page de connexion (`splash.js`) accepte désormais le `username` ou l'**ID Employé** comme identifiant pour se connecter.
+
+### 🏗️ Architecture & Backend
+- **`core/services/user_service.py`** :
+    - Création du service pour centraliser la logique métier des utilisateurs.
+    - Ajout de `get_user_by_identifier` pour rechercher un utilisateur par login ou ID Employé.
+    - Ajout de `generate_and_set_employee_id` pour créer et assigner un ID unique de manière sécurisée.
+- **`infra/webapp/handlers/auth_handler.py`** :
+    - La méthode `login` a été mise à jour pour utiliser `get_user_by_identifier`, permettant la connexion flexible.
+    - Nouvel endpoint `generate_employee_id` pour exposer la fonctionnalité de génération d'ID au frontend.
+- **`webapp/js/components/StaffDetail.js`** : Création d'un nouveau composant dédié à l'affichage de la fiche détaillée du personnel.
+
+---
+
+## [V3.0.5] - 2026-07-22 : Journalisation des Actions de Session (Backend)
+
+### ✨ Fonctionnalités
+- **Journalisation des Actions** :
+    - Le `SessionStateService` a été étendu pour gérer une liste d'actions (`session_actions`) en mémoire pour chaque utilisateur.
+    - Une nouvelle méthode `record_action` a été ajoutée pour permettre d'enregistrer une action (type, détails, timestamp) durant la session active.
+    - Lors de la sauvegarde de la session (`save_state`), la liste complète des actions est écrite dans le fichier de session JSON, en plus de l'état de l'interface.
+
+### 🏗️ Architecture & Backend
+- **`core/session_state_service.py`** : Ajout de la logique de gestion du journal d'actions (initialisation, enregistrement, sauvegarde).
+- **`infra/webapp/handlers/session_handler.py`** : Exposition d'un nouvel endpoint `record_action` pour permettre au frontend de notifier le backend des actions utilisateur en temps réel.
+
+---
+
+## [V3.0.4] - 2026-07-21 : Standardisation des Formulaires & Corrections UI
+
+### ✨ Fonctionnalités
+- **Standardisation des Formulaires** :
+    - Le formulaire d'ajout de **prospect** a été entièrement revu pour correspondre au design du formulaire partenaire, offrant une interface plus riche et cohérente.
+    - Le formulaire d'ajout de **membre du personnel** a également été standardisé, améliorant l'ergonomie et la maintenance.
+
+### 🐛 Corrections & Améliorations UX
+- **Correction des Erreurs de Démarrage** : Résolution de plusieurs erreurs `is not a function` en implémentant les méthodes manquantes (`staffTabContent`, `badge`, `showFormModal`) dans `TemplateService.js`.
+- **Correction Fiche Partenaire** : Rétablissement de l'affichage de la modale de détail des partenaires qui ne s'ouvrait plus suite à des incohérences dans `PartnersTab.js`.
+- **Cohérence des Modales** : Uniformisation de l'appel et de la gestion des modales de formulaire à travers l'application.
+
+---
+
+## [V3.0.3] - 2026-07-21 : Refonte Fiche & Formulaire Partenaire
+
+### ✨ Fonctionnalités
+- **Fiche Partenaire (Modale)** :
+    - Refonte visuelle complète avec une mise en page en deux colonnes : image du partenaire à gauche, informations détaillées à droite.
+    - Ajout d'un emplacement pour l'image du partenaire, avec une image par défaut si aucune n'est fournie.
+    - Affichage des nouvelles informations : contact, gérant, TVA, IBAN et SWIFT.
+    - Ajout de boutons "Copier" pour l'IBAN et le SWIFT/BIC pour faciliter les transactions.
+- **Formulaire d'Édition Partenaire** :
+    - Refonte de l'interface avec une disposition en deux colonnes pour une meilleure organisation.
+    - Ajout de nombreux champs : URL de l'image, personne de contact, email, téléphone, nom du gérant, N° TVA, IBAN, SWIFT/BIC, et service de calendrier.
+    - Le bouton "Éditer" sur la fiche partenaire n'est visible que pour le profil "Company".
+- **Upload d'Image** :
+    - Implémentation complète (frontend et backend) de la fonctionnalité d'upload d'image.
+    - Un bouton "Changer l'image" dans le formulaire ouvre une boîte de dialogue pour sélectionner un fichier.
+    - L'image est copiée dans le dossier `assets/uploads/partners` et son chemin est sauvegardé.
+
+### 🐛 Corrections & Améliorations UX
+- **Validation IBAN** : Ajout d'une validation en temps réel du format IBAN dans le formulaire, avec un retour visuel (bordure verte/rouge).
+- **Confirmation de Sauvegarde** : Un message de confirmation ("toast") est désormais affiché après chaque sauvegarde réussie d'un partenaire.
+
+## [V3.0.2] - 2026-07-20 : Journalisation Détaillée & Améliorations UX
+
+### ✨ Fonctionnalités
+- **Journal d'Actions de Session** :
+    - Mise en place d'un système qui enregistre les actions clés de l'utilisateur durant une session (consultation de partenaire, ajout/conversion de prospect).
+    - Les actions sont collectées en temps réel et sauvegardées à la fin de la session.
+- **Consultation Détaillée** :
+    - La modale "Historique des sessions" affiche désormais une icône pour déplier le détail des actions de chaque session.
+    - Les actions sont présentées dans un tableau clair avec heure, type d'action et détails.
+- **Export CSV Enrichi** :
+    - Le nom du fichier d'export CSV suit maintenant le format `[Utilisateur]-WorkSheet-[Date]-[Heure].csv`.
+    - L'export inclut désormais toutes les actions détaillées enregistrées.
+
+### 🐛 Corrections & Améliorations UX
+- **Icône de détail (Partenaires)** : Remplacement de l'icône survolée par une icône de détail (`<i class="fas fa-search-plus"></i>`) fixe et toujours visible dans la première colonne du tableau des partenaires, pour une meilleure découvrabilité et cohérence avec les autres vues.
+
+---
+
+## [V3.0.1] - 2026-07-20 : Amélioration de la Gestion de Session
+
+### ✨ Fonctionnalités
+- **Historique des Sessions** :
+    - Ajout d'un bouton "Consulter" dans les paramètres (`SettingsTab`) pour afficher l'historique des sessions de travail dans une modale.
+    - Les logs sont stockés de manière sécurisée sur le serveur et présentés en lecture seule pour garantir leur intégrité.
+    - Ajout d'un bouton "Exporter en CSV" dans la modale, qui génère un fichier protégé côté serveur.
+    - Pour les administrateurs, la vue de l'historique et l'export CSV incluent une colonne "Utilisateur" pour une supervision complète.
+- **Persistance d'État Étendue** :
+    - L'état du filtre de recherche de l'onglet "Partenaires" est désormais sauvegardé lors de la fin d'une session et restauré automatiquement au redémarrage.
+
+### 🐛 Corrections & Améliorations UX
+- **Compteur de Travail (Dashboard)** : Correction du bouton "Terminer la session" qui devenait non cliquable. Il se réinitialise maintenant correctement en "Démarrer la session", permettant d'enchaîner plusieurs sessions de travail de manière fluide.
+
+---
+
+## [V3.00] - 2026-07-19 : Stabilisation Démarrage & Authentification Web (Session Amazon Q)
+
+
+### 🐛 Corrections Critiques
+- **main_webapp.py** : Suppression de l'import `WebApi` inexistant et de toutes les références à l'ancienne architecture (`AppController` couplé à `WebApi`). Réécriture propre du point d'entrée autour de `AppController` + `Bridge`.
+- **main_webapp.py** : `js_api` désormais passé directement dans `create_window()` — obligatoire dans pywebview 6.x pour que le bridge soit exposé au JS. L'assignation post-création (`window.js_api = ...`) ne fonctionnait pas.
+- **main_webapp.py** : Ajout du `title` manquant dans `create_window()` (argument positionnel obligatoire).
+- **bridge.py** : Ajout de la méthode `register_handler()` manquante. Ajout des méthodes directes `login()`, `getCurrentUser()`, `is_backend_ready()`, `getSetting()` pour les appels directs du splash via `window.pywebview.api`.
+- **bridge.py** : Logique d'appel intelligente dans `execute()` — unpacking kwargs si le payload est un dict, fallback positionnel en cas de `TypeError`.
+- **base_controller.py** : `self._ui` résolu via `getattr(ui_orchestrator, 'ui', ui_orchestrator)` pour accepter un `WebUIDelegate` direct ou un orchestrateur avec `.ui`.
+- **app_controller.py** : Enregistrement du module `settings_service` dans le `ServiceLocator` — requis par `NotificationService` au démarrage.
+- **system_service.py** : Ajout de la méthode `get_root_dir()` manquante, appelée par `SessionStateService`.
+- **validation_service.py** : Ajout du paramètre `url` à `_fetch_json_from_url()` — la fonction était définie sans argument mais appelée avec une URL.
+- **AuthManager.js** : Protection de `bindEvents()` contre les éléments DOM manquants (`#remember-me-v`, `#toggle-password`, `#forgot-password-btn`) — crash silencieux qui bloquait le login.
+- **api.js** : Condition de readiness changée de `getCurrentUser` vers `execute` (plus fiable). Délai de 200ms avant le premier poll pour laisser le proxy pywebview se résoudre.
+- **splash.js** : Appel login robuste avec fallback `execute('auth', 'login', ...)` si `api.login()` échoue. Protection de `updateVersion()` contre un bridge non encore disponible.
+
+### 🏗️ Architecture & Handlers
+- **main_webapp.py** : Enregistrement de `AuthHandler`, `SettingsHandler`, `DashboardHandler`, `PartnerHandler`, `ProspectHandler`, `TourHandler` dans le bridge avec `SessionManager`, `WindowManager` et `AvailabilityService`.
+- **prospect_handler.py** : Réécriture complète — ajout des méthodes `get_prospects()`, `update_status()`, `convert_to_partner()`, `add_prospect()` manquantes. Suppression de la dépendance à `BaseController`.
+- **dashboard_handler.py** : Renommage `get_dashboard_stats()` → `get_stats()` pour correspondre à l'appel JS `dashboard.get_stats`.
+- **settings_handler.py** : Correction de la résolution du `user_id` — les catégories `Company` et `Editor` utilisent toujours `user_id=0`, `Employee` utilise la session courante. Corrige le retour `null` de tous les settings.
+
+### 📋 Résultat
+- Démarrage sans erreur bloquante.
+- Authentification fonctionnelle (login/password via splash).
+- Tous les onglets chargent leurs données : Partenaires (15), Prospects, Tour, Carte, Paramètres, Staff.
+- Dashboard affiche les vraies statistiques.
+- Settings correctement peuplés depuis la base.
+
+---
+
+## [V2.99] - 2026-06-29 : Gestion de Session Persistante (Objectif 70)
+
+### ✨ Fonctionnalités
+- **Gestion de Session (Dashboard)** : Ajout d'un widget de session en bas à gauche du tableau de bord.
+    - **Bouton de Session** : Un bouton "Démarrer la session" qui devient "Terminer la session" une fois la session active.
+    - **Minuteur de Session** : Un chronomètre affiche la durée de la session de travail en temps réel. Il se déclenche à la première action de l'utilisateur (clic, touche) ou manuellement.
+    - **Sauvegarde d'État** : Le clic sur "Terminer la session" sauvegarde l'état de l'interface (onglet actif) dans un fichier de session propre à l'utilisateur via `DashboardHandler`.
+    - **Bouton Quitter** : Un bouton "QUITTER" apparaît après une sauvegarde réussie, permettant de fermer l'application proprement.
+- **Restauration de Session (Login)** : Au moment de la connexion, si un état de session précédent est trouvé, l'application restaure automatiquement l'onglet qui était actif et relance le minuteur.
+
+### 🏗️ Architecture & Backend
+- **DashboardHandler (Infra)** : Création du handler pour gérer les appels API liés au dashboard, notamment `end_session` pour la sauvegarde.
+- **API Bridge (Infra)** : Exposition d'une nouvelle méthode `system.exit_app` pour permettre au frontend de déclencher la fermeture de l'application.
+- **Auth (Frontend)** : La fonction `onLoginSuccess` dans `main_app.js` gère désormais la logique de restauration de session en se basant sur les données retournées par le backend.
+
+# Journal Historique - TATBooker
+
+## [V2.98] - 2026-06-28 : Stabilisation Démarrage & Corrections Runtime
+
+### 🐛 Corrections Critiques
+- **BillingService (Core)** : Résolution du `ModuleNotFoundError: No module named 'weasyprint'` qui bloquait le démarrage. Import de WeasyPrint rendu **paresseux** (lazy import au moment de la génération PDF, pas au chargement du module). Le service démarre sans les bibliothèques système GTK/Pango.
+- **BillingService (Core)** : Correction de la signature du constructeur — accepte désormais un `ServiceLocator`, un `Path`, ou rien (résolution automatique du dossier `assets/templates`).
+- **WindowManager (Infra)** : Résolution du `'bool' object is not callable` au moment de la transition login → fenêtre principale. `window.focus` est un **attribut bool** dans cette version de pywebview, pas une méthode callable. Suppression de l'appel `main_window.focus()` au profit de `bring_to_front()` si disponible.
+- **require_permission (BaseController)** : Résolution de `Contexte d'exécution invalide pour AppController`. Le décorateur cherchait `_ui.current_user_role` sur `WebUIDelegate` qui ne possède pas cet attribut. Ajout d'un **fallback sur le `SessionManager` singleton** pour résoudre le rôle et l'ID utilisateur quand `_ui` ne les expose pas directement.
+
+### 🏗️ Architecture
+- **require_permission** : Le décorateur est désormais compatible avec `AppController` (pas de `_ui_orchestrator`) — l'accès refusé ne génère pas de feedback UI dans ce cas, il log simplement.
+- **BillingService** : Ajout de `_check_weasyprint()` pour une détection unique et mise en cache de la disponibilité de WeasyPrint.
+
+### 📦 Dépendances
+- Installation de `weasyprint==69.0` et ses dépendances (`pydyf`, `tinyhtml5`, `tinycss2`, `cssselect2`, `Pyphen`, `brotli`, `zopfli`). Note : la génération PDF reste **désactivée** tant que GTK/Pango ne sont pas installés sur le système Windows.
+
+---
+
+## [V2.95] - 2026-06-01 : Consolidation Technique & Nettoyage Dette
+
+## [V2.97] - 2026-06-01 : Clôture Objectif 64 (Phase 10)
+
+### 🏗️ Architecture & Refactorisation
+- **Objectif 64 (Phase 1)** : Création de `infra/webapp/session_manager.py`. Implémentation d'un Singleton thread-safe avec `threading.RLock` pour centraliser l'état utilisateur et sécuriser les accès concurrents depuis le bridge.
+- **Objectif 64 (Phase 2)** : Création de `infra/webapp/ui_delegate.py`. Isolation des interactions UI (toasts, barres d'état, dialogues natifs) pour découpler le bridge de l'implémentation technique de la Webview.
+- **Objectif 64 (Phase 2 suite)** : Création de `infra/webapp/window_manager.py`. Isolation de la gestion des fenêtres (Splash, Login, Main) et des transitions post-authentification. Migration de la logique d'affichage et de masquage vers le délégué.
+- **Objectif 64 (Phase 3)** : Création de `infra/webapp/handlers/auth_handler.py`. Migration de la logique de login, logout et récupération de session. Début du dégraissage de `main_webapp.py`.
+- **Objectif 64 (Phase 4)** : Création de `infra/webapp/handlers/settings_handler.py`. Migration de l'intégralité de la gestion des paramètres (lecture, sauvegarde, thèmes, purges RGPD). Intégration de la validation des permissions pour la catégorie Company.
+- **Objectif 64 (Phase 5)** : Création de `infra/webapp/handlers/partner_handler.py`. Migration de la logique métier des partenaires : CRUD, favoris, import de contrats et requêtes de disponibilité.
+- **Objectif 64 (Phase 6)** : Création de `infra/webapp/handlers/prospect_handler.py`. Migration de la gestion CRM (Prospects) : récupération, ajout, mise à jour de statut et conversion en partenaire.
+- **Objectif 64 (Phase 7)** : Création de `infra/webapp/handlers/tour_handler.py`. Migration de la logique du Tour Builder : conflits, aperçus devis, finalisation facture et négociations de prix.
+- **Objectif 64 (Phase 8)** : Création de `infra/webapp/handlers/dashboard_handler.py`. Migration de la collecte des statistiques agrégées et préparation de l'intégration des flux d'activités.
+- **Objectif 64 (Phase 9)** : Transformation de `WebApi` en routeur minimaliste. Purge des imports de services et implémentation de la méthode `execute` pour la distribution générique des appels vers les handlers spécialisés.
+- **Objectif 64 (Phase 10)** : Nettoyage final des stubs (`getMapData`) et sécurisation de la méthode `handle_download_admin_guide` dans `AppController` via le système de permissions.
+- **Traçabilité** : Intégration systématique de logs de débogage et de prints de contrôle dans le cycle de vie de la session et des interactions UI.
+- **Schéma de flux** : alignement parfait avec la refacto en V2.97
+
+### 📋 Pilotage & Roadmap
+- **Consolidation Globale** : Migration intégrale des 52 points de l'inventaire temporaire vers la `roadmap.md` principale.
+- **Structuration Expansion** : Définition des Objectifs 65 (Pipeline Leads), 66 (Workflow Multi-Session) et 67 (Design System & Polissage).
+- **Nettoyage** : Archivage et obsolescence du fichier d'inventaire externe.
+
+### 🏗️ Architecture & Core
+- **Optimisation Architecture API (Obj 60)** : Extraction des mocks vers `api/mocks.js` et suppression de la logique pywebview obsolète dans `api.js` pour alléger le bridge.
+- **Sécurisation Console Diagnostic (Obj 61)** : Remplacement du mécanisme "Easter Egg" par un déclencheur plus formel et sécurisé pour la production.
+- **Cleanup Login Service (Obj 62)** : Suppression définitive de `datas/login_service.py` pour éliminer toute confusion architecturale avec la couche infrastructure.
+- **Unification Permission Services (Obj 63)** : Centralisation de la logique de permission vers `infra/permission_service.py` et suppression des matrices divergentes dans `core/`.
+- **Validation Sécurité & Privacy (Obj 42)** : Finalisation du géo-gating RGPD (Europe/ZA), unification des tables utilisateurs et gestion de l'expiration des accès temporaires.
+
+### 🎨 UI & UX
+- **Retouches de Polissage (Obj 53)** : Vue grille par défaut, fenêtres de détail non-bloquantes (multi-fenêtrage), animations de statistiques et feedback "Remember Me".
+- **Widgets Clearable (Obj 39)** : Implémentation des champs de saisie avec bouton d'effacement rapide et validation visuelle temps réel.
+
+---
+
+## [V2.92] - 2026-05-30 : Sprint Frontend - Nettoyage & Standardisation
+
+## [V2.94] - 2026-05-31 : Stabilisation Dashboard & Synchronisation API Bridge
+
+### 🐛 Corrections Critiques
+- **DashboardTab (Component)** : Correction des erreurs de syntaxe fatales (`SyntaxError`) qui empêchaient le chargement de l'interface principale.
+- **DashboardTab (Robustesse)** : Ajout d'une garde (`if (!stats)`) pour prévenir les erreurs de rendu si l'API retourne des données nulles ou incomplètes.
+- **API Bridge (Frontend)** : Synchronisation des signatures d'appels API dans `webapp/api.js` pour `checkConflicts`, `getTourPreview`, `finalizeTour`, `showSaveFileDialog`, `importContractFile`, `getSecureDocument`.
+- **API Bridge (Backend)** : Implémentation des méthodes manquantes dans `main_webapp.py` pour `checkConflicts`, `get_tour_preview`, `finalize_tour_and_invoice`, `show_save_file_dialog`, `import_contract_file`, `get_secure_document`.
+
+### 📈 Améliorations
+- **Performance** : Le Dashboard est désormais plus résilient aux latences ou erreurs du backend.
+
+## [V2.93] - 2026-05-31 : Refactorisation TourManager & Délégation UI
+
+### 🏗️ Architecture & SoC (Separation of Concerns)
+- **TourManager** : Centralisation complète de la logique métier du tour. Migration des méthodes de vérification de disponibilité, de sélection de partenaires et de navigation d'étape.
+- **TourTab (Component)** : Purge massive de la logique métier. Le composant se limite désormais au rendu HTML et délègue l'intégralité des interactions au `TourManager`.
+- **Pattern Délégation** : Implémentation de la délégation d'événements dans `TourManager.bindTourEvents()` pour la sélection des tuiles partenaires, optimisant les performances et simplifiant le DOM.
+- **Navigation** : Les boutons du stepper appellent désormais directement les méthodes de transition globale de `TourManager`.
+- **Maintenance** : Mise à jour globale de la documentation technique, du guide utilisateur et de l'inventaire des licences pour refléter la version V2.93.
+
+---
+
+### 🎨 UI & UX (Standardisation V2.90)
+- **Pattern d'Événements** : Migration des composants `PartnersTab`, `ProspectsTab` et `StaffTab` vers le pattern `bindEvents`. Suppression radicale des `onclick` inline au profit de `addEventListener`.
+- **Consolidation CSS** : Fusion des styles GED et des modales génériques dans `webapp/styles.css`. Suppression des doublons dans `/css/` et `/js/services/`.
+- **Vestiges** : Retrait définitif du sélecteur de thèmes rotatif (Knob) et suppression des fichiers `patterns.js` et `test_themes.html`.
+- **Splash & Login** : Synchronisation des IDs HTML avec `splash.js` et robustification de la vérification du succès de connexion pour supporter les objets Mock.
+- **Maintenance** : Création et routage du composant `MaintenanceTab` pour l'infrastructure d'Auto-Update.
+- **StateStore** : Ajout du flag `authStatus` pour faciliter le débogage du tunnel d'authentification.
+
+## [V2.91] - 2026-05-28 : Stabilisation Critique & Rétablissement de l'UI
+
+### 🛠 Corrections Majeures (Rétablissement Fenêtre Principale)
+- **UserService (Core)** : Correction de la `KeyError` sur la session (`id` -> `user_id`). C'était le bloqueur principal empêchant l'appel à `_build_main_interface`.
+- **DatabaseManager (Datas)** : Correction du moteur de traduction PostgreSQL (`?` -> `%s`) et complétion du schéma des tables `users` et `partenaires` (colonnes de permissions et favoris manquantes).
+- **PartnerService (Datas)** : Correction des erreurs de syntaxe SQL critiques dans les requêtes `INSERT` et `UPDATE`. Harmonisation de l'ordre des colonnes pour l'import CSV.
+- **ActivityService (Infra)** : Passage de `record_activity` en mode **asynchrone**. Supprime les gels de l'interface causés par l'écriture en base de données sur le thread principal.
+- **ApplicationInitializer (Infra)** : Enregistrement des services manquants (`user_service`, `tour`, `calendar`) dans le `ServiceLocator` pour éviter les exceptions au démarrage.
+- **UIOrchestrator (Infra)** : Correction des appels de méthodes déléguées (`ask_save_as_file`, `ask_open_file`) et sécurisation des accès session via `getattr`.
+- **UIService (Infra)** : Correction de la signature d'import CRM depuis la carte pour correspondre aux requis du `prospect_service`.
+
+### 🏗 Architecture & Infrastructure
+- **Pattern Strategy** : Sécurisation de la couche `datas` avec des null-guards et des try/except systématiques sur les opérations IO.
+- **ConnectivityService** : Implémentation d'un cache d'état réseau pour supprimer le délai de 3s (timeout DNS) lors des appels UI.
+- **ServiceLocator** : Ajout d'une journalisation explicite des enregistrements pour faciliter le diagnostic du bootstrapping.
+- **AdminBackdoor** : Correction de la signature du mode Sudo et sécurisation de la restauration de session administrateur.
+- **Integrations** : Sécurisation de `GoogleMapsService` et `GoogleCalendarService` contre les erreurs réseau et les données de notation manquantes.
+
+### 🧹 Nettoyage & Dette Technique
+- **Neutralisation de Tkinter** : Dépréciation de `CompanyProfileModal` pour éviter les conflits de boucles d'événements avec pywebview.
+- **Standardisation des Logs** : Remplacement de 100% des `print` par `logger` dans les couches `core` et `infra` pour une intégration propre avec la console de diagnostic.
+- **Sécurité (Debug)** : Retrait du mécanisme "Easter Egg" de la console de diagnostic (Objectif 61) en attente d'un trigger plus formel.
+- **Planification API** : Lancement de l'Objectif 60 pour la refactorisation modulaire de `webapp/api.js`.
+- **Dépollution** : Identification et mise au rebut des doublons `datas/login_service.py` et `integrations/calendar_service.py`.
+
+### 📈 Optimisations
+- **Caching** : Implémentation d'un cache mémoire dans `SettingsService` et `LicenseService` pour accélérer le chargement des préférences au boot.
+- **PricingLogic** : Correction des imports et ajout de fallbacks robustes pour le calcul de la haute saison.
+- **Maintenance** : Passage des purges de données (partenaires supprimés, UBO) en threads d'arrière-plan via `SystemService`.
+
+---
+
+## [V2.90] - 2026-05-20 : Architecture Lean & Splash/Auth V2
+- **Migration SoC** : Séparation stricte entre `infra` (système), `core` (métier) et `datas` (persistance).
+- **Nouveau Splashscreen** : Implémentation du timer de sécurité 6s et du moteur de progression fluide.
+
+
+## [V2.90] - 2026-05-20 : Orchestration Lean & Robustesse UI
+**Log Compression** :
+- **Architecture Lean (Obj 59)** :
+    - {Controller: Transformation d'AppController en pur orchestrateur}
+    - {Convergence Web (Obj 57): Autonomie 100% Webview et pipeline de conversion Prospects}
+    - {Services: Extraction massive vers +10 services via ServiceLocator}
+    - {Security: Implémentation de `EncryptionService` (AES-128 Fernet) pour conformité UBO/RGPD} 
+    - {Refacto-JS (Obj 58): Extraction massive de `app.js` vers managers spécialisés (Session, Theme, Tour, Auth, Settings)}
+    - {Availability: Nouveau service `AvailabilityService` avec support mondial (Holidays/Working days via `workalendar`)}
+    - {ServiceLocator: Centralisation et unification de l'accès aux services (pattern DI)}
+    - {UIDelegate: Abstraction totale des interactions UI (Confirm, Notify, File Dialogs) pour compatibilité Web/Native}
+    - {System: Migration de la validation OpenSSL vers `cryptography` native (Indépendance OS)}
+    - {UI: Nouveau moteur de détection de conflits légaux et bouton de rafraîchissement synchrone dans la modale partenaire}
+    - {Managers: Migration physique de tous les managers vers `webapp/js/managers/`}
+    - {Splash: Orchestration du Splashscreen (6s timer, progression fluide, transition vers login)}
+    - {Auth: Gestion du "Remember Me" (toggle UI, transmission backend, redirection directe si session active)}
+
+## [V2.88-V2.89] - 2026-05-13 : Bugfix Session & Stabilité
+**Log Compression** :
+- **DB-Fix** : Correction du crash PostgreSQL au démarrage (Bypass automatique vers SQLite).
+- **JS-Fix** : Résolution des `ReferenceError` via l'export global (`window.*`) des Managers et Tabs (Prospects, Partners, Modals).
+- **Thread-Safety** : Généralisation de `run_on_main_thread` pour sécuriser les retours asynchrones vers l'UI.
+- **Compatibility** : Correction des paramètres Pywebview (`private_storage_path`) et du formatage des devises dans le Dashboard.
+
+## [V2.87] - 2026-05-07 : Améliorations Webapp & Industrialisation
+**Log Compression** :
+- **Webapp Core** :
+    - `NotificationManager.js` pour les Toasts (remplace messagebox Tkinter).
+    - `GlobalStore.js` pour la synchronisation d'état (thème, permissions, logs, updates).
+    - `LogService.js` pour l'affichage des logs techniques dans l'UI.
+    - `TemplateService.js` pour les templates HTML réutilisables et fragments (FormTab).
+    - Refactorisation des composants JS en modules ES (`import/export`) et suppression des expositions globales.
+    - Correction des erreurs de syntaxe JS (`partnersTab.js`, `tourTab.js`).
+- **Infrastructure** : (V2.86)
+    - `main.py` mis à jour pour `pywebview` (serveur web intégré, bridge `WebApi` avec `getDashboardStats`, `getPartners`, `getProspects`, `getSetting`, `saveSetting`, `resetSettings`, `getCurrentUser`, `toggleFavoritePartner`, `checkConflicts`, `finalize_tour_and_invoice`, `show_save_file_dialog`, `show_open_file_dialog`, `checkForUpdates`, `applyUpdate`).
+    - `SettingsTab.js` implémenté pour la gestion des devises et du mode discret.
+    - `js_syntax_validator.py` intégré pour la validation JS au démarrage.
+    - `UpdateService.js` et `MaintenancePage.js` pour l'UI de l'auto-updater.
+## [V2.85] - 2026-05-05 : Phase Web & Refonte Visuelle
+**Log Compression** :
+- **Bridge** : {ApiService: OK, MockMode: OK, Py-JS-Sync: OK}
+- **UI** : {Thème-Persistance: OK, Icons-Outline: OK, Flash-Fix: OK}
+- **Core** : {Settings-Save: OK, App-Init-Bugfix: OK, Auth-Rename: OK}
+
+## [V2.84] - 2026-05-04 : Automatisation OSM (Obj. 41)
+**Log Compression** :
+- **OSM** : {SearchService: OK, Nominatim-API: OK, Overpass-API: OK}
+- **UI/UX** : {MapTab-Refonte: OK, Export-DB: OK, CRM-Coupling: OK}
+
+## [V2.83] - 2026-04-25 : Sécurité & Trust
+**Log Compression** :
+- **Infra** : {Certutil-Auto: OK, OpenSSL-Check: OK, Identity-Final: OK}
+- **Build** : {Sign-Workflow: OK, PS-Scripts-Unification: OK}
+
+## [V2.80-V2.82] - 2026-04-24 : Certification & Polissage
+**Log Compression** :
+- **Security** : {PFX-Automation: OK, Binary-Signature: OK, Metadata-Fix: OK}
+- **UI/UX** : {OSM-Default: OK, Dynamic-Types: OK, LabeledEntryGroup: OK}
+- **Validation** : {Geo-Gating: OK, Rights-Expiration: OK}
+## [HOTFIX] - 2026-04-24 : Debug Amazon Q
+**Log Compression** :
+- **DB** : {Auto-Migrations: OK, Unification-Users-Table: OK}
+- **UI** : {Connectivity-Service: OK, Unicode-cp1252-Fix: OK, Widget-Kwargs-Filtering: OK}
+- **Core** : {Recommendation-Type-Cast: OK, Reference-Fixes-FormTab: OK}
+
+## [V2.79] - 2026-04-24 : Privacy & Compliance (Obj. 48)
+**Log Compression** :
+- **Security** : {RBAC-JSON-Permissions: OK, Time-Based-Access: OK, Geo-Gating-EU: OK}
+- **Workflow** : {Presence-Engine: OK, Access-Request-Flow: OK, Audit-Trail-Rights: OK, Auto-Absent-Hook: OK}
+
+## [V2.78] - 2026-04-24 : Résilience UI
+**Log Compression** :
+- **Robustness** : {Error-Boundaries-Tabs: OK, BadgeService: OK}
+
+## [V2.74-V2.77] - 2026-04-23 : Masse & Maintenance (Obj. 47)
+**Log Compression** :
+- **Actions** : {Bulk-Type-Change: OK, Bulk-Delete: OK, Bulk-Export-JSON: OK, Undo-Toast: OK}
+- **Maintenance** : {Auto-Purge-30d: OK, DB-Vacuum-Logic: OK}
+
+## [V2.70-V2.73] - 2026-04-23 : Standardisation & Compatibilité
+**Log Compression** :
+- **Widgets** : {ValidatedEntry: OK, TagEntry: OK, ClearableWidgets: OK}
+- **Compatibility** : {UISymbols-Service: OK, Unicode-Glyphs-Migration: OK}
+- **Services** : {Validation-Centralization: OK, Connectivity-Ping-DNS: OK, Interface-Tab-Cleanup: OK}
+
+## [V2.69] - 2026-04-23 : Cycle de Vie des Contrats (Obj. 40 & 46)
+**Log Compression** :
+- **UX** : {Renewal-Button: OK, Direct-Flow-From-Details: OK}
+- **Core** : {Contract-Status-Decoration: OK, Alert-Badge: OK}
+- **Data** : {Dict-Uniformization-View: OK, Tile-Service-Coupling: OK, ContractService-Creation: OK, SQL-Migration-Contract-Fields: OK}
+
+## [V2.68] - 2026-04-23 : Visualisation UX des Contrats (Obj. 46)
+**Log Compression** :
+- **UI** : {Contract-Badges-Integration: OK, Dynamic-Status-Calculation: OK}
+
+## [V2.67] - 2026-04-23 : Pivot Map & Cycle de Vie des Contrats (Obj. 45, 46)
+**Log Compression** :
+- **Core** : {TourService-State-Buffering: OK, ContractService-Parser-Robust: OK, AppController-Map-Coupling: OK}
+- **UI** : {MapTab-Refonte-Panning: OK, Discovery-Panel: OK, TourTab-Buffer-Consumption: OK, Context-Badge: OK}
+- **Data** : {SQL-Migration-Contract-Columns: OK}
+- **Workflow** : {Auto-Validate-Location: OK, CRM-Map-Import: OK}
+- **UX** : {Confirmation-Dialog-Tour: OK}
+- **Security** : {Duplicate-Modal-Prevention: OK}
+
+## [V2.66] - 2026-04-22 : Console Diagnostic & Corrections
+**Log Compression** :
+- **UI** : {Debug-Console-Duplicate-Folding: OK, Search-Bar: OK, Navigation-Controls: OK, Ctrl+L/Ctrl-F-Shortcuts: OK}
+- **Services** : {activity_service-Log-Filtering: OPTIMIZED}
+- **Core** : {Dev-Mode-License-Bypass: OK, Session-Timeout-Extended: OK}
+- **Security** : {Premium-Upgrade-Incentive: OK}
+- **Bugfixes** : {map_tab-Import-Fix: FIXED, threading-NameError: FIXED, execute_query-Commit-Arg: FIXED, SQL-Alter-Table: FIXED, set_status-Bootstyle-Fix: FIXED}
+
+## [V2.65] - 2026-04-21 : Sécurité, Licences & Pivot Map (Obj. 31, 43, 44, 45)
+**Log Compression** :
+- **Build** : {SignTool-Automation: OK, RFC-3161-Timestamp: OK}
+- **Security** : {Binary-Integrity-Checks: OK, RBAC-MANAGE_TEAM: OK, HMAC-SHA256-License: OK}
+- **Core** : {license_service-Creation: OK, Seat-Quota-Blocking: OK}
+- **UI** : {MapTab-Search-Bar: OK, Maps-Redirect: OK}
+- **Scripts** : {initialize_license-py: OK}
+
+## [V2.64] - 2026-04-21 : Planification Stratégique & Compliance (Obj. 43-52)
+**Log Compression** :
+- **Roadmap** : {Pre-Beta-Expansion: DONE, Post-Release-Strategy: DONE, Prompts-Cleaning: CLEANED}
+- **Documentation** : {README-Security-Pillars: UPDATED, GUIDE_UTILISATEUR-SHA256: UPDATED}
+- **Estimation** : {Pre-Beta-Remaining-Work: CALCULATED}
+
+## [V2.63] - 2026-04-20 : Ergonomie Administrative (Obj. 36)
+**Log Compression** :
+- **UI** : {Add-Manager-Button: OK, Add-Collab-Button: OK, Employee-Modal-Shortcut: OK, Calendar-Placeholder: OK}
+- **Settings** : {calendar_buffer-Param: OK}
+
+## [V2.62] - 2026-04-20 : Orchestration & Certificat (Obj. 37, 31)
+**Log Compression** :
+- **Infra** : {AppController-Startup-Sequence: REFACT, Redundant-Calls-Removed: CLEANED}
+- **Build** : {Self-Signed-PFX-Generation: OK}
+
+## [V2.60-V2.61] - 2026-04-20 : Auto-fill & Multi-Search (Obj. 25)
+**Log Compression** :
+- **Integrations** : {Google-Maps-Places-API: OK, Bing-Search-Coupling: OK}
+- **Core** : {Address-Normalization: OK}
+- **UI** : {FormTab-Search-Button: OK, AppController-Handle-Search: OK}
+
+## [V2.58-V2.59] - 2026-04-20 : Intégration Web & Durcissement Console
+**Log Compression** :
+- **Debug** : {Console-Timeout-Reduction: OK}
+- **UI** : {Google-Search-Integration: OK}
+
+## [V2.57] - 2026-04-20 : Cycle d'Impersonnalisation (Obj. 33)
+**Log Compression** :
+- **Core** : {AppController-Sudo-Methods: OK}
+- **UI** : {Dashboard-Right-Click-Sudo: OK, Dashboard-CA-Refresh: FIXED}
+
+## [V2.56] - 2026-04-20 : Renforcement Intégrité (Obj. 18)
+**Log Compression** :
+- **Security** : {check_system_integrity-Audit-Log: OK, INTEGRITY_ALERT-Trigger: OK}
+
+## [V2.55] - 2026-04-20 : Nettoyage & Refactoring (Obj. 24)
+**Log Compression** :
+- **UI** : {interface-py-Cleanup: CLEANED, Obsolete-Comments-Removed: CLEANED}
+
+## [V2.54] - 2026-04-20 : Expansion Open Data (Obj. 25)
+**Log Compression** :
+- **Core** : {open_data_service-Creation: OK}
+- **Data** : {Kaggle-CSV-Parser: OK}
+
+## [V2.53] - 2026-04-20 : IA & Recommandations (Obj. 30)
+**Log Compression** :
+- **Core** : {recommendation_service-UCB1: OK}
+- **UI** : {TourTab-Intelligent-Sorting: OK, Dynamic-Badges: OK}
+
+## [V2.52] - 2026-04-20 : Cycle de vie des Mots de Passe (Obj. 35)
+**Log Compression** :
+- **UI** : {forced_password_change_modal: OK}
+- **Security** : {Password-Complexity-Validation: OK}
+
+## [V2.51] - 2026-04-20 : Connectivité Offline (Obj. 28)
+**Log Compression** :
+- **Core** : {availability_request_service: OK, Token-Engine: OK}
+
+## [V2.50] - 2026-04-20 : Sécurisation & Permissions (Obj. 29)
+**Log Compression** :
+- **DB** : {Users-Schema-Migration: OK, permissions_json-Added: OK}
+- **Security** : {login_service-Temp-Password: OK}
+- **UI** : {Force-Password-Change-Interceptor: OK}
+
+## [V2.49] - 2026-04-20 : Migration Modale Équipe (Obj. 36)
+**Log Compression** :
+- **UI** : {employee_management_modal-Creation: OK, Real-Time-Validation: OK}
+
+## [V2.48] - 2026-04-20 : Onboarding Wizard (Obj. 32)
+**Log Compression** :
+- **UI** : {onboarding_wizard_modal: OK, Forced-3-Steps-Flow: OK}
+- **Team** : {Employee-Creation-Integrated: OK}
+
+## [V2.47] - 2026-04-20 : Profil Entreprise & Modales (Obj. 26)
+**Log Compression** :
+- **UI** : {company_profile_modal: OK}
+- **Services** : {settings_service-Persistence: OK}
+
+## [V2.46] - 2026-04-19 : Phase Ultra-Lean - Dépollution Totale (Obj. 34-37)
+**Log Compression** :
+- **Infra** : {AppController-Integration: MIGRATED, interface-py-Proxy-Removal: CLEANED}
+- **UI** : {ui_factory-Creation: OK, Modals-Migration: MIGRATED}
+- **Services** : {Geo-Detection-Refactor: REFACT, Calendar-Sync-Orchestration: REFACT}
+
+## [V2.45] - 2026-04-19 : Encapsulation et Découplage Final (Obj. 34)
+**Log Compression** :
+- **Infra** : {activity_service-Migration: MIGRATED, image_service-Async: MIGRATED, ShortcutManager-F1: MIGRATED}
+- **Services** : {validation_service-Geo: REFACT, partner_service-Import: REFACT, calendar_service-Sync: REFACT}
+- **UI** : {ThemeManager-EasterEggs: MIGRATED, AppBoboRecrute-Logic-Reduction: CLEANED, Dead-Proxy-Code: CLEANED}
+
+## [HOTFIX] - 2026-04-19 : Session de Correction de Bugs (Post-Diagnostic)
+**Log Compression** :
+- **Bugfixes** : {settings_service-signature: FIXED, settings_mgr-NameError: FIXED, disponibilites-Init: FIXED, currency-labels-refresh: FIXED, set_status-Tkinter-Error: FIXED}
+- **Debug** : {debug_console-injection: FIXED, Toplevel-title-collision: FIXED, Publisher-Subscription-Cleanup: FIXED}
+
+## [FIN DE PHASE 1] - 2026-04-19 : Consolidation Terminée
+**Log Compression** :
+- **Core** : {PEP-484-Compliance: DONE, PEP-257-Documentation: DONE}
+
+## [V2.42] - 2026-04-19 : Validation Temporelle Dynamique (Obj. 24.7)
+**Log Compression** :
+- **Core** : {get_housing_date_range: IMPL}
+- **Workflow** : {Make-a-Tour-Dates-Sync: DONE}
+
+## [V2.40-V2.41] - 2026-04-19 : Status Network & Threading (Obj. 24.5-24.6)
+**Log Compression** :
+- **UX** : {Network-Status-Temporization: OK}
+- **Security** : {threading-Lock-Integrity: OK}
+- **Quality** : {PEP-484-Type-Hinting: OK, PEP-257-Docstrings: OK}
+
+## [V2.37-V2.39] - 2026-04-19 : Branding & Documentation Standardisée
+**Log Compression** :
+- **Quality** : {PEP-484-Integration: DONE, PEP-257-Systematic: DONE}
+- **Finance** : {InvoiceService-Typing: DONE, Dynamic-Currency-Formatting: OK}
+- **PDF** : {Logo-Integration: OK, Legal-Info-Injection: OK}
+
+## [V2.34-V2.36] - 2026-04-19 : Flexibilité Fiscale & Monétaire (Obj. 24.3)
+**Log Compression** :
+- **Finance** : {VAT-Migration-Dynamic: OK, VAT-Fallback-15: OK, Pricing-Round-Precision: OK}
+- **Refactoring** : {InvoiceService-Magic-Index-Removal: CLEANED, TourService-Dict-Access: CLEANED}
+
+## [V2.32-V2.33] - 2026-04-19 : Console Diagnostic & Refactoring (Obj. 24.1, 36)
+**Log Compression** :
+- **UI** : {debug_console-Component: IMPL, Log-Level-Filter: OK, Markdown-Export: OK, Safe-Query-Engine: OK}
+- **Refactoring** : {SoC-Debug-Console: DONE, Type-Hinting-Generalization: DONE}
+- **Infra** : {AppController-LowLevel-Config: MIGRATED}
+
+## [V2.30-V2.31] - 2026-04-17/18 : Découplage Majeur & Pipeline Commercial (Obj. 24, 34)
+**Log Compression** :
+- **CRM** : {Lead-Status-Introduction: OK, DB-Prospects-Schema: MIGRATED}
+- **Architecture** : {interface-py-Massive-Cleanup: CLEANED, PartnerService-Migration: MIGRATED, ValidationService-Migration: MIGRATED}
+- **Core** : {TourService-clear_session: OK, Dynamic-Location-Generation: OK}
+- **Testing** : {Non-Regression-Tests: CREATED}
+
+## [V2.28-V2.29] - 2026-04-16 : Immersion Thématique & Archivage (Obj. 21, 22, 24)
+**Log Compression** :
+- **UI** : {Themes-Miami-Vice: DONE, Themes-Afrika-Springbok: DONE, ThemeService-Migration: MIGRATED}
+- **Quality** : {Magic-Index-Removal: CLEANED, Obj-1-20-Historization: DONE}
+
+## [V2.26-V2.27] - 2026-04-15/16 : Sécurité, Administration, Dashboard (Obj. 14, 18, 19, 20)
+**Log Compression** :
+- **Security** : {SecurityService-Chiffrement: OK, AdminBackdoorService-Sudo: OK, DebugConsoleService-Safe-Query: OK}
+- **Infra** : {setup_env-Script: CREATED, FallbackServer-Flask: OK, Integrity-Checks-Boot: OK}
+- **Dashboard** : {CA-Stats-Integration: OK, Performance-by-Employee: OK, InvoiceService-Audit: OK}
+
+## [V2.22-V2.25] - 2026-04-15 : Intelligence Contextuelle & Moteurs
+**Log Compression** :
+- **UI/UX** : {Dynamic-F1-Help: OK, Geo-Detection-IP: OK, Validation-Engine-Import: OK}
+- **Finance** : {VAT-Configurable: OK, Invoice-Logo-Support: OK}
+- **Data** : {CSV-Import-Validation: OK}
+
+## [V2.19-V2.21] - 2026-04-15 : Design System & Audit (Obj. 11 Phase D)
+**Log Compression** :
+- **UI** : {theme_service-padding-centralization: REFACT, settings_tab-hardcode-cleanup: CLEANED, Labelframe-Accent-Border: IMPL}
+- **Security** : {INTEGRITY_ALERT-Audit: OK, setup_env-Interactive: OK}
+- **Bugfixes** : {Canvas-Visibility: FIXED, Resize-Sync: FIXED}
+
+## [V2.16-V2.18] - 2026-04-15 : Améliorations UX & Pipeline
+**Log Compression** :
+- **UI** : {Easter-Egg-Animation: OK, Special-Theme-Async-Images: OK, Prospects-Table-Last-Contact: OK}
+- **Pipeline** : {DB-Prospects-Schema-Update: OK}
+
+## [V2.13-V2.15] - 2026-04-15 : Immersion Visuelle & Easter Eggs (Obj. 11)
+**Log Compression** :
+- **UI** : {theme_service-special-effects: IMPL, Long-Click-Detection: OK, Button-Pulse-Animation: OK}
+- **Integrations** : {Calendar-Async-Sync: OK, Drag-Drop-ICS: OK}
+- **Security** : {Google-API-Check: OK}
+
+## [V2.10] - 2026-04-15 : CRM & Reporting Financier (Obj. 14, 17)
+**Log Compression** :
+- **CRM** : {ProspectsTab-Creation: OK, prospect_service-Creation: OK, Prospect-to-Partner-Migration: OK, Semantic-Line-Coloring: OK}
+- **Finance** : {invoice_service-Creation: OK, Pricing-Service-Centralization: OK, Multi-Currency-Converter: OK, Mass-Price-Recalc: OK, Invoice-History-Dashboard: OK}
+- **Core** : {tour_service-Persistence: OK, PDF-Export: OK, Smart-Conflict-Notifications: OK}
+- **Scripts** : {list_tours-py: CREATED}
+
+## [V2.8] - 2026-04-13 : Finalisation Structurelle & Debug UI
+**Log Compression** :
+- **Architecture** : {Domain-Migration: MIGRATED, ui-components-Standardization: REFACT}
+- **UI** : {Theme-Button-Visibility: FIXED, Dynamic-Typography: OK}
+- **Bugfixes** : {Login-Grid/Pack-Conflict: FIXED, ttkb-Widget-Constructor: FIXED, Relative-Imports: FIXED, import_data-missing: FIXED}
+
+## [V2.7] - 2026-04-13 : Planification Industrielle
+**Log Compression** :
+- **Roadmap** : {Architecture-Migration-Plan: DEFINED}
+
+## [V2.6] - 2026-04-13 : Refactorisation Structurelle & Orchestration
+**Log Compression** :
+- **Infra** : {AppController-Creation: IMPL, Dependency-Injection: IMPL}
+- **Services** : {PermissionService-RBAC: IMPL, PricingService-Logic: IMPL, PDF-Service-Integration: IMPL, ActivityService-File-Mgmt: IMPL}
+- **Refactoring** : {interface-py-Cleanup: CLEANED, sqlite3-Row-Migration: REFACT}
+
+## [V2.5] - 2026-04-13 : Intelligence Métier & Sécurité Avancée
+**Log Compression** :
+- **Security** : {Security-Logging-Violations: OK, Audit-Trail-Partners: OK, Admin-Auto-Provisioning: OK, Backup-Config-JSON: OK, Export-JSON-Catalogue: OK}
+- **Core** : {tour_service-Extraction: OK, pricing_logic-Seasonality: OK, Round-Precision-System: OK}
+- **UI** : {Top-Booking-Badge: OK, Password-Visibility-Toggle: OK, Remember-Me-Checkbox: OK, DB-Restore-Logic: OK}
+- **UX** : {Login-Error-Status: OK, DateEntry-Integration: OK}
+
+## [V2.4] - 2026-04-12 : Gestion End-to-End (Objectif 5)
+**Log Compression** :
+- **UI** : {Grid-Gallery-View-Toggle: IMPL, Real-Time-Filters: IMPL, Scrollable-Container: IMPL}
+
+## [V2.3] - 2026-04-12 : Ergonomie & UX (Objectif 3)
+**Log Compression** :
+- **UI** : {Detail-Modal-Star-Rating: IMPL, Price-Clarity-UI: IMPL}
+
+## [V2.2] - 2026-04-12 : Synchronisation Temps Réel & Intelligence Calendrier
+**Log Compression** :
+- **Bugfixes** : {Threading-Main-Loop-Crash: FIXED, Missing-UI-Methods: FIXED, SQL-Log-Deadlock: FIXED}
+- **Integrations** : {Hybrid-Calendar-Sync: IMPL, Overlap-Detection: IMPL}
+- **UI** : {Toast-Conflict-Alerts: IMPL, DateEntry-Auto-Check: IMPL}
+
+## [V2.1] - 2026-04-12 : Refactorisation Majeure & Industrialisation
+**Log Compression** :
+- **Architecture** : {ui_components-Modularization: MIGRATED, services-Dedicated-Modules: MIGRATED}
+- **Security** : {RBAC-Profiles: IMPL, SHA256-Authentication: IMPL, Copy-Paste-Blocking: IMPL}
+- **UI** : {ThemeManager-ttkbootstrap: IMPL, Easter-Egg-Africa: IMPL, Unified-Status-Bar: IMPL, Async-Image-Loading: IMPL}
+- **Data** : {Pricing-Engine: IMPL, Currency-Converter: IMPL, Auto-Backup-System: IMPL}
+- **Bugfixes** : {Recursion-Log-Crash: FIXED, ttkb-Style-Init: FIXED}
+---
+*Dernière mise à jour : 25 avril 2026 - Migration vers Workspace TATDatas*

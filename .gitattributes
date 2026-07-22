@@ -1,0 +1,35 @@
+# Configuration Git/GitHub pour un diff lisible et stable
+
+# Documentation et scripts
+*.md diff=markdown
+*.txt text
+*.sql diff=sql
+*.py diff=python
+*.json diff=json
+*.yaml diff=yaml
+*.yml diff=yaml
+*.html diff=html
+*.css diff=css
+*.js diff=javascript
+
+# Normalisation des fins de ligne
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+
+# Fichiers binaires
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.db binary
+*.sqlite binary
+*.pfx binary
+*.pem binary
+*.key binary
+*.exe binary
+*.dll binary

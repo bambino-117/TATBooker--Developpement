@@ -1,0 +1,123 @@
+/* assets/templates/common/templatedoc.css */
+/*
+Ce fichier définit le style de base pour TOUS les documents PDF exportés par l'application.
+*/
+@font-face {
+    font-family: 'Inter';
+    src: url('../../fonts/Inter-Regular.ttf'); /* Chemin relatif depuis le dossier 'common' */
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: #333;
+    margin: 0;
+    padding: 0;
+
+    /* L'image de fond est appliquée ici pour tous les documents */
+    background-image: url('../../images/quote_background.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+/* --- Structure générale et marges --- */
+.page-wrapper {
+    /* Applique une marge intérieure pour que le contenu ne touche pas les bords,
+       surtout si l'image de fond est chargée. */
+    padding: 2cm;
+}
+
+/* --- Blocs de structure principaux --- */
+header {
+    /* Style pour l'en-tête (logo, infos société) */
+    /* Exemple: display: flex; justify-content: space-between; */
+}
+
+main {
+    /* Style pour le corps principal du document */
+    margin-top: 2cm;
+    margin-bottom: 2cm;
+}
+
+footer {
+    /* Style pour le pied de page (mentions légales, etc.) */
+    /* WeasyPrint permet de fixer le footer en bas de chaque page */
+    position: fixed;
+    bottom: 1cm;
+    left: 2cm;
+    right: 2cm;
+    text-align: center;
+    font-size: 9px;
+    color: #888;
+}
+
+/* --- Blocs de données (zones éditables) --- */
+.company-info {
+    /* Style pour le bloc d'infos de TA société */
+}
+
+.client-info {
+    /* Style pour le bloc d'infos client */
+}
+
+.document-details {
+    /* Style pour les détails du document (N° devis, date, etc.) */
+    text-align: right;
+}
+
+/* --- Tableau des articles --- */
+table.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1cm;
+}
+
+.items-table th, .items-table td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+.items-table th {
+    background-color: #f2f2f2;
+}
+
+/* --- Zone de signature --- */
+.signature {
+  /* ATTENTION : Le positionnement absolu en pixels est fragile.
+     Si le contenu au-dessus change de hauteur, ce bloc ne sera plus aligné.
+     Il est préférable de l'intégrer dans le flux normal du document. */
+  background-color: rgb( 255, 255, 255 );
+  position: absolute;
+  left: 74px;
+  top: 1131px;
+  width: 913px;
+  height: 178px;
+  z-index: 21;
+}
+
+/* --- Zone de texte principale --- */
+.texte {
+  /* ATTENTION : Le positionnement absolu en pixels est fragile.
+     Il est préférable d'utiliser des marges et du padding
+     dans le flux normal du document via .page-wrapper. */
+  background-color: rgb( 255, 255, 255 );
+  position: absolute;
+  left: 74px;
+  top: 379px;
+  width: 913px;
+  height: 735px;
+  z-index: 22;
+}
+
+/* --- Zone de Titre --- */
+.Titre {
+  /* ATTENTION : Le positionnement absolu en pixels est fragile. */
+  background-color: rgb( 255, 255, 255 );
+  position: absolute;
+  left: 74px;
+  top: 291px;
+  width: 913px;
+  height: 67px;
+  z-index: 23;
+}

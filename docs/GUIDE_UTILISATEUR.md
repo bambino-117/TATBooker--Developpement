@@ -1,0 +1,186 @@
+# Guide Utilisateur - TATBooker
+
+## 📑 Sommaire
+1. Présentation de l'application
+2. Installation et lancement
+3. Connexion et rôles utilisateur
+4. Structure de l'interface
+5. Gestion des disponibilités
+6. Gestion des données et Tarification
+7. Sécurité et Confidentialité
+8. Architecture et Fiabilité
+9. Résolution de problèmes
+
+## 1. Présentation de l'application
+
+TATBooker est une solution de gestion centralisée des disponibilités touristiques et de création de parcours. L'application permet de gérer les partenaires (hôtels, activités), de détecter les conflits de réservation, de créer et sauvegarder des tours, et de piloter la tarification.
+L'interface utilisateur est désormais une application web moderne (HTML/CSS/JS) intégrée dans une fenêtre native grâce à Pywebview.
+
+### Fonctions principales
+- Gestion des partenaires et du catalogue de disponibilités.
+- Assistant "Make a Tour" pour construire des parcours cohérents.
+- Détection des conflits de disponibilité.
+- Authentification multi-rôles (`Admin`, `Company`, `Editor`, `Employee`).
+- Calcul de prix dynamique avec marge agence et arrondi intelligent.
+- Gestion multi-devises (EUR, ZAR, etc.).
+- Journal d'audit des actions utilisateur.
+- Mode discret pour masquer les informations sensibles.
+- Moteur de recommandation intelligent (UCB1).
+
+## 2. Installation et lancement
+
+### Prérequis
+- Python 3.10 ou plus récent.
+- `pip` installé.
+- Optionnel : un environnement virtuel Python.
+
+### Installation
+1. Ouvrir un terminal dans le dossier du projet.
+2. Installer les dépendances :
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Créer le fichier de configuration :
+   ```bash
+   python scripts/setup_env.py
+   ```
+   Ce script génère :
+   - le fichier `.env`
+   - la clé de chiffrement `secret.key`
+   - le fichier de contrôle d'intégrité `.env.hash`
+
+4. (Optionnel) Ajouter des partenaires de démonstration :
+   ```bash
+   python scripts/insert_fictitious_partners.py
+   ```
+
+### Démarrage de l'application
+
+Lancer l'application principale (ceci ouvrira la fenêtre de l'interface web) :
+```bash
+python main_webapp.py
+```
+
+### Initialisation automatique
+- Au premier lancement, l'application crée automatiquement la base de données SQLite `tatbooker.db` et les tables nécessaires.
+- Si aucun compte `admin` n'existe encore, un compte administrateur par défaut est initialisé avec :
+  - `username` : `admin`
+  - `password` : `root`
+
+## 3. Connexion et rôles utilisateur
+
+TATBooker utilise un système d'authentification avec rôles :
+- `Admin` : accès total.
+- `Company` : gestion de l'entreprise et des ressources.
+- `Editor` : modification des contenus et des partenaires.
+- `Employee` : accès métier limité.
+
+### Demande d'accès temporaire (One-Time Access)
+Les profils `Employee` peuvent solliciter un accès ponctuel aux onglets verrouillés (Partenaires/Prospects) via un bouton dédié dans les paramètres. Le profil `Company` reçoit une notification pour valider une session d'accès éphémère.
+
+Chaque rôle détermine l'accès aux sections, aux actions de tarification et aux données sensibles.
+
+## 4. Structure de l'interface
+
+L'interface est organisée autour de plusieurs onglets principaux.
+
+### 4.1 Partenaires
+- Affiche les partenaires enregistrés et leurs informations.
+- Permet de filtrer et trier par localité, prix, type, hashtags, etc.
+- Donne accès aux détails de contact, localisation, tarifs et disponibilité.
+- **Gestion Documentaire** : Possibilité d'attacher le scan du contrat signé (PDF/Image). L'accès au document est restreint selon le rôle et la zone géographique.
+- **Open Data** : Possibilité d'importer des datasets externes (Kaggle) via le service dédié.
+
+### 4.2 Tour
+- Assistant de création de parcours étape par étape.
+- Sélectionne les logements, activités et dates.
+- Vérifie la cohérence des plannings et des disponibilités.
+- **Smart Ranking** : Les partenaires sont triés par un algorithme IA (UCB1) qui alterne entre les succès passés et les nouveaux prestataires (Badges "Nouveau" ou "Suggéré").
+
+### 4.3 Paramètres
+- Configure les paramètres de l'application et de l'entreprise.
+- Gère les devises, profils utilisateur, thèmes et préférences.
+- Active le mode discret pour masquer les colonnes sensibles.
+
+### 4.4 Dashboard
+- Affiche les statistiques et les éléments de suivi métier.
+- Regroupe les informations administratives et les alertes.
+
+## 5. Gestion des disponibilités et synchronisation
+
+### Synchronisation des calendriers
+- L'application peut connecter des services de calendrier externes.
+- Les intégrations sont gérées par les modules `integrations/google_calendar.py`, `integrations/outlook_calendar.py` et `integrations/ics_service.py`.
+- Les synchronisations sont déclenchées depuis l'interface.
+
+### Détection des conflits
+- Le système analyse les plages horaires et signale les chevauchements.
+- Les conflits sont affichés visuellement pour aider à la décision.
+
+## 8. Architecture et Fiabilité
+
+TATBooker repose sur une architecture **Service-Oriented (SOA)** garantissant une stabilité maximale :
+- **Thread-Safety** : Toutes les opérations lourdes s'exécutent en arrière-plan sans jamais figer l'interface utilisateur.
+- **Indépendance OS** : La vérification de la sécurité (certificats) est intégrée nativement, ne nécessitant plus l'installation d'outils tiers comme OpenSSL en cours d'exécution.
+- **Orchestration Centralisée** : Le `ServiceLocator` assure que toutes les parties de l'application travaillent sur les mêmes données en temps réel.
+
+## 6. Gestion des données
+
+### Ajouter ou modifier un partenaire
+- Utiliser le formulaire dédié pour renseigner les informations du partenaire.
+- Vérifier les champs obligatoires : nom, type, contact, localité, tarifs.
+
+### Tarification
+- Le prix public et le prix TAT sont calculés selon la marge agence.
+- Les conversions de devises sont gérées en temps réel dans les formulaires.
+- Le système prend en charge l'arrondi intelligent pour les tarifs finaux.
+
+### Tables supplémentaires
+- `scripts/setup_prospects_db.py` : crée la table `prospects` pour le suivi commercial.
+- `scripts/setup_tours_db.py` : crée la table `tours_valides` pour persister les parcours.
+
+## 7. Sécurité et confidentialité
+
+### Mode discret
+- Permet de masquer les colonnes financières en présentation.
+- Utile pour partager l'écran sans exposer les marges ou les coûts internes.
+
+### Protection des Données et Géo-gating
+- **Localisation Europe** : Si l'utilisateur est détecté en zone Europe, certaines fonctionnalités de visibilité (statuts employés, scans de contrats) sont automatiquement restreintes ou soumises à une journalisation renforcée pour respecter la confidentialité (RGPD).
+- **Intégrité Documentaire** : Chaque contrat importé fait l'objet d'un calcul d'empreinte numérique (SHA256). Toute modification manuelle du fichier sur le disque sera détectée et signalée.
+
+### Intégrité du fichier `.env`
+- Le fichier `.env` est vérifié au démarrage pour détecter toute modification non autorisée.
+- Si la vérification échoue, l'application affiche une alerte et bloque l'accès.
+
+### Cycle de vie des comptes
+- Les administrateurs peuvent créer des comptes avec mots de passe temporaires.
+- L'application intercepte la connexion pour forcer la définition d'un mot de passe robuste (8+ car., 1 chiffre).
+
+## 8. Résolution de problèmes courants
+
+### L'application ne démarre pas
+- Vérifier que Python 3.10+ est installé.
+- Vérifier que les dépendances sont installées : `pip install -r requirements.txt`.
+- Exécuter `python scripts/setup_env.py` avant `main_webapp.py` si `.env` est absent.
+- Consulter les messages d'erreur affichés dans le terminal.
+
+### Les données n'apparaissent pas
+- Vérifier la présence du fichier `tatbooker.db` dans la racine du projet.
+- Relancer `python scripts/insert_fictitious_partners.py` pour charger des exemples.
+- Vérifier que `database_manager.py` a bien initialisé les tables.
+
+### Les images ou logos ne se chargent pas
+- Vérifier les chemins de fichiers et les URL utilisés.
+- L'interface utilise un chargement asynchrone pour réduire les blocages.
+
+## 9. Support et documentation
+
+- `README.md` : documentation d'installation et d'architecture.
+- `roadmap.md` : suivi des développements et des priorités.
+- `organisation du dossier.md` : description de la structure du projet.
+- `fonctions_repertoire.md` : inventaire des fonctions Python et des modules.
+
+---
+
+*Guide utilisateur mis à jour le 31 mai 2026 par Boris Vermaelen (TATDatas).*

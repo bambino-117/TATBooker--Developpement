@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        console.log("[UI] index.html: Début du chargement de l'interface...");
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TATBooker Webapp</title>
+    <link rel="icon" href="assets/logo_tat_coloured.png" type="image/png">
+    <!-- Leaflet CSS (Updated integrity hash) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Leaflet JS (Updated integrity hash) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Correctif FOUC Immédiat : Applique le thème avant le rendu du body
+        (function() {
+            const theme = localStorage.getItem('tat_theme') || 'light';
+            if (theme === 'dark') {
+                document.documentElement.classList.add('theme-dark');
+            }
+        })();
+        console.log("[UI] index.html: Dépendances CSS et Leaflet chargées.");
+    </script>
+</head>
+<body>
+    <div class="app-container init-hidden">
+        <!-- Zone principale -->
+        <main class="main-content">
+            <header class="top-bar glass-aero">
+                <div class="brand">
+                    <img src="assets/logo_tat_coloured.png" alt="Logo TAT" class="logo-img">
+                    <span class="logo-text">TATBooker</span>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile" id="user-display"></div>
+                    <div class="status-indicator">
+                        <span id="connection-status">Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Barre d'onglets -->
+            <nav class="nav-menu tab-bar fade-in">
+                <div class="nav-item active" data-tab="dashboard">Dashboard</div>
+                <div class="nav-item" data-tab="partners">Partenaires</div>
+                <div class="nav-item" data-tab="prospects">Prospects</div>
+                <div class="nav-item" data-tab="tour">Make a Tour</div>
+                <div class="nav-item" data-tab="map">Carte</div>
+                <div class="nav-item" data-tab="settings" data-perm="ACCESS_SETTINGS">Paramètres</div>
+                <div class="nav-item" data-tab="staff" data-perm="ACCESS_STAFF">Staff</div>
+            </nav>
+            
+            <section id="app-viewport" class="content-area glass-aero fade-in">
+                <!-- Les pages seront injectées ici -->
+            </section>
+
+            <!-- Barre d'état (Footer) -->
+            <footer class="status-bar glass-aero">
+                <div class="status-left">
+                    <div class="status-selector" style="margin-right: 15px;">
+                        <select id="user-status-select" class="glass-aero" onchange="App.updateUserStatus(this.value)" style="padding: 2px 8px; font-size: 0.75rem; border-radius: 4px; cursor: pointer;">
+                            <option value="En travail">🟢 En travail</option>
+                            <option value="En pause">🟡 En pause</option>
+                            <option value="Absent">🔴 Absent</option>
+                        </select>
+                    </div>
+                    <img id="network-activity" src="assets/detector_status_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" style="display: none; width: 20px; height: 20px; margin-right: 10px; vertical-align: middle;">
+                    <span id="status-message">Prêt</span>
+                </div>
+                <div class="status-right" id="footer-info">
+                    <div class="theme-knob-container" style="display: inline-block; position: relative; margin-right: 15px; vertical-align: middle;">
+                        <button id="global-theme-toggle-btn" class="btn-icon theme-toggle-outline" 
+                                onclick="ThemeManager.toggleTheme()" 
+                                title="Changer le thème">
+                            🌙
+                        </button>
+                    </div>
+                    <button class="btn-icon" onclick="Router.navigateTo('settings')" title="Ouvrir le Journal" style="margin-right: 10px; vertical-align: middle;">
+                        <img src="assets/event_note_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" style="width: 20px; height: 20px;">
+                    </button>
+                    <span id="sudo-badge" style="display: none; color: var(--status-error); margin-right: 15px; font-weight: bold;">[MODE SUDO]</span>
+                    <span id="session-timer">Session: --:--</span>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Conteneur pour les notifications Toasts -->
+    <div id="toast-container"></div>
+
+    <script src="api/mocks.js"></script>
+    <script src="api.js"></script>
+    <script src="js/store/stateStore.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/services/uiService.js"></script>
+    <script src="js/services/router.js"></script>
+    <script src="app.js"></script>
+    <script src="js/services/TemplateService.js"></script>
+    <script src="js/services/modalService.js"></script>
+    <script src="js/components/dashboardTab.js"></script>
+    <script src="js/components/partnersTab.js"></script>
+    <script src="js/components/staffTab.js"></script>
+    <script src="js/components/prospectsTab.js"></script>
+    <script src="js/components/mapTab.js"></script>
+    <script src="js/components/settingsTab.js"></script>
+    <script src="js/components/tourTab.js"></script>
+    <script src="js/components/formTab.js"></script>
+    <script src="js/managers/NotificationManager.js"></script>
+    <script src="js/managers/SessionManager.js"></script>
+    <script src="js/managers/ThemeManager.js"></script>
+    <script src="js/managers/TourManager.js"></script>
+    <script src="js/managers/SettingsManager.js"></script>
+    <script src="js/managers/PartnerManager.js"></script>
+    <script src="js/managers/ProspectManager.js"></script>
+    <script src="js/managers/AuthManager.js"></script>
+    <script src="js/components/maintenanceTab.js"></script>
+    <script src="main_app.js"></script>
+    <script>
+        console.log("[UI] index.html: Parsing DOM terminé, scripts applicatifs injectés.");
+        // Initialisation de l'application principale
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('[UI] DOMContentLoaded: Initialisation de MainApp');
+            if (window.MainApp) {
+                MainApp.init();
+            }
+        });
+    </script>
+</body>
+</html>

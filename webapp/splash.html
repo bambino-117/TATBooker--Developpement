@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TATBooker - Connexion</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="splash.css">
+</head>
+<body>
+    <div id="splash-container">
+        <div class="splash-card">
+
+            <!-- ANCRE -->
+            <div class="splash-image-anchor">
+
+                <div class="progress_bar_empty"></div>
+                <div class="Logs"></div>
+
+                <div class="hero-copy anchored">
+                    <h2>Connexion requise</h2>
+                    <p>Authentifiez-vous pour accéder à votre tableau de bord.</p>
+                </div>
+
+                <!-- LOGIN PANEL -->
+                <div class="login-panel">
+                    <input id="login-user" class="login-input" type="text" placeholder="User">
+                    <div class="password-container">
+                        <input id="login-pass" class="login-input" type="password" placeholder="Password">
+                        <button id="keyboard-trigger" class="keyboard-trigger" title="Ouvrir le clavier virtuel">⌨</button>
+                    </div>
+                    <button id="login-btn" class="login-button">➔ </button>
+                </div>
+                
+                <div id="login-error" class="login-error"></div>
+
+                <span id="splash-version">v…</span>
+
+                <div class="splash-footer anchored">
+                    <span>© 2026 TATDatas</span>
+                </div>
+
+            </div>
+
+            <!-- CONTENU ORIGINAL -->
+            <div class="splash-content">
+
+                <div class="progress-block">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="splash-progress"></div>
+                    </div>
+                </div>
+            </div>
+
+            
+
+        </div>
+    </div>
+    <script src="api.js"></script>
+    <script src="js/managers/AuthManager.js"></script>
+    <script src="splash.js"></script>
+</body>
+</html>

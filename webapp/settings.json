@@ -1,0 +1,11 @@
+{
+    "liveServer.settings.port": 5501,
+    "liveServer.settings.multiRootWorkspaceName": "tatbooker-app",
+    "liveServer.settings.NoBrowser": true,
+    "auto-run-command.rules": [
+        {
+            "command": "extension.liveServer.goOnline",
+            "condition": "always"
+        }
+    ]
+}

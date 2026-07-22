@@ -1,0 +1,211 @@
+TATBooker - Inventaire des Licences Logiciel
+-------------------------------------------
+Ce document recense les licences des bibliothèques tierces identifiées dans le code source de TATBooker.
+Dernière mise à jour : 15 Juin 2026 (Migration WebApp PyWebview + Scripts d'installation blindés)
+
+1. Python Standard Library (tkinter, sqlite3, logging, datetime, os, hashlib, typing, shutil, re, sys, threading, random, math, json, urllib)
+   Source : Noyau Python
+   Licence : PSF License (Python Software Foundation)
+
+2. ttkbootstrap (Interface utilisateur & thèmes Miami/Africa)
+   Source : https://github.com/israel-dryer/ttkbootstrap
+   Licence : MIT License
+
+3. ReportLab (Génération de PDF : Factures & Itinéraires)
+   Source : https://www.reportlab.com/
+   Licence : BSD License
+
+4. Pillow (Traitement d'images, logos & chargement asynchrone)
+   Source : https://python-pillow.org/
+   Licence : HPND License (Historical Permission Notice and Disclaimer)
+
+5. Flask (Moteur du serveur de secours / FallbackServer)
+   Source : https://flask.palletsprojects.com/
+   Licence : BSD-3-Clause License
+
+6. Requests (Téléchargement de logos distants via URL)
+   Source : https://requests.readthedocs.io/
+   Licence : Apache License 2.0
+
+7. Google API Python Client (Intégration Google Calendar)
+   Source : https://github.com/googleapis/google-api-python-client
+   Licence : Apache License 2.0
+
+8. O365 / Microsoft Graph (Intégration Outlook Calendar)
+   Source : https://github.com/O365/python-o365
+   Licence : Apache License 2.0
+
+9. Cryptography (Sécurité, chiffrement secrets & intégrité .env)
+   Source : https://cryptography.io/
+   Licence : Apache License 2.0 / BSD 3-Clause
+
+10. TkinterDnD2 (Support Drag & Drop pour fichiers .ics)
+    Source : https://github.com/pmgagne/tkinterdnd2
+    Licence : MIT License (Wrapper)
+
+11. kagglehub (Téléchargement et gestion de datasets Open Data)
+    Source : https://github.com/Kaggle/kagglehub
+    Licence : Apache License 2.0
+
+12. pywebview (Interface utilisateur Web native & Bridge Python/JS)
+    Source : https://github.com/r0x0r/pywebview
+    Licence : BSD-3-Clause License
+
+13. BeautifulSoup4 (Extraction de données et parsing HTML - Pipeline ATB)
+    Source : https://www.crummy.com/software/BeautifulSoup/
+    Licence : MIT License
+
+14. Bottle (Serveur HTTP léger pour pywebview)
+    Source : https://bottlepy.org/
+    Licence : MIT License
+
+15. Blinker (Signaux et événements pour Flask)
+    Source : https://github.com/pallets-eco/blinker
+    Licence : MIT License
+
+16. Certifi (Certificats SSL/TLS racines Mozilla)
+    Source : https://github.com/certifi/python-certifi
+    Licence : MPL-2.0 (Mozilla Public License 2.0)
+
+17. CFFI (Foreign Function Interface pour Python)
+    Source : https://cffi.readthedocs.io/
+    Licence : MIT License
+
+18. Charset-normalizer (Détection automatique de l'encodage des caractères)
+    Source : https://github.com/Ousret/charset_normalizer
+    Licence : MIT License
+
+19. Click (CLI framework pour Python)
+    Source : https://click.palletsprojects.com/
+    Licence : BSD-3-Clause License
+
+20. CLR Loader (Chargement du Common Language Runtime .NET)
+    Source : https://github.com/pythonnet/clr-loader
+    Licence : MIT License
+
+21. Colorama (Support multi-plateforme pour texte coloré terminal)
+    Source : https://github.com/tartley/colorama
+    Licence : BSD-3-Clause License
+
+22. Google Auth HTTPLib2 (Transport HTTP pour Google Auth)
+    Source : https://github.com/googleapis/google-auth-library-python-httplib2
+    Licence : Apache License 2.0
+
+23. Google Auth OAuth2Lib (Authentification OAuth2 pour Google)
+    Source : https://github.com/googleapis/google-auth-library-python-oauthlib
+    Licence : Apache License 2.0
+
+24. Google APIs Common Protos (Protocoles communs Google)
+    Source : https://github.com/googleapis/python-api-common-protos
+    Licence : Apache License 2.0
+
+25. HTTPLib2 (Client HTTP complet)
+    Source : https://github.com/httplib2/httplib2
+    Licence : MIT License
+
+26. IDNA (Support internationalisé des noms de domaine)
+    Source : https://github.com/kjd/idna
+    Licence : BSD-3-Clause License
+
+27. ItsDangerous (Signature sécurisée de données)
+    Source : https://github.com/pallets/itsdangerous
+    Licence : BSD-3-Clause License
+
+28. Jinja2 (Moteur de templates Python)
+    Source : https://palletsprojects.com/p/jinja/
+    Licence : BSD-3-Clause License
+
+29. Kaggle SDK (SDK officiel pour l'API Kaggle)
+    Source : https://github.com/Kaggle/kaggle-api
+    Licence : Apache License 2.0
+
+30. MarkupSafe (Échappement sécurisé de chaînes HTML/XML)
+    Source : https://github.com/pallets/markupsafe
+    Licence : BSD-3-Clause License
+
+31. MSAL (Microsoft Authentication Library)
+    Source : https://github.com/AzureAD/microsoft-authentication-library-for-python
+    Licence : MIT License
+
+32. OAuthLib (Framework OAuth générique)
+    Source : https://github.com/oauthlib/oauthlib
+    Licence : BSD-3-Clause License
+
+33. Packaging (Gestion de versions et dépendances Python)
+    Source : https://github.com/pypa/packaging
+    Licence : Apache License 2.0 / BSD-2-Clause
+
+34. Proto-plus (Wrapper Pythonique pour Protocol Buffers)
+    Source : https://github.com/googleapis/proto-plus-python
+    Licence : Apache License 2.0
+
+35. Protobuf (Protocol Buffers de Google)
+    Source : https://github.com/protocolbuffers/protobuf
+    Licence : BSD-3-Clause License
+
+36. Proxy Tools (Gestion de proxies HTTP)
+    Source : https://github.com/onyxfish/proxy-tools
+    Licence : MIT License
+
+37. PyASN1 (Implémentation ASN.1 en Python)
+    Source : https://github.com/pyasn1/pyasn1
+    Licence : BSD-2-Clause License
+
+38. PyASN1 Modules (Modules ASN.1 pour PKIX, X.509, etc.)
+    Source : https://github.com/pyasn1/pyasn1-modules
+    Licence : BSD-2-Clause License
+
+39. PyCParser (Parseur C en pur Python)
+    Source : https://github.com/eliben/pycparser
+    Licence : BSD-3-Clause License
+
+40. PyJWT (JSON Web Tokens pour Python)
+    Source : https://github.com/jpadilla/pyjwt
+    Licence : MIT License
+
+41. PyParsing (Framework de parsing Python)
+    Source : https://github.com/pyparsing/pyparsing
+    Licence : MIT License
+
+42. Python-DateUtil (Extensions puissantes pour datetime)
+    Source : https://github.com/dateutil/dateutil
+    Licence : Apache License 2.0 / BSD-3-Clause
+
+43. Python-DotEnv (Gestion variables d'environnement depuis .env)
+    Source : https://github.com/theskumar/python-dotenv
+    Licence : BSD-3-Clause License
+
+44. PythonNET (Intégration Python/.NET)
+    Source : https://github.com/pythonnet/pythonnet
+    Licence : MIT License
+
+45. PyYAML (Parser et émetteur YAML)
+    Source : https://github.com/yaml/pyyaml
+    Licence : MIT License
+
+46. Requests-OAuthLib (Authentification OAuth pour Requests)
+    Source : https://github.com/requests/requests-oauthlib
+    Licence : ISC License
+
+47. Six (Compatibilité Python 2/3)
+    Source : https://github.com/benjaminp/six
+    Licence : MIT License
+
+48. SoupSieve (Sélecteurs CSS pour BeautifulSoup)
+    Source : https://github.com/facelessuser/soupsieve
+    Licence : MIT License
+
+49. TQDM (Barres de progression pour boucles Python)
+    Source : https://github.com/tqdm/tqdm
+    Licence : MIT License / MPL-2.0
+
+-------------------------------------------
+Notes de conformité juridique :
+
+- Toutes les licences listées sont compatibles avec une utilisation commerciale
+- Les licences Apache 2.0 et MIT permettent modification et redistribution
+- Les notices de copyright originales sont préservées dans les modules installés
+- TATBooker respecte les clauses de redistribution des licences tierces
+- Aucune bibliothèque GPL/AGPL n'est utilisée (pas de contrainte copyleft)
+
+Pour toute question juridique : legal@tatbooker.com

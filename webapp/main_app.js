@@ -1,0 +1,129 @@
+const MainApp = {
+    async init() {
+        console.log('[MainApp] Démarrage de l’application principale.');
+        try {
+            // Sécurité : Attendre que le bridge API soit prêt avant de vérifier l'utilisateur
+            if (window.ApiService && typeof window.ApiService.init === 'function') {
+                await window.ApiService.init();
+            }
+
+            await ThemeManager.init();
+            await SessionManager.init();
+
+            // Utilisation de l'ApiService plutôt que pywebview direct pour plus de robustesse
+            if (window.ApiService) {
+                const user = await ApiService.getCurrentUser();
+                console.log('[MainApp] Utilisateur courant récupéré:', user);
+                if (user) {
+                    this.showApp(user);
+                }
+            } else {
+                console.log('[MainApp] Mode navigateur détecté, affichage de l’application invitée');
+                this.showApp({ username: 'Invité', role: 'Employee', permissions: [] });
+            }
+        } catch (error) {
+            console.error('[MainApp] Erreur d’initialisation :', error);
+        }
+    },
+
+    /**
+     * Lie les clics sur les onglets au Router
+     */
+    bindEvents() {
+        console.log('[MainApp] Liaison des événements de navigation.');
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const tabId = item.getAttribute('data-tab');
+                if (window.Router) {
+                    window.Router.navigateTo(tabId);
+                }
+            });
+        });
+    },
+
+    showApp(user = {}) {
+        console.log('[MainApp] showApp() appelé avec:', user);
+
+        // Feedback technique : confirmation du chargement des données (Obj 55)
+        if (window.UiService) {
+            UiService.setStatus("DB: rôle utilisateur vérifié et chargé.", "success");
+        }
+
+        const normalizedUser = {
+            id: user.id ?? null,
+            username: user.username || 'Utilisateur',
+            role: user.role || 'Employee',
+            permissions: Array.isArray(user.permissions) ? user.permissions : []
+        };
+
+        if (window.StateStore) {
+            window.StateStore.state.currentUser = normalizedUser;
+            window.StateStore.state.activeTab = 'dashboard';
+            console.log('[MainApp] StateStore mis à jour avec l’utilisateur courant:', normalizedUser);
+        }
+
+        if (window.UiService) {
+            UiService.applyPermissions(); // Une seule fois suffit après mise à jour du Store
+        }
+
+        const appContainer = document.querySelector('.app-container');
+        if (appContainer) {
+            appContainer.classList.remove('init-hidden');
+            console.log('[MainApp] Conteneur principal révélé (.init-hidden retiré)');
+        }
+
+        const userDisplay = document.getElementById('user-display');
+        if (userDisplay) {
+            userDisplay.textContent = normalizedUser.username;
+        }
+
+        if (window.pywebview?.api?.show_main_window) {
+            try {
+                const result = window.pywebview.api.show_main_window();
+                console.log('[MainApp] show_main_window() retourné:', result);
+            } catch (error) {
+                console.error('[MainApp] Erreur lors de l’appel show_main_window():', error);
+            }
+        }
+
+        this.bindEvents();
+        console.log('[MainApp] Routage vers le Dashboard...');
+
+        if (window.Router && typeof window.Router.navigateTo === 'function') {
+            window.Router.navigateTo('dashboard');
+        }
+    }
+};
+
+window.MainApp = MainApp;
+
+window.onLoginSuccess = (user) => {
+    console.log('[MainApp] onLoginSuccess() appelé par Python avec les données de session:', user);
+
+    const previousState = user.previous_state;
+
+    if (previousState) {
+        console.log(`[App] Restauration de la session précédente.`, previousState);
+
+        // Stocker les états de filtre restaurés pour que les onglets puissent les utiliser
+        if (previousState.partnerFilter) {
+            StateStore.state.restoredPartnerFilter = previousState.partnerFilter;
+        }
+        
+        // Affiche l'application principale
+        MainApp.showApp(user);
+        
+        // Puis navigue vers l'onglet sauvegardé et démarre le minuteur
+        setTimeout(() => { // Léger délai pour s'assurer que l'UI est prête
+            if (previousState.activeTab) {
+                UiService.showToast(`Reprise de la session sur l'onglet ${previousState.activeTab}.`, "info");
+                Router.navigateTo(previousState.activeTab);
+            }
+            DashboardTab.startSessionTimer();
+        }, 100);
+
+    } else {
+        // Comportement par défaut : nouvelle session, affichage normal
+        MainApp.showApp(user);
+    }
+};

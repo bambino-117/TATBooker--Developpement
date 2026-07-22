@@ -1,0 +1,311 @@
+:root {
+    color-scheme: dark;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    height: 100vh;
+    width: 100vw;
+    background: transparent;
+    color: #f4f4f7;
+}
+
+body {
+    overflow: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+#splash-container {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.splash-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    overflow: hidden;
+    background-image: url('assets/splash.png');
+    background-repeat: no-repeat;
+    background-size: 75vh;
+    background-position: center center;
+}
+
+.splash-image-anchor {
+    position: absolute;
+    width: 75vh;
+    height: 75vh;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    z-index: 1;
+}
+
+.splash-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.splash-content {
+    position: absolute;
+    width: 100%;
+    height: 110%;
+    display: flex;
+    flex-direction: column;
+    justify-content: normal;
+    align-items: center;
+    z-index: 2;
+    padding: 0;
+    pointer-events: none;
+}
+.hero-copy.anchored {
+    position: absolute;
+    left: 13%;
+    top: 72%;
+    width: 54.7%;
+    text-align: center;
+    z-index: 10;
+}
+
+.hero-copy {
+    max-width: 600px;
+    text-align: center;
+    color: #fff;
+}
+
+.hero-copy h2 {
+    margin: 0 0 5px;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+}
+
+.hero-copy p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: rgba(244, 244, 247, 0.88);
+}
+
+.progress-block {
+    margin-top: 8px;
+    width: min(100%, 620px);
+}
+
+.progress-label {
+    font-size: 0.82rem;
+    color: rgba(244, 244, 247, 0.72);
+    margin-bottom: 5px;
+}
+
+.progress-bar {
+    position: absolute;
+    left: 35.4%;
+    top: 76.8%;
+    width: 34.7%;
+    height: 0.6%;
+    background-color: rgb(251, 255, 255);
+    border-radius: 999px;
+    z-index: 3;
+}
+
+.progress-fill {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(79, 157, 255, 0.95), rgba(10, 99, 255, 0.92));
+    border-radius: inherit;
+    transition: width 0.18s ease-out;
+}
+
+.Logs {
+    position: absolute;
+    left: 15.2%;
+    top: 91.2%;
+    width: 82.3%;
+    height: 3.29%;
+    background-color: rgba(49, 48, 48, 0.778);
+    border-radius: 0.35vh;
+    z-index: 7;
+}
+
+.login-panel {
+    position: absolute;
+    left: 15.2%;
+    top: 85%;
+    width: 82.3%;
+    display: flex;
+    gap: 8px;
+    padding: 0px;
+    background: transparent;
+    border: none;
+    align-items: center;
+    z-index: 10
+}
+
+.password-container {
+    position: relative;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.password-container .login-input {
+    width: 100%;
+    padding-right: 45px;
+}
+
+.keyboard-trigger {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 35px;
+    height: 35px;
+    border: none;
+    background: rgba(62, 143, 255, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
+}
+
+.keyboard-trigger:hover {
+    background: rgba(62, 143, 255, 0.4);
+    color: #fff;
+    transform: translateY(-50%) scale(1.05);
+}
+
+.login-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e8f1ff;
+}
+
+.login-input {
+    width: 200px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 10px;
+    font-size: 0.9rem;
+    background: transparent;
+    color: #111;
+    flex-grow: 1;
+}
+
+.login-input::placeholder {
+    color: rgba(17, 24, 39, 0.56);
+}
+
+.login-button {
+    width: 60px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, #3e8fff, #0b6bff);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.login-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px rgba(11, 107, 255, 0.28);
+}
+
+.forgot-password-button {
+    background: transparent; border: none; color: var(--text-dim); font-size: 0.75rem; cursor: pointer; padding: 0; text-decoration: underline; opacity: 0.8;
+    text-align: center;
+}
+
+.login-error {
+    min-height: 1.5rem;
+    color: #ffbeb9;
+    font-size: 0.92rem;
+}
+
+#splash-version {
+    position: absolute;
+    left: 95%;
+    top:37%;
+    font-size: 1.2vh;
+    border: 1px solid rgba(0, 51, 255, 0.75);
+    color: rgba(255, 255, 255, 0.75);
+    z-index: 10;
+}
+
+.splash-footer.anchored {
+    position: absolute;
+    left: 15.2%;
+    top: 35%;
+    font-size: 1vh;
+    color: #ffffff8e;
+    display: flex;
+    z-index: 10;
+}
+
+/* Écrans moyens (laptops 13", tablettes paysage) */
+@media (max-width: 1200px) {
+    #splash-container {
+        height: 130vh;
+        width: 130vw;
+    }
+
+    .splash-card {
+        width: 120%;
+        height: 120%;
+    }
+}
+
+/* Écrans petits (tablettes portrait, smartphones grands) */
+@media (max-width: 900px) {
+    #splash-container {
+        height: 180vh;
+        width: 180vw;
+    }
+
+    .splash-card {
+        width: 170%;
+        height: 170%;
+    }
+}
+
+/* Smartphones */
+@media (max-width: 600px) {
+    #splash-container {
+        height: 220vh;
+        width: 220vw;
+    }
+
+    .splash-card {
+        width: 210%;
+        height: 210%;
+    }
+}

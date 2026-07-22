@@ -1,0 +1,9 @@
+repos: []
+# Semgrep is disabled locally to avoid repeated rule refreshes in VS Code
+# and prevent the workspace from stalling.
+# Previous configuration:
+#   - repo: https://github.com/semgrep/semgrep
+#     rev: v1.72.0
+#     hooks:
+#       - id: semgrep
+#         args: ["--config", "auto", "--error"]

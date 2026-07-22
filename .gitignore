@@ -1,0 +1,83 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+
+# --- TATBooker : Secrets & Sécurité (CRITIQUE) ---
+.env
+.env.*
+!.env.example
+!.env.sample
+.env.hash
+secret.key
+service_account.json
+bobo_recrute.pfx
+certs/
+*.pfx
+*.pem
+*.key
+*.crt
+
+# --- TATBooker : Données locales & runtime ---
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+tatbooker.db
+cache/
+logs/
+backups/
+archive/
+core/
+tmp/
+temp/
+*.log
+*.tmp
+*.bak
+
+# --- Données spécifiques du projet ---
+# Contrats et logos uploadés ne doivent pas être versionnés
+data/contracts/
+data/logos/*
+!data/logos/.gitkeep
+# V3.0.3: Ajout des images de partenaires
+assets/uploads/
+# V3.0.1: Exports CSV de sessions
+exports/
+
+# --- Build / packaging ---
+dist/
+build/
+*.spec
+*.egg-info/
+
+# --- Fichiers obsolètes de l'ancienne architecture (à supprimer si présents) ---
+/core.js
+/offline.js
+/index.js
+/main_webapp.py
+/recommendation_service.py
+/session_manager.py
+/staff_controller.py
+/update_handler.py
+/version.py
+
+# --- IDE & Système ---
+.vscode/
+.idea/
+.history/
+.dependencygraph/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# --- Fichiers temporaires racine JS ---
+/*.js
+!webapp/**/*.js
+!scripts/**/*.js
