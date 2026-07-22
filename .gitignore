@@ -33,7 +33,6 @@ cache/
 logs/
 backups/
 archive/
-core/
 tmp/
 temp/
 *.log
@@ -60,7 +59,6 @@ build/
 /core.js
 /offline.js
 /index.js
-/main_webapp.py
 /recommendation_service.py
 /session_manager.py
 /staff_controller.py
