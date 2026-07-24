@@ -1,5 +1,4 @@
 import datas.database_manager as db_mgr
-import infra.activity_service as activity_srv
 import logging
 import json
 
@@ -43,33 +42,60 @@ def get_setting(categorie, cle, user_id=0):
     if cache_key in _settings_cache:
         return _settings_cache[cache_key]
 
+    # Cas spécifique pour la journalisation des employés (contrôle granulaire)
+    if categorie == 'Employee' and cle == 'log_level':
+        # 1. Chercher un paramètre spécifique à l'employé
+        val_specifique = get_setting_direct(categorie, cle, user_id)
+        if val_specifique is not None:
+            return val_specifique
+        # 2. Si non trouvé, on continue pour hériter du paramètre global de la compagnie
+
     # Par défaut, on utilise l'ID de l'utilisateur fourni
     effective_user_id = user_id
 
     # Logique de résolution de l'ID effectif
-    res = db_mgr.execute_query("SELECT role, creator_id FROM users WHERE id = ?", (user_id,), fetch=True)
-    if res:
-        role, creator_id = res[0]
-        # Les employés héritent des paramètres 'Company' de leur créateur (maître)
-        if role == "Employee" and categorie == "Company":
-            effective_user_id = creator_id or 0
-            logger.debug(f"Héritage Settings : User {user_id} (Employee) lit '{cle}' depuis Master {effective_user_id}")
-        # Les autres rôles lisent les paramètres globaux (user_id=0) pour les catégories non-spécifiques à l'utilisateur
-        elif role in ("Admin", "Company", "Editor") and categorie in ("Company", "Editor", "UI_State"):
-            effective_user_id = 0
+    # Vérifier d'abord si la table users existe (éviter crash au démarrage)
+    try:
+        res = db_mgr.execute_query("SELECT role, creator_id FROM users WHERE id = ?", (user_id,), fetch=True)
+        if res:
+            role, creator_id = res[0]
+            # Les employés héritent des paramètres 'Company' de leur créateur (maître)
+            if role == "Employee" and categorie == "Company":
+                effective_user_id = creator_id or 0
+                logger.debug(f"Héritage Settings : User {user_id} (Employee) lit '{cle}' depuis Master {effective_user_id}")
+            # Les autres rôles lisent les paramètres globaux (user_id=0) pour les catégories non-spécifiques à l'utilisateur
+            elif role in ("Admin", "Company", "Editor") and categorie in ("Company", "Editor", "UI_State"):
+                effective_user_id = 0
+    except Exception as e:
+        # Si la table n'existe pas encore (démarrage), on continue avec user_id par défaut
+        logger.debug(f"[SETTINGS] Table users non disponible au démarrage : {e}")
+        pass
 
-    query = "SELECT valeur FROM configuration WHERE categorie = ? AND cle = ? AND user_id = ?"
-    result = db_mgr.execute_query(query, (categorie, cle, effective_user_id), fetch=True)
-    val = result[0][0] if result else None
+    val = get_setting_direct(categorie, cle, effective_user_id)
     
     # 2. Mise en cache
     _settings_cache[cache_key] = val
     
-    logger.debug(f"Settings Get : {categorie}.{cle} (User {user_id}) -> {val}")
+    logger.debug(f"Settings Get : {categorie}.{cle} (User {user_id}, Effective {effective_user_id}) -> {val}")
     return val
+
+def get_setting_direct(categorie, cle, user_id):
+    """Récupère une valeur de configuration sans logique d'héritage (utilisé en interne)."""
+    query = "SELECT valeur FROM configuration WHERE categorie = ? AND cle = ? AND user_id = ?"
+    try:
+        result = db_mgr.execute_query(query, (categorie, cle, user_id), fetch=True)
+        val = result[0][0] if result else None
+        return val
+    except Exception as e:
+        # Si la table n'existe pas encore (démarrage), retourner None
+        logger.debug(f"[SETTINGS] Table configuration non disponible : {e}")
+        return None
 
 def save_setting(categorie, cle, valeur, user_id=0):
     """Enregistre ou met à jour un paramètre (Upsert)."""
+    # Lazy import pour casser la dépendance circulaire
+    import infra.activity_service as activity_srv
+
     logger.info(f"[CONFIG] Mise à jour de {cle} ({categorie}) -> {valeur} (User {user_id})")
     
     # Invalidation du cache pour forcer la relecture
@@ -95,6 +121,12 @@ def get_all_by_category(categorie, user_id=0):
 def ensure_default_settings():
     """Vérifie et insère les paramètres par défaut s'ils sont absents."""
     logger.info("[CONFIG] Vérification et injection des paramètres par défaut.")
+    
+    # Vérifier d'abord si la table existe
+    if not db_mgr.table_exists("configuration"):
+        logger.debug("[CONFIG] Table configuration non disponible, skip")
+        return
+    
     # Utilisation de ON CONFLICT pour compatibilité SQLite/PostgreSQL
     query = """
         INSERT INTO configuration (categorie, user_id, cle, valeur) 
@@ -102,19 +134,34 @@ def ensure_default_settings():
         ON CONFLICT DO NOTHING
     """
     for setting in DEFAULT_SETTINGS:
-        db_mgr.execute_query(query, setting)
+        try:
+            db_mgr.execute_query(query, setting)
+        except Exception as e:
+            logger.debug(f"[CONFIG] Erreur insertion paramètre {setting}: {e}")
 
 def initialize_default_user():
     """Crée un utilisateur par défaut et initialise les réglages de base."""
     logger.info("[CONFIG] Initialisation de l'utilisateur de test.")
+    
+    # Vérifier d'abord si la table existe
+    if not db_mgr.table_exists("users"):
+        logger.debug("[CONFIG] Table users non disponible, skip")
+        return
+    
     query = "INSERT INTO users (id, username, role) VALUES (1, 'User_Test', 'Admin') ON CONFLICT DO NOTHING"
-    db_mgr.execute_query(query)
+    try:
+        db_mgr.execute_query(query)
+    except Exception as e:
+        logger.debug(f"[CONFIG] Erreur insertion utilisateur test: {e}")
     
     # On s'assure que les clés de configuration minimales existent en base
     ensure_default_settings()
 
 def reset_category_to_defaults(categorie, user_id=0):
     """Réinitialise tous les paramètres d'une catégorie aux valeurs définies dans DEFAULT_SETTINGS."""
+    # Lazy import pour casser la dépendance circulaire
+    import infra.activity_service as activity_srv
+
     logger.warning(f"[CONFIG] Réinitialisation d'usine : {categorie} (User {user_id})")
     
     activity_srv.record_activity(user_id, f"Réinitialisation d'usine effectuée pour la catégorie : {categorie}")
@@ -125,6 +172,9 @@ def reset_category_to_defaults(categorie, user_id=0):
 
 def export_settings_to_json(file_path):
     """Exporte l'intégralité de la table configuration en JSON pour sauvegarde."""
+    # Lazy import pour casser la dépendance circulaire
+    import infra.activity_service as activity_srv
+
     logger.info(f"[CONFIG] Exportation des paramètres vers {file_path}")
     query = "SELECT categorie, user_id, cle, valeur FROM configuration"
     rows = db_mgr.execute_query(query, fetch=True) or []

@@ -16,6 +16,7 @@ from infra.webapp.handlers.settings_handler import SettingsHandler
 from infra.webapp.handlers.partner_handler import PartnerHandler
 from infra.webapp.handlers.prospect_handler import ProspectHandler
 from infra.webapp.handlers.tour_handler import TourHandler
+from infra.webapp.handlers.database_handler import DatabaseHandler
 from core.availability_service import AvailabilityService
 
 warnings.filterwarnings('ignore', message='.*AccessibilityObject.*')
@@ -54,6 +55,7 @@ def start_webapp():
     api_bridge.register_handler('partners', PartnerHandler(session, ui_delegate, availability_svc, file_svc))
     api_bridge.register_handler('prospects', ProspectHandler(controller.service_locator, ui_delegate))
     api_bridge.register_handler('tour', TourHandler(session, ui_delegate, availability_svc, controller))
+    api_bridge.register_handler('database', DatabaseHandler())
     api_bridge.exit_app = lambda: sys.exit(0)
 
     if hasattr(ps_mgr, 'set_ui_delegate'): ps_mgr.set_ui_delegate(ui_delegate)
@@ -74,8 +76,8 @@ def start_webapp():
 
     login_window = webview.create_window(
         'TATBooker Connexion', url=os.path.join(webapp_dir, 'splash.html'),
-        js_api=api_bridge,
-        fullscreen=True, frameless=True, transparent=True, on_top=True
+        js_api=api_bridge, fullscreen=True, frameless=True,
+        transparent=True, on_top=True
     )
 
     # 4. Injection des fenêtres dans les gestionnaires

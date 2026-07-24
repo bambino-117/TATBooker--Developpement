@@ -157,6 +157,64 @@ TATBooker repose sur une architecture **Service-Oriented (SOA)** garantissant un
 - Les administrateurs peuvent créer des comptes avec mots de passe temporaires.
 - L'application intercepte la connexion pour forcer la définition d'un mot de passe robuste (8+ car., 1 chiffre).
 
+### Contrôle de la Journalisation des Employés (Profil `Company`)
+
+En tant que manager (`Company`), vous disposez d'un outil de gouvernance puissant pour ajuster le niveau de journalisation des activités de vos employés. Cette fonctionnalité vous permet de trouver le juste équilibre entre la supervision nécessaire pour la sécurité et le support, et le respect de la confidentialité.
+
+**Comment ça marche ?**
+- **Interface** : Dans l'onglet "Personnel", une colonne "Niveau de Journalisation" vous permet de choisir pour chaque employé entre deux modes :
+  - **Réduit (Défaut)** : Seules les actions critiques (connexion, suppression, modification de droits) sont enregistrées. C'est le mode standard qui respecte la confidentialité des opérations quotidiennes.
+  - **Complet** : Toutes les actions, y compris les consultations de fiches ou la navigation, sont enregistrées. Ce mode est utile pour le support technique ou en cas de suspicion d'activité anormale.
+
+**Règles importantes :**
+- Les actions jugées **critiques** pour la sécurité sont **toujours enregistrées**, quel que soit le réglage.
+- Si vous utilisez le **mode Sudo** pour vous connecter à la place d'un employé, toutes vos actions sont systématiquement journalisées avec le niveau de détail maximal pour garantir une traçabilité totale.
+
+### Stockage et Consultation des Logs
+
+Pour garantir la traçabilité, la sécurité et faciliter le débogage, TATBooker enregistre les informations à trois niveaux distincts :
+
+1.  **Journal d'Audit (Pour la Gouvernance)**
+    *   **Quoi ?** Toutes les actions métier importantes des utilisateurs : connexions, modifications de données (partenaires, utilisateurs), changements de configuration, etc. C'est la source de vérité pour savoir "qui a fait quoi".
+    *   **Où ?** Dans la base de données principale, au sein de la table `audit_trail`.
+    *   **Pour qui ?** Les administrateurs et managers (`Admin`, `Company`) qui ont besoin de superviser l'activité.
+
+2.  **Fichiers de Logs Techniques (Pour le Débogage)**
+    *   **Quoi ?** Messages techniques du backend : erreurs, avertissements, traces d'exécution.
+    *   **Où ?** Dans le dossier `logs/` à la racine du projet (principalement `session.log`).
+    *   **Pour qui ?** Les développeurs et techniciens pour diagnostiquer des problèmes de fonctionnement.
+
+3.  **Fichiers d'État de Session (Pour l'Expérience Utilisateur)**
+    *   **Quoi ?** L'état de l'interface utilisateur (ex: onglet actif, filtres appliqués) pour permettre la restauration de session.
+    *   **Où ?** Dans le dossier `data/sessions/`, avec un fichier JSON par utilisateur.
+    *   **Pour qui ?** Le système lui-même, pour améliorer la fluidité de l'expérience utilisateur.
+
+**En résumé :**
+- **Pour un audit métier** : consultez le journal d'audit.
+- **Pour un problème technique** : consultez les fichiers du dossier `logs/`.
+
+#### Comment consulter le Journal d'Audit ?
+
+Il existe deux manières de consulter le journal d'audit (`audit_trail`) depuis l'interface :
+
+**1. Vue "Historique des Sessions" (Méthode Standard)**
+- **Pour qui ?** `Admin`, `Company`.
+- **Où ?** Dans l'onglet **Paramètres**.
+- **Comment ?** Cliquez sur le bouton **"Consulter l'historique des sessions"**. Une fenêtre s'ouvrira avec les dernières activités et un bouton **"Exporter en CSV"** pour un rapport complet.
+
+**2. Console de Diagnostic (Méthode Avancée)**
+- **Pour qui ?** `Admin`, `Editor`.
+- **Où ?** C'est un accès caché ("Easter Egg").
+- **Comment ?**
+    1. Cliquez **5 fois rapidement** sur le logo TATBooker dans l'en-tête.
+    2. Dans la console qui apparaît, tapez une requête SQL comme :
+       ```sql
+       SELECT * FROM audit_trail ORDER BY timestamp DESC LIMIT 100;
+       ```
+    3. Cliquez sur "Exécuter" pour voir les résultats bruts.
+
+Cette deuxième méthode est idéale pour des investigations techniques précises.
+
 ## 8. Résolution de problèmes courants
 
 ### L'application ne démarre pas

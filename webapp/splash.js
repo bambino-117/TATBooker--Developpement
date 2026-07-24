@@ -74,14 +74,8 @@ const Splash = {
 
             try {
                 this.log('Connexion en cours...');
-                let response;
-                // Essai via méthode directe login(), sinon via execute()
-                try {
-                    response = await api.login(identifier, password);
-                } catch (e) {
-                    console.warn('[Splash] api.login() échoué, tentative via execute():', e);
-                    response = await api.execute('auth', 'login', { username: identifier, password });
-                }
+                // Appel direct via le handler d'authentification
+                const response = await api.execute('auth', 'login', { identifier: identifier, password: password });
                 console.log('[Splash] Réponse login:', response);
 
                 // Le login est réussi si response contient un user_id valide.

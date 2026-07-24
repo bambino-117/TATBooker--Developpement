@@ -99,3 +99,27 @@ class SessionManager:
                 "permissions": self._permissions
             }
         logger.debug("[SessionManager] Sortie de get_session_info.")
+    
+    def start_session(self, user_session: Dict[str, Any]) -> None:
+        """Démarre une session avec les informations utilisateur."""
+        print(f"[SessionManager] start_session appelé pour {user_session.get('username')}")
+        logger.debug(f"[SessionManager] Entrée dans start_session pour {user_session.get('username')}")
+        self.set_user(
+            user_id=user_session.get('user_id'),
+            username=user_session.get('username'),
+            role=user_session.get('role'),
+            permissions=user_session.get('permissions', [])
+        )
+        logger.debug("[SessionManager] Sortie de start_session.")
+    
+    def is_active(self) -> bool:
+        """Vérifie si une session est active."""
+        logger.debug("[SessionManager] is_active appelé.")
+        with self._session_lock:
+            return self._user_id is not None
+    
+    def get_user_id(self) -> Optional[int]:
+        """Retourne l'ID de l'utilisateur connecté."""
+        logger.debug("[SessionManager] get_user_id appelé.")
+        with self._session_lock:
+            return self._user_id

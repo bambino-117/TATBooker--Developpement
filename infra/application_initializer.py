@@ -41,9 +41,6 @@ class ApplicationInitializer:
         print("[DEBUG] application_initializer: Initialisation des services métier (UI-Agnostic)...")
         logger.info("Initialisation du coeur applicatif TATBooker (UI-Agnostic).")
 
-        # 1. Enregistrement des services d'infrastructure internes
-        self._register_infra_services()
-        
         sys_svc = self.controller.service_locator.get('system_service')
         sys_svc.set_ui_delegate(self.controller.ui)
 
@@ -54,9 +51,13 @@ class ApplicationInitializer:
             return False
 
         try:
+            # 1. Initialiser la base de données AVANT tout
             sys_svc.initialize_system_configs()
             db_mgr.initialize_db()
             settings_mgr.initialize_default_user()
+            
+            # 2. Enregistrement des services d'infrastructure internes (après DB)
+            self._register_infra_services()
             
             # 4. Démarrage de la surveillance réseau
             self.controller.service_locator.get('connectivity_service').start()

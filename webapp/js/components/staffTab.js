@@ -53,6 +53,7 @@ const StaffTab = {
                         <th>Rôle</th>
                         <th>Email</th>
                         <th>Dernière connexion</th>
+                        <th>Niveau de Journalisation</th>
                         <th style="text-align: right;">Actions</th>
                     </tr>
                 </thead>
@@ -85,6 +86,22 @@ const StaffTab = {
                 <td>${TemplateService.badge(u.role, badgeClass)}</td>
                 <td>${u.email || '<span class="text-dim">Non renseigné</span>'}</td>
                 <td>${lastLoginDisplay}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <select class="form-select form-select-sm log-level-select" 
+                                data-action="set-log-level"
+                                data-id="${u.id}" 
+                                title="Choisir le niveau de détail des logs pour cet employé.">
+                            <option value="Reduced" ${u.log_level === 'Reduced' || !u.log_level ? 'selected' : ''}>
+                                Réduit
+                            </option>
+                            <option value="Full" ${u.log_level === 'Full' ? 'selected' : ''}>
+                                Complet
+                            </option>
+                        </select>
+                        <span class="ms-2 save-status-icon" data-status-for="${u.id}" style="display: none; min-width: 16px;"></span>
+                    </div>
+                </td>
                 <td style="text-align: right;">
                     <div class="row-actions">
                         <button class="btn-icon" data-action="detail" data-id="${u.id}" title="Fiche détaillée"><i class="fas fa-address-card"></i></button>
@@ -125,6 +142,7 @@ const StaffTab = {
                 if (action === 'detail') this.showStaffDetail(id);
                 if (action === 'edit') this.editMember(id);
                 if (action === 'delete') this.deleteMember(id);
+                if (action === 'set-log-level') this.handleLogLevelChange(e); // Géré par un 'change' listener
                 if (action === 'copy-id') {
                     const valueToCopy = btn.dataset.value;
                     navigator.clipboard.writeText(valueToCopy).then(() => {
@@ -135,6 +153,13 @@ const StaffTab = {
                 }
             };
         }
+
+        // 3. Actions sur les menus déroulants de log
+        const logLevelSelects = container.querySelectorAll('.log-level-select');
+        logLevelSelects.forEach(select => {
+            select.removeEventListener('change', this.handleLogLevelChange); // Eviter les doublons
+            select.addEventListener('change', (e) => this.handleLogLevelChange(e));
+        });
     },
 
     /**
@@ -145,6 +170,39 @@ const StaffTab = {
         const user = (this.currentStaff || []).find(u => u.id === id);
         if (user) {
             StaffDetail.render(user);
+        }
+    },
+
+    /**
+     * Gère la mise à jour du niveau de journalisation pour un employé.
+     * @param {Event} event - L'événement 'change' du select.
+     */
+    async handleLogLevelChange(event) {
+        const selectElement = event.target;
+        const employeeId = selectElement.dataset.id;
+        const newLogLevel = selectElement.value;
+        const statusIcon = document.querySelector(`.save-status-icon[data-status-for="${employeeId}"]`);
+
+        if (!statusIcon) return;
+
+        // Afficher un indicateur de chargement
+        statusIcon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        statusIcon.style.display = 'inline-block';
+
+        try {
+            await ApiService.call('settings', 'save_setting', {
+                categorie: 'Employee',
+                cle: 'log_level',
+                valeur: newLogLevel,
+                user_id: parseInt(employeeId, 10)
+            });
+
+            statusIcon.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
+            setTimeout(() => { statusIcon.style.display = 'none'; }, 2000);
+
+        } catch (error) {
+            console.error("Erreur lors de la sauvegarde du paramètre de log:", error);
+            statusIcon.innerHTML = '<i class="fas fa-times-circle text-danger"></i>';
         }
     },
 

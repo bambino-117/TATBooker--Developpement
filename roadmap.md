@@ -225,6 +225,7 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
 # Objectif 53 : Retouches de Polissage (Pré-Béta) [EN COURS]
 - [ ] **Branding** : Ajouter un favicon (.ico) à l'application Webview.
 - [ ] **Focus** : Produire le guide spécifique pour l'onglet 'Make a Tour' avec schémas de flux de données (Point 3).
+- [ ] **Confort** : Ajouter un encadré dans le dashbord (all profiles) pour afficher le dernier partenaire acquis. 
 
 #Section
 ====================================================================
@@ -249,6 +250,7 @@ Ajoute un bouton de création de Employee ID dans le formualire d'ajout d'un mem
 Peux-tu ajouter une action dans le journal d'activité chaque fois qu'un administrateur génère un rapport pour un autre utilisateur ?
 Maintenant, ajoute la possibilité de visualiser ce rapport directement dans une modale au lieu de le télécharger.
 Maintenant, rendons le widget d'alerte cliquable pour afficher la liste complète des employés sans ID dans une modale.
+Montre-moi comment le `user_handler` pourrait implémenter la méthode `get_staff_list` pour inclure le `log_level`.
 
 #---PROMPTS TRAITÉ---
 Peux-tu ajouter une section "Session" dans l'onglet Paramètres pour activer/désactiver la restauration automatique ? [FAIT]

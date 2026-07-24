@@ -55,16 +55,6 @@ build/
 *.spec
 *.egg-info/
 
-# --- Fichiers obsolètes de l'ancienne architecture (à supprimer si présents) ---
-/core.js
-/offline.js
-/index.js
-/recommendation_service.py
-/session_manager.py
-/staff_controller.py
-/update_handler.py
-/version.py
-
 # --- IDE & Système ---
 .vscode/
 .idea/
@@ -79,3 +69,4 @@ Thumbs.db
 /*.js
 !webapp/**/*.js
 !scripts/**/*.js
+roadmap.md

@@ -329,6 +329,11 @@ def get_last_insert_rowid() -> Optional[int]:
     return _db_manager.get_last_insert_id()
 
 
+def table_exists(table_name: str) -> bool:
+    """Vérifie si une table existe."""
+    return _db_manager.table_exists(table_name)
+
+
 def run_sql_script(file_path: str) -> bool:
     """Exécute un fichier .sql complet."""
     if not os.path.exists(file_path):
@@ -363,7 +368,6 @@ def check_system_integrity() -> tuple:
     if not os.path.exists(env_path):
         msg = "Fichier de configuration .env manquant."
         print(f"[SECURITY ALERT] {msg}")
-        activity_service.record_activity(1, "INTEGRITY_ALERT", msg)
         logger.warning(f"[SECURITY] {msg}")
         issues.append(msg)
     
@@ -382,7 +386,9 @@ def check_system_integrity() -> tuple:
 
 def initialize_db():
     """Initialise la base de données et crée les tables."""
-    import infra.login_service as login_service
+    # Lazy import pour casser la dépendance circulaire au démarrage
+    # (settings -> activity -> db -> login -> settings)
+    import infra.login_service as login_service 
     
     print(f"[DB] Initialisation de la base de données : {db_config.db_type.value}")
     
@@ -581,7 +587,8 @@ def initialize_db():
                     action TEXT NOT NULL,
                     details TEXT,
                     category TEXT DEFAULT 'INFO',
-                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    level TEXT DEFAULT 'INFO'
                 )
             ''')
         else:  # PostgreSQL
@@ -592,7 +599,8 @@ def initialize_db():
                     action TEXT NOT NULL,
                     details TEXT,
                     category TEXT DEFAULT 'INFO',
-                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    level TEXT DEFAULT 'INFO'
                 )
             ''')
         

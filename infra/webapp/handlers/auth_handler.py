@@ -1,117 +1,137 @@
 import logging
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict, Optional
 
+import infra.login_service as login_svc
+import infra.activity_service as activity_svc
 from infra.webapp.session_manager import SessionManager
 from infra.webapp.ui_delegate import WebUIDelegate
+from infra.webapp.window_manager import WindowManager
+from infra.service_locator import ServiceLocator
 
 logger = logging.getLogger(__name__)
 
 class AuthHandler:
-    """
-    Handler pour toutes les opérations liées à l'authentification et à la gestion des utilisateurs.
-    """
-    def __init__(self,
-                 session_manager: SessionManager,
-                 ui_delegate: WebUIDelegate,
-                 window_manager: Any,
-                 service_locator: Any,
-                 controller: Any):
-        self._session = session_manager
-        self._ui = ui_delegate
-        self._window_manager = window_manager
-        self._sl = service_locator
-        self._controller = controller
-        logger.info("AuthHandler initialized.")
+    """Gère l'authentification, la session et les transitions de fenêtres."""
 
-    @property
-    def _user_service(self):
-        return self._sl.get('user_service')
+    def __init__(self, session_manager: SessionManager, ui_delegate: WebUIDelegate, window_manager: WindowManager, service_locator: ServiceLocator, controller: Any):
+        self.session = session_manager
+        self.ui = ui_delegate
+        self.windows = window_manager
+        self.service_locator = service_locator
+        self.controller = controller
 
-    @property
-    def _session_state_service(self):
-        return self._sl.get('session_state_service') if self._sl.has('session_state_service') else None
+    def login(self, *args, **kwargs) -> Optional[Dict[str, Any]]:
+        """
+        Gère la tentative de connexion depuis l'interface web.
+        Accepte deux signatures :
+        1. login(username, password) - appel direct depuis splash.js
+        2. login(payload={'identifier':..., 'password':...}) - appel via execute()
+        """
+        # Déterminer la signature utilisée
+        if args and len(args) == 2:
+            # Signature 1: login(username, password)
+            identifier, password = args[0], args[1]
+        elif kwargs:
+            # Signature 2: login(payload={...}) via execute()
+            if 'payload' in kwargs:
+                payload = kwargs['payload']
+                identifier = payload.get('identifier')
+                password = payload.get('password')
+            else:
+                # Signature 3: login(identifier=..., password=...) via execute() avec kwargs
+                identifier = kwargs.get('identifier')
+                password = kwargs.get('password')
+        else:
+            logger.warning("[AUTH_HANDLER] Tentative de login avec signature invalide.")
+            return None
 
-    def login(self, username: str, password: str) -> Optional[Dict[str, Any]]:
-        """Tente de connecter un utilisateur."""
-        logger.info(f"Tentative de connexion pour l'identifiant : {username}")
-        user_svc = self._user_service
-        user = user_svc.get_user_by_identifier(username)
+        if not identifier or not password:
+            logger.warning("[AUTH_HANDLER] Tentative de login avec identifiants incomplets.")
+            return None
 
-        if user and user_svc.verify_password(user.get('password_hash', ''), password):
-            logger.info(f"Authentification réussie pour l'utilisateur ID: {user['id']}")
-            self._session.set_user(user['id'], user['username'], user['role'])
-            user_svc.update_last_login(user['id'])
+        user_session = login_svc.authenticate(identifier, password)
 
-            user_data = user_svc.get_user_data_for_session(user['id'])
+        if user_session:
+            self.session.start_session(user_session)
+            activity_svc.record_activity(user_session['user_id'], "LOGIN", "Connexion réussie via WebApp")
+            
+            # Notifier le contrôleur principal du succès de la connexion
+            try:
+                if hasattr(self.controller, 'on_login_success'):
+                    self.controller.on_login_success(user_session)
+            except Exception as e:
+                logger.debug(f"[AUTH_HANDLER] Erreur dans callback on_login_success: {e}")
 
-            sss = self._session_state_service
-            if sss and sss.is_session_restore_enabled(user['id']):
-                previous_state = sss.load_state(user['id'])
-                if previous_state:
-                    user_data['previous_state'] = previous_state
-
-            return user_data
-
-        logger.warning(f"Échec de l'authentification pour l'identifiant : {username}")
-        return None
+            # Gérer la transition des fenêtres
+            self.windows.show_main_window()
+            
+            return user_session
+        else:
+            activity_svc.record_activity(0, "LOGIN_FAILED", f"Échec de connexion pour l'identifiant : {identifier}")
+            return None
 
     def get_current_user(self) -> Optional[Dict[str, Any]]:
-        """Récupère les informations de l'utilisateur actuellement connecté."""
-        user_id = self._session.user_id
-        if not user_id:
-            return None
-        return self._user_service.get_user_data_for_session(user_id)
+        """Retourne les informations de l'utilisateur de la session en cours."""
+        if self.session.is_active():
+            return self.session.get_session_info()
+        return None
 
-    def get_staff_list(self) -> List[Dict[str, Any]]:
-        """Retourne la liste de tous les utilisateurs (staff)."""
-        if self._session.role not in ['Admin', 'Company']:
-            self._ui.show_toast("Accès refusé.", "error")
-            return []
-        return self._user_service.get_all_users()
-
-    def add_user(self, **kwargs) -> bool:
-        if self._session.role not in ['Admin', 'Company']:
-            return False
-        return self._user_service.create_user(**kwargs)
-
-    def update_user(self, user_id: int, **kwargs) -> bool:
-        if self._session.role not in ['Admin', 'Company']:
-            return False
-        return self._user_service.update_user(user_id, **kwargs)
-
-    def delete_user(self, user_id: int) -> bool:
-        if self._session.role not in ['Admin', 'Company'] or user_id == self._session.user_id:
-            return False
-        return self._user_service.delete_user(user_id)
-
-    def reset_user_password(self, user_id: int) -> Optional[str]:
-        if self._session.role not in ['Admin', 'Company']:
-            return None
-        return self._user_service.reset_password(user_id)
-
-    def update_user_permissions(self, user_id: int, permissions: Dict) -> bool:
-        if self._session.role not in ['Admin', 'Company']:
-            return False
-        return self._user_service.update_permissions(user_id, permissions)
-
-    def generate_employee_id(self, user_id: int) -> Dict[str, Any]:
-        """Génère un ID Employé unique. Réservé au rôle 'Company'."""
-        if self._session.role != 'Company':
-            self._ui.show_toast("Action non autorisée.", "error")
-            return {'success': False, 'message': 'Action non autorisée.'}
+    def get_staff_list(self) -> list:
+        """
+        Récupère la liste complète du personnel avec des informations enrichies.
+        """
         try:
-            employee_id = self._user_service.generate_and_set_employee_id(user_id)
-            if employee_id:
-                sss = self._session_state_service
-                if sss and self._session.user_id:
-                    user_target = self._user_service.get_user_by_id(user_id)
-                    sss.record_action(self._session.user_id, 'GENERATE_EMPLOYEE_ID', {
-                        'target_user_id': user_id,
-                        'target_username': user_target.get('username') if user_target else 'N/A',
-                        'generated_id': employee_id
-                    })
-                return {'success': True, 'employee_id': employee_id}
-            return {'success': False, 'message': "Impossible de générer un ID unique ou l'utilisateur a déjà un ID."}
+            users = self.service_locator.get('user_management_service').get_users_list()
+            
+            # Enrichir avec le log_level
+            settings_svc = self.service_locator.get('settings_service')
+            for user in users:
+                log_level = settings_svc.get_setting('Employee', 'log_level', user['id'])
+                user['log_level'] = log_level or 'Reduced' # Fallback
+
+            return users
         except Exception as e:
-            logger.exception(f"Erreur génération ID employé pour user {user_id}")
-            return {'success': False, 'message': str(e)}
+            logger.error(f"[AUTH_HANDLER] Erreur lors de la récupération de la liste du personnel : {e}", exc_info=True)
+            return []
+
+    def add_user(self, payload: Dict[str, str]) -> bool:
+        """Ajoute un nouvel utilisateur."""
+        username = payload.get('username')
+        password = payload.get('password')
+        role = payload.get('role')
+        email = payload.get('email')
+        
+        operator_id = self.session.get_user_id() or 0
+        success, _ = self.service_locator.get('user_management_service').add_user(username, password, role, email, operator_id)
+        return success
+
+    def update_user(self, payload: Dict[str, Any]) -> bool:
+        """Met à jour un utilisateur existant."""
+        user_id = payload.get('user_id')
+        role = payload.get('role')
+        email = payload.get('email')
+        
+        operator_id = self.session.get_user_id() or 0
+        success, _ = self.service_locator.get('user_management_service').update_user(user_id, role, email, operator_id)
+        return success
+
+    def delete_user(self, payload: Dict[str, int]) -> bool:
+        """Supprime un utilisateur."""
+        user_id = payload.get('user_id')
+        operator_id = self.session.get_user_id() or 0
+        success, _ = self.service_locator.get('user_management_service').delete_user(user_id, operator_id)
+        return success
+
+    def reset_user_password(self, payload: Dict[str, int]) -> Optional[str]:
+        """Réinitialise le mot de passe d'un utilisateur."""
+        user_id = payload.get('user_id')
+        operator_id = self.session.get_user_id() or 0
+        temp_password, _ = self.service_locator.get('user_management_service').reset_user_password(user_id, operator_id)
+        return temp_password
+
+    def update_user_permissions(self, payload: Dict[str, Any]) -> bool:
+        """Met à jour les permissions granulaires d'un utilisateur."""
+        user_id = payload.get('user_id')
+        permissions = payload.get('permissions')
+        operator_id = self.session.get_user_id() or 0
+        return self.service_locator.get('user_management_service').update_user_permissions(user_id, permissions, operator_id)

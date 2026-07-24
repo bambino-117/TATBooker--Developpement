@@ -1,4 +1,5 @@
 import datas.database_manager as db_mgr
+import datas.settings_service as settings_service
 import logging
 import csv
 import os
@@ -9,13 +10,55 @@ from typing import Optional, List, Union, Tuple, Callable
 
 logger = logging.getLogger(__name__)
 
-def record_activity(user_id: int, action: str, details: str = "", category: str = "INFO") -> None:
-    """Enregistre une action utilisateur dans la base d'audit (Asynchrone pour l'Obj 55)."""
+class LogLevel:
+    """Niveaux de criticité pour les actions journalisées (audit trail)."""
+    INFO = "INFO"
+    CRITICAL = "CRITICAL"
+
+def record_activity(user_id: int, action: str, details: str = "", category: str = "GENERAL", level: str = LogLevel.INFO) -> None:
+    """
+    Enregistre une action utilisateur dans la base d'audit, en respectant
+    le niveau de journalisation configuré pour les employés.
+    L'enregistrement est asynchrone pour ne pas bloquer l'UI.
+    """
     def _async_record():
-        query = "INSERT INTO audit_trail (user_id, action, details, category) VALUES (?, ?, ?, ?)"
+        # --- Logique de filtrage des logs ---
+        # Vérifier si les tables existent avant de requêter (éviter crash au démarrage)
+        if not db_mgr.table_exists("users") or not db_mgr.table_exists("audit_trail"):
+            logger.debug(f"[AUDIT] Tables non disponibles, skip")
+            return
+        
         try:
-            db_mgr.execute_query(query, (user_id, action, details, category))
-            logger.info(f"[AUDIT] {category}: {action} | {details}")
+            user_info = db_mgr.execute_query("SELECT role FROM users WHERE id = ?", (user_id,), fetch=True)
+            user_role = user_info[0][0] if user_info else None
+        except Exception as e:
+            # Si la table n'existe pas ou erreur de requête, on sort silencieusement
+            logger.debug(f"[AUDIT] Erreur requête users : {e}")
+            return
+
+        should_log = False
+        # 1. Les actions critiques sont toujours enregistrées.
+        if level == LogLevel.CRITICAL:
+            should_log = True
+        # 2. Les actions des non-employés sont toujours enregistrées.
+        elif user_role != "Employee":
+            should_log = True
+        # 3. Pour les employés, on vérifie leur paramètre de log.
+        else:
+            employee_log_level = settings_service.get_setting('Employee', 'log_level', user_id)
+            if employee_log_level == 'Full':
+                should_log = True
+        # --- Fin de la logique de filtrage ---
+
+        if not should_log:
+            logger.debug(f"[AUDIT] Ignoré (Reduced Log): User {user_id} ({level}) - {action}")
+            return
+
+        # Correction du nom de la table et des colonnes pour correspondre à 'audit_trail'
+        query = "INSERT INTO audit_trail (user_id, action, details, category, level) VALUES (?, ?, ?, ?, ?)"
+        try:
+            db_mgr.execute_query(query, (user_id, action, details, category, level))
+            logger.info(f"[AUDIT] {category} ({level}): {action} | {details}")
         except Exception as e:
             # On utilise logger ici au lieu de print pour éviter les récursions avec le redirecteur stdout
             logger.error(f"[AUDIT ERROR] Échec de l'enregistrement : {e}")
@@ -28,10 +71,10 @@ def get_session_report(user_id: Optional[int] = None) -> str:
     print(f"[DEBUG] activity_service: Extraction du rapport d'activité (Filtre User ID: {user_id})...")
     logger.info(f"Extraction du rapport d'activité pour user_id: {user_id}")
     query = """
-        SELECT a.timestamp, u.username, a.action, a.details 
-        FROM audit_trail a
-        JOIN users u ON a.user_id = u.id
-    """
+            SELECT a.timestamp, u.username, a.action, a.details 
+            FROM audit_trail a
+            JOIN users u ON a.user_id = u.id
+        """
     params = []
     if user_id:
         query += " WHERE a.user_id = ?"
@@ -93,9 +136,9 @@ def export_logs_to_file(file_path: str, log_history: List[str], filter_level: st
 
 def get_last_login_date(user_id: int) -> Optional[str]:
     """
-    Récupère la date de la dernière connexion réussie pour un utilisateur.
-    Retourne la date au format ISO 8601 (YYYY-MM-DD HH:MM:SS) ou None.
-    """
+        Récupère la date de la dernière connexion réussie pour un utilisateur.
+        Retourne la date au format ISO 8601 (YYYY-MM-DD HH:MM:SS) ou None.
+        """
     query = """
         SELECT timestamp FROM audit_trail
         WHERE user_id = ? AND action = 'LOGIN'
@@ -122,7 +165,7 @@ def setup_logging_to_ui(status_callback: Callable) -> None:
         def write(self, s):
             if s.strip(): self.callback(s.strip())
         def flush(self): pass
-            
+
     sys.stdout = StdoutRedirector(status_callback)
 
     # 2. Capture des logs

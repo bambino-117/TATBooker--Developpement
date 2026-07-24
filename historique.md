@@ -1,5 +1,27 @@
 # 📜 Historique des Modifications - TATBooker
 
+## [V3.0.7] - 2026-07-24 : Contrôle Granulaire de la Journalisation des Employés
+
+### ✨ Fonctionnalités
+- **Contrôle de Journalisation** : Les managers (`Company`) peuvent désormais définir un niveau de journalisation ("Réduit" ou "Complet") pour chaque employé individuellement depuis l'onglet "Personnel".
+- **Gouvernance & Confidentialité** : Permet un équilibre entre la supervision nécessaire pour la sécurité et le support, et le respect de la confidentialité des employés en réduisant la collecte de données.
+
+### 🏗️ Architecture & Backend
+- **`infra/activity_service.py`**: La fonction `record_activity` filtre désormais les logs de niveau `INFO` pour les employés, en se basant sur leur paramètre `log_level`. Les actions `CRITICAL` sont toujours enregistrées.
+- **`datas/settings_service.py`**: La logique d'héritage a été étendue pour permettre un paramètre `log_level` spécifique à un employé, avec un repli sur le paramètre global de l'entreprise.
+- **`datas/database_manager.py`**: La table `audit_trail` a été mise à jour avec une colonne `level` pour stocker la criticité de chaque action.
+
+### 🎨 Frontend
+- **`webapp/js/components/staffTab.js`**: Ajout d'une colonne "Niveau de Journalisation" avec un menu déroulant pour chaque employé, permettant une configuration directe et un retour visuel de la sauvegarde.
+
+### 📚 Documentation
+- **`docs/GUIDE_UTILISATEUR.md`**: Ajout de sections détaillées sur le contrôle de la journalisation des employés, les différents lieux de stockage des logs (audit, technique, session) et les méthodes pour consulter le journal d'audit depuis l'interface.
+
+### � Pilotage
+- **`_ECOSYSTEM/roadmap.md`**: Création de l'Objectif 55 pour suivre l'amélioration de l'ergonomie de cette fonctionnalité (infobulles, guide utilisateur).
+
+---
+
 ## [V3.0.6] - 2026-07-23 : Fiche Employé Détaillée & Authentification par ID
 
 ### ✨ Fonctionnalités

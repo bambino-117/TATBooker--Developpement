@@ -14,24 +14,24 @@ def _hash_password(password: str) -> str:
     """Hache un mot de passe en utilisant SHA256."""
     return hashlib.sha256(password.encode()).hexdigest()
 
-def authenticate(username: str, password: str) -> Optional[Dict[str, Any]]:
+def authenticate(identifier: str, password: str) -> Optional[Dict[str, Any]]:
     """
     Vérifie les identifiants en base de données.
     Retourne un dictionnaire compatible JSON (user_id, role, username) si succès.
     """
     try:
-        logger.info(f"Tentative de connexion pour l'utilisateur : {username}")
+        logger.info(f"Tentative de connexion pour l'identifiant : {identifier}")
         hashed_password = _hash_password(password)
         
         # Utilisation de la table 'users' unifiée (V2.83)
-        query = "SELECT id, role, username FROM users WHERE username = ? AND password = ?"
-        result = db_mgr.execute_query(query, (username, hashed_password), fetch=True)
+        query = "SELECT id, role, username FROM users WHERE (username = ? OR employee_id = ?) AND password = ?"
+        result = db_mgr.execute_query(query, (identifier, identifier, hashed_password), fetch=True)
         
         if result:
             user_data = result[0]
             # Normalisation de la casse du rôle récupéré en base (ex: admin -> Admin)
             role = user_data[1].capitalize() if user_data[1] else ""
-            logger.info(f"Authentification réussie : {username} (Rôle: {role})")
+            logger.info(f"Authentification réussie : {user_data[2]} (Rôle: {role})")
             # Retour avec la clé 'user_id' pour compatibilité directe avec WebApi.login
             return {
                 "user_id": user_data[0],
@@ -41,7 +41,7 @@ def authenticate(username: str, password: str) -> Optional[Dict[str, Any]]:
                 "permissions": perms_svc.ROLE_PERMISSIONS.get(role, [])
             }
         
-        logger.warning(f"Échec d'authentification pour : {username}")
+        logger.warning(f"Échec d'authentification pour : {identifier}")
         return None
     except Exception as e:
         logger.error(f"Erreur critique lors de l'authentification : {str(e)}", exc_info=True)
