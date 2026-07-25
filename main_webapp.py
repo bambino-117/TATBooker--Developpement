@@ -75,13 +75,13 @@ def start_webapp():
         availability_svc = AvailabilityService()
         api_bridge = Bridge(controller.service_locator, ui_delegate)
         api_bridge.register_handler('auth', AuthHandler(session, ui_delegate, window_manager, controller.service_locator, controller))
-        api_bridge.register_handler('settings', SettingsHandler(session, ui_delegate))
+        api_bridge.register_handler('settings', SettingsHandler(session, ui_delegate)) # Garder pour les actions de maintenance
         api_bridge.register_handler('dashboard', DashboardHandler(controller.service_locator, ui_delegate))
         file_svc = controller.service_locator.get('file_service') if controller.service_locator.has('file_service') else None
         api_bridge.register_handler('partners', PartnerHandler(session, ui_delegate, availability_svc, file_svc))
         api_bridge.register_handler('prospects', ProspectHandler(controller.service_locator, ui_delegate))
         api_bridge.register_handler('tour', TourHandler(session, ui_delegate, availability_svc, controller))
-        api_bridge.register_handler('database', DatabaseHandler())
+        api_bridge.register_handler('database', DatabaseHandler()) # Garder pour les actions de maintenance
         api_bridge.exit_app = lambda: sys.exit(0)
 
         if hasattr(ps_mgr, 'set_ui_delegate'): ps_mgr.set_ui_delegate(ui_delegate)

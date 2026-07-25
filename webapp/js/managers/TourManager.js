@@ -362,23 +362,25 @@ const TourManager = {
             return;
         }
 
-        App.setStatus('Traitement de la facturation...', 'info');
+        App.setStatus('Préparation de la facture...', 'info');
         try {
             const previewData = await ApiService.getTourPreview({
                 client_name: clientName,
                 housing: t.housing,
                 activity: t.activity,
-                user_id: StateStore.state.currentUser?.id || 0
+                user_id: StateStore.state.currentUser?.id || 0,
+                start_date: t.startDate,
+                end_date: t.endDate
             });
             
-            if (!previewData.success) throw new Error('Échec de la génération de l\'aperçu.');
+            if (!previewData || !previewData.pdf_base64) throw new Error(previewData.error || 'Échec de la génération de l\'aperçu.');
             
             this._showPreviewModal(previewData.pdf_base64, async () => {
                 await this._executeFinalSave(clientName);
             });
         } catch (e) {
             console.error('[TourManager] finalizeTour error:', e);
-            UiService.showToast('Erreur lors de la préparation de la facture.', 'error');
+            UiService.showToast(e.message || 'Erreur lors de la préparation de la facture.', 'error');
         } finally {
             App.setStatus('Prêt');
         }

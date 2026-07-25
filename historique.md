@@ -1,5 +1,60 @@
 # 📜 Historique des Modifications - TATBooker
 
+## [V3.0.13] - 2026-07-28 : Exports Flexibles & Robustesse
+
+### ✨ Fonctionnalités
+- **Export de Logs Multi-formats**: Dans la vue détaillée "Worksheet" d'un employé, le bouton d'exportation propose désormais plusieurs formats (CSV, JSON, Markdown) via un menu déroulant, offrant plus de flexibilité pour l'analyse des données d'audit.
+
+### 🏗️ Architecture & Frontend
+- **`webapp/js/components/staffTab.js`**:
+    - Ajout des méthodes `exportLogs`, `_logsToCSV`, `_logsToJSON`, `_logsToMarkdown` pour gérer la conversion des données et le dialogue de sauvegarde de fichier.
+    - La méthode `showUserWorksheets` intègre désormais un menu déroulant pour le choix du format d'export.
+    - La gestion des événements du menu (`bindExportMenu`) a été simplifiée pour plus de clarté.
+- **`webapp/js/managers/TourManager.js`**:
+    - La méthode `finalizeTour` a été rendue plus robuste en améliorant la gestion des erreurs lors de la génération de l'aperçu PDF et en s'assurant que le statut de l'application est correctement réinitialisé même en cas d'échec.
+    - L'aperçu de la facture transmet désormais les dates du tour au backend pour une génération plus précise.
+
+---
+
+## [V3.0.12] - 2026-07-27 : Stabilisation Post-Basculement
+
+### 🐛 Corrections & Améliorations
+- **`datas/database_manager.py`**: Correction d'une erreur critique (`NameError: name 'cursor' is not defined`) dans la fonction `initialize_db` qui empêchait la création correcte des tables et faisait échouer le basculement de la base de données.
+- **Minuteur de Session**: Rétablissement du minuteur de session qui ne se déclenchait plus après le clic sur "Démarrer la session".
+
+### 🏗️ Architecture & Frontend
+- **`webapp/js/components/sessionWidget.js`**: Création d'un nouveau composant dédié pour isoler la logique du widget de session (bouton et minuteur).
+- **`webapp/js/components/dashboardTab.js`**: Le composant du tableau de bord a été nettoyé et délègue maintenant l'affichage et la gestion du widget de session au nouveau `SessionWidget`.
+- **Correction d'appel `onclick`**: L'appel de la fonction `startWorkSession` a été corrigé pour pointer vers `SessionWidget` au lieu de l'ancien `SessionManager`.
+
+### 📚 Documentation
+- **`docs/GUIDE_UTILISATEUR.md`**: Mise à jour du guide pour refléter le nouveau fonctionnement du démarrage de l'application et le rôle du bouton "Démarrer la session".
+
+---
+
+## [V3.0.11] - 2026-07-27 : Démarrage Robuste (Objectif 60)
+
+### ✨ Fonctionnalités
+- **Démarrage Isolé (`init.db`)**: L'application démarre désormais sur une base de données modèle (`init.db`) vierge et versionnée, garantissant un lancement sans erreur même si `tatbooker.db` est corrompue ou absente.
+- **Basculement Actif de Base de Données**: La connexion à la base de données de travail (`tatbooker.db`) est déclenchée explicitement par l'utilisateur via le bouton "Démarrer la session" sur le tableau de bord.
+- **Test d'Intégrité au Basculement**: Un test de santé est effectué sur `tatbooker.db` lors du basculement, permettant de détecter et de signaler les bases de données corrompues sans crasher l'application.
+
+### 🏗️ Architecture & Backend
+- **`scripts/create_init_db.py`**: Création d'un script dédié pour générer le fichier `init.db` avec le schéma de base et le compte administrateur par défaut. Ce script utilise la nouvelle méthode de basculement.
+- **`datas/database_manager.py`**:
+    - Refactorisation majeure pour une gestion plus robuste des connexions et du basculement.
+    - Implémentation de `DatabaseFactory.switch_database()` pour changer dynamiquement la source de données (de `init.db` à `tatbooker.db`).
+    - La configuration par défaut (`DbConfig`) pointe désormais vers `assets/db/init.db` au démarrage de l'application.
+    - Gestion thread-safe des connexions SQLite via `threading.local` et `threading.RLock`.
+- **`infra/webapp/handlers/dashboard_handler.py`**: Ajout de la méthode `start_work_session` qui orchestre le basculement de la base de données et gère les succès/échecs.
+- **`main_webapp.py`**: Correction de l'instanciation du `DashboardHandler` pour lui passer les dépendances nécessaires.
+
+### 🎨 Frontend
+- **`webapp/js/components/dashboardTab.js`**: Le bouton "Démarrer la session" appelle désormais l'endpoint `dashboard.start_work_session` et gère l'affichage des messages de succès/erreur, ainsi que le rafraîchissement des statistiques.
+- **Gestion des Erreurs UI**: Affichage de messages clairs en cas d'échec du chargement des statistiques ou du basculement de la base de données.
+
+---
+
 ## [V3.0.10] - 2026-07-27 : Dilemmito, c'est un genre de petit dilemme
 
 ### ✨ Fonctionnalités

@@ -6,6 +6,7 @@
 2. Installation et lancement
 3. Connexion et rôles utilisateur
 4. Structure de l'interface
+   - 4.5 Onglet Base de Données
 5. Gestion des disponibilités
 6. Gestion des données et Tarification
 7. Sécurité et Confidentialité
@@ -108,6 +109,30 @@ L'interface est organisée autour de plusieurs onglets principaux.
 ### 4.4 Dashboard
 - Affiche les statistiques et les éléments de suivi métier.
 - Regroupe les informations administratives et les alertes.
+
+### 4.5 Onglet Base de Données (Profil `Company`)
+
+Cet onglet, réservé aux profils `Company`, offre des outils puissants pour superviser l'état de la base de données et effectuer des opérations de maintenance.
+
+#### Indicateurs de Santé
+Des cartes statistiques vous donnent un aperçu rapide de l'état du système :
+- **Santé du Système** : Affiche le moteur de base de données utilisé (SQLite/PostgreSQL) et la taille actuelle du fichier.
+- **Volume de Données** : Indique le nombre d'enregistrements dans les tables principales (partenaires, prospects, etc.).
+
+#### Actions de Maintenance
+Une série de boutons vous permet d'effectuer des actions directes :
+- **Optimiser le stockage (Vacuum)** : Réorganise le fichier de la base de données pour réduire sa taille et améliorer les performances.
+- **Exporter en CSV** : Crée une copie de toutes les tables principales au format CSV dans le dossier `/exports`.
+- **Importer CSV** : Ouvre une boîte de dialogue pour importer un fichier CSV et mettre à jour la liste des partenaires.
+- **Générer Comptes Test** : Injecte un jeu de comptes utilisateurs de test pour les démonstrations ou la formation.
+
+#### Console SQL (Lecture Seule)
+Une console interactive vous permet d'inspecter les données brutes de votre application en exécutant des requêtes SQL.
+- **Sécurité** : Pour des raisons de sécurité, seules les requêtes de lecture (`SELECT`) sont autorisées. Toute tentative de modification (`UPDATE`, `DELETE`, etc.) sera bloquée.
+- **Historique** : La console mémorise automatiquement les 5 dernières requêtes que vous avez exécutées. Cliquez sur un bouton de l'historique pour réutiliser une requête instantanément.
+
+Cet outil est particulièrement utile pour le diagnostic avancé ou pour extraire des informations très spécifiques qui ne sont pas disponibles via l'interface standard.
+
 
 ## 5. Gestion des disponibilités et synchronisation
 
@@ -213,14 +238,15 @@ Il existe deux manières de consulter le journal d'audit (`audit_trail`) depuis 
 - **Pour qui ?** `Admin`, `Editor`.
 - **Où ?** C'est un accès caché ("Easter Egg").
 - **Comment ?**
-    1. Cliquez **5 fois rapidement** sur le logo TATBooker dans l'en-tête.
-    2. Dans la console qui apparaît, tapez une requête SQL comme :
-       ```sql
-       SELECT * FROM audit_trail ORDER BY timestamp DESC LIMIT 100;
-       ```
-    3. Cliquez sur "Exécuter" pour voir les résultats bruts.
+  1. Cliquez **5 fois rapidement** sur le logo TATBooker dans l'en-tête.
+  2. Dans la console qui apparaît, tapez une requête SQL comme :
+     ```sql
+     SELECT * FROM audit_trail ORDER BY timestamp DESC LIMIT 100;
+     ```
+  3. Cliquez sur "Exécuter" pour voir les résultats bruts.
 
-Cette deuxième méthode est idéale pour des investigations techniques précises.
+> **Note** : Cette console de diagnostic est un outil de bas niveau. Pour une consultation simple et sécurisée des données, il est désormais recommandé d'utiliser la **Console SQL** de l'onglet **Base de Données**.
+
 
 ## 8. Personnalisation Avancée : Gestion des Templates
 

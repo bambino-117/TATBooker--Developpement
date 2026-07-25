@@ -1,8 +1,10 @@
 import logging
 from typing import Any, Dict, Optional
+import os
 
 import datas.partner_service as partner_service
-logger = logging.getLogger(__name__)
+import datas.database_manager as db_mgr
+logger = logging.getLogger(__name__) 
 
 class DashboardHandler:
     """
@@ -46,6 +48,34 @@ class DashboardHandler:
         
         stats['alerts'] = alerts
         return stats
+
+    def start_work_session(self) -> Dict[str, Any]:
+        """
+        Bascule la connexion vers la base de données de travail 'tatbooker.db'
+        et effectue un test d'intégrité.
+        """
+        logger.info("[DASHBOARD_HANDLER] Déclenchement de la session de travail.")
+        
+        # Chemin vers la base de données de travail
+        work_db_path = os.path.join(os.getcwd(), "tatbooker.db")
+
+        try:
+            # 1. Basculer vers la base de données de travail
+            db_mgr.DatabaseFactory.switch_database(work_db_path)
+
+            # 2. Test d'intégrité simple (ex: compter les utilisateurs)
+            # Une exception sera levée ici si la base est corrompue ou inaccessible.
+            user_count = db_mgr.execute_query("SELECT COUNT(*) FROM users", fetch=True)[0][0]
+            logger.info(f"Bascule réussie vers '{os.path.basename(work_db_path)}'. {user_count} utilisateurs trouvés.")
+
+            # 3. Retourner un succès pour que le frontend puisse rafraîchir l'UI
+            return {"success": True, "message": "Session de travail démarrée."}
+
+        except Exception as e:
+            logger.critical(f"Échec du basculement vers la base de données de travail: {e}", exc_info=True)
+            # En cas d'échec, on re-bascule sur init.db pour maintenir l'application stable
+            db_mgr.DatabaseFactory.switch_database(os.path.join(os.getcwd(), "assets", "db", "init.db"))
+            return {"success": False, "error": f"Impossible de charger la base de données: {e}"}
 
     def end_session(self, data: Dict[str, Any]) -> bool:
         """Sauvegarde l'état de la session utilisateur."""

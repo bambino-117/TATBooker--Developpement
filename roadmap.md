@@ -95,9 +95,9 @@ NOTE
 
 ### Objectif 69 : Personnalisation des Templates de Documents
 **Description** : Permettre à l'utilisateur (profil `Company`) de spécifier son propre dossier de templates pour les devis, factures et autres documents PDF.
-- [ ] **UI (SettingsTab)** : Ajouter un champ dans les paramètres pour sélectionner un dossier contenant les fichiers `quote_template.html`, `invoice_template.html` et `templatedoc.css`.
+- [X] **UI (SettingsTab)** : Ajouter un champ dans les paramètres pour sélectionner un dossier contenant les fichiers `quote_template.html`, `invoice_template.html` et `templatedoc.css`.
 - [ ] **Core (BillingService)** : Modifier le service pour qu'il utilise le chemin défini dans les paramètres, avec un fallback sur le dossier `assets/templates/` par défaut.
-- [ ] **Documentation** : Mettre à jour le `GUIDE_UTILISATEUR.md` pour expliquer comment créer et utiliser des templates personnalisés.
+- [X] **Documentation** : Mettre à jour le `GUIDE_UTILISATEUR.md` pour expliquer comment créer et utiliser des templates personnalisés.
 - [ ] **Sécurité** : Valider que le dossier sélectionné contient bien les fichiers attendus avant de sauvegarder le paramètre.
 
 ### Objectif 23 : Terminal Isolé & Maintenance Bas Niveau
@@ -172,37 +172,6 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
 **Description** : Transfert des compétences de l'interface Tkinter vers une interface Web (HTML/CSS/JS) via `pywebview`.
 **Statut** : Migration de l'interface et de l'infrastructure de base terminée (V2.86).
 
-**Tâches Complétées** :
-- [x] **Structure de Base Webapp** : Initialisation de `index.html`, `app.js`, `styles.css` avec layout "Notebook" (onglets horizontaux).
-- [x] **API Bridge (ApiService)** : Création de `api.js` pour la communication JS-Python via `window.pywebview.api` avec mode mock pour le développement.
-- [x] **Gestion des Thèmes** : Implémentation du basculement de thème (Clair/Sombre) avec persistance via `ApiService.saveSetting()`.
-- [x] **Onglet Dashboard** : Affichage des statistiques (CA, Partenaires) récupérées via `ApiService.getDashboardStats()`.
-- [x] **Onglet Partenaires** :
-    - Affichage d'une table des partenaires avec recherche locale (`fetchPartners()`).
-    - Implémentation d'un système de favoris (étoile) avec persistance via `ApiService.toggleFavoritePartner()`.
-- [x] **Onglet Prospects** : Affichage d'une table des prospects avec recherche locale (`fetchProspects()`).
-- [x] **Onglet Make a Tour** :
-    - Assistant à étapes (Localité, Sélection, Validation).
-    - Champ de saisie de localité avec auto-complétion et validation dynamique basée sur les partenaires existants.
-    - Priorisation des localités de partenaires favoris dans les suggestions.
-    - Sélecteur de dates (arrivée/départ) pour l'hébergement.
-    - Sélection unifiée des partenaires (Hébergement/Activité) avec détection automatique du type.
-    - Bouton "Vérifier Disponibilité" via `AvailabilityService.get_partner_availabilities()` (Backend logic V2.90). [OK]
-    - Bouton "Réinitialiser" la sélection d'hébergement/activité.
-- [x] **Onglet Carte (Discovery)** :
-    - Vue scindée avec carte placeholder et panneau latéral de découverte des partenaires.
-    - Fonctionnalité "Ajouter au Tour" depuis la carte, avec initialisation de la localité si nécessaire.
-- [x] **Onglet Paramètres** : Interface de base avec bascule de thème et affichage des informations utilisateur.
-    - Création de `ContractService` (`core/contract_service.py`) pour le calcul dynamique des statuts de validité (Actif, Alerte Renewal < 30j, Échu).
-    - Implémentation d'un parseur de dates robuste supportant les formats ISO et FR.
-    - Création d'un script de migration SQL (`scripts/migrate_contracts_db.py`) pour ajouter les colonnes `contrat_debut` et `contrat_fin`.
-- [x] **Infrastructure & Résilience** :
-    - [x] **Système de Notifications (Toasts)** : Centralisation des alertes via `NotificationManager.js` (remplacement des messagebox Tkinter).
-    - [x] **Synchronisation d'État (Global Store)** : Gestion réactive du thème et des permissions via `GlobalStore.js` (pattern Pub/Sub).
-    - [x] **Journal Technique (Logs)** : Activation du flux de logs asynchrones `LogService.js` vers l'UI Web.
-    - [x] **Validation de Syntaxe JS** : Intégration de `js_syntax_validator.py` pour un contrôle qualité avant le lancement de la Webview.
-    - [x] **Templates HTML Réutilisables** : Implémentation de `TemplateService.js` pour les sections répétitives de `FormTab.js`.
-    - [x] **Onglet Paramètres** : Implémentation complète du formulaire de modification des devises et du mode discret, avec appel à `ApiService.saveSetting()` et `ApiService.resetSettings()`.
 
 # Objectif 55 : Orchestration Splashscreen & Chargement Différé [TERMINÉ]
 **Description** : Garantir une expérience de démarrage stable et sécurisée en contrôlant le flux temporel et l'accès aux données.
@@ -290,19 +259,7 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
     - [ ] Assurer que le profil `Employee` ne voit jamais l'onglet et que ses tentatives d'accès direct aux endpoints API sont rejetées.
 
 
-# Objectif 60 : Démarrage sur Base de Données Isolée (init.db)
-**Description** : Rendre l'application infaillible au démarrage en la faisant pointer sur une base de données "modèle" (`init.db`) saine et versionnée. La connexion à la base de données de travail de l'utilisateur (`tatbooker.db`) ne se fera qu'après une action explicite ("Démarrer la session"), prévenant ainsi les crashs dus à une base de données corrompue.
-- **Backend (Infrastructure)** :
-    - [ ] Créer un script `scripts/create_init_db.py` pour générer un `init.db` vierge avec le schéma à jour et le compte admin par défaut.
-    - [ ] Intégrer `init.db` dans le dépôt Git (`assets/db/init.db`) pour garantir sa persistance et sa cohérence.
-    - [ ] Modifier `DatabaseManager` pour qu'il puisse basculer dynamiquement sa connexion (de `init.db` vers `tatbooker.db`).
-    - [ ] Modifier `main_webapp.py` pour que l'application se connecte à `init.db` par défaut au lancement.
-    - [ ] Créer un endpoint `session.start_work_session` qui déclenche le basculement vers `tatbooker.db` et effectue un test d'intégrité (`PRAGMA integrity_check`).
-- **Frontend (UI/UX)** :
-    - [ ] Modifier le bouton "Démarrer la session" du `Dashboard` pour qu'il appelle le nouvel endpoint `session.start_work_session`.
-    - [ ] Implémenter la logique de rafraîchissement de l'interface (statistiques, etc.) après un basculement réussi.
-    - [ ] Créer une modale d'erreur claire si le basculement échoue, proposant des options de maintenance à l'utilisateur.
-
+# Objectif 60 : Démarrage sur Base de Données Isolée (init.db) [COMPLETE]
 
 #Section
 ====================================================================
@@ -334,14 +291,6 @@ Comment l'interface utilisateur pourrait-elle notifier l'utilisateur qu'elle est
 Dans `databaseTab.js`, peux-tu ajouter un bouton pour effacer l'historique des requêtes SQL ?
 
 #---PROMPTS TRAITÉ---
-Peux-tu ajouter une section "Session" dans l'onglet Paramètres pour activer/désactiver la restauration automatique ? [FAIT]
-Maintenant, fais en sorte que l'état des filtres de l'onglet Partenaires soit aussi sauvegardé et restauré.[FAIT]
-Peux-tu implémenter la logique backend pour l'upload d'image (`importImageFile`) ?[FAIT]
-Maintenant, ajoutons une colonne à la table `users` pour stocker la date de création de l'ID Employé et affichons-la.[FAIT]
-Peux-tu faire en sorte que la génération de l'ID Employé soit enregistrée dans le journal d'activité ?[FAIT]
-Maintenant, implémentons la logique backend pour `generate_employee_id` dans `auth_handler.py` et mettons à jour la base de données.[FAIT]
-Le employee ID peut remplacer le login dans l'authentification du splashscreen. l'user peut entrer son login ou son EmpID puis son mot de passe.[FAIT]
-
 
 
 
@@ -352,6 +301,7 @@ Le employee ID peut remplacer le login dans l'authentification du splashscreen. 
 ====================================================================
 
 ## ✅ Vérifications Complétées (20-05-2026 @ 14:00)
+## Nouvelle programmation de vérification le 27-7-26
 
 | Élément | Statut | Détails |
 |---------|--------|---------|

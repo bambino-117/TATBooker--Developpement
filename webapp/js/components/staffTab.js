@@ -261,6 +261,30 @@ const StaffTab = {
     },
 
     /**
+     * Gère l'affichage et les actions du menu d'exportation des logs.
+     * @param {Array} logs - Les données de log à exporter.
+     * @param {string} username - Le nom de l'utilisateur pour le nom du fichier.
+     */
+    bindExportMenu(logs, username) {
+        const exportBtn = document.getElementById('btn-export-logs');
+        const menu = document.getElementById('export-options-menu');
+        if (!exportBtn || !menu) return;
+
+        const toggleMenu = (show) => menu.style.display = show ? 'block' : 'none';
+        exportBtn.onclick = (e) => { e.stopPropagation(); toggleMenu(menu.style.display !== 'block'); };
+        document.addEventListener('click', () => toggleMenu(false));
+        menu.onclick = (e) => {
+            const format = e.target.dataset.format;
+            if (format) {
+                const now = new Date();
+                const dateStr = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+                const baseFilename = `WorkSheet-${username}-${dateStr}`;
+                ExportService.exportData(format, logs, baseFilename);
+                toggleMenu(false); // Fermer le menu après le clic
+            }
+        };
+    },
+    /**
      * Gère la mise à jour du niveau de journalisation pour un employé.
      * @param {Event} event - L'événement 'change' du select.
      */
@@ -557,85 +581,6 @@ const StaffTab = {
             year: 'numeric', month: 'short', day: 'numeric',
             hour: '2-digit', minute: '2-digit'
         });
-    }
-    ,
-
-    bindExportMenu(logs, username) {
-        const exportBtn = document.getElementById('btn-export-logs');
-        const menu = document.getElementById('export-options-menu');
-
-        if (!exportBtn || !menu) return;
-
-        const closeMenu = () => menu.style.display = 'none';
-
-        exportBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-        });
-
-        menu.addEventListener('click', (e) => {
-            e.preventDefault();
-            const format = e.target.dataset.format;
-            if (format) {
-                this.exportLogs(format, logs, username);
-                closeMenu();
-            }
-        });
-
-        // Fermer le menu si on clique ailleurs
-        document.addEventListener('click', closeMenu, { once: true });
-    },
-
-    exportLogs(format, logs, username) {
-        let content = '';
-        let fileExtension = 'txt';
-        let filter = "Fichiers Texte (*.txt)|*.txt";
-
-        switch (format) {
-            case 'csv':
-                content = this._logsToCSV(logs);
-                fileExtension = 'csv';
-                filter = "Fichiers CSV (*.csv)|*.csv";
-                break;
-            case 'json':
-                content = this._logsToJSON(logs);
-                fileExtension = 'json';
-                filter = "Fichiers JSON (*.json)|*.json";
-                break;
-            case 'md':
-                content = this._logsToMarkdown(logs);
-                fileExtension = 'md';
-                filter = "Fichiers Markdown (*.md)|*.md";
-                break;
-        }
-
-        const now = new Date();
-        const dateStr = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
-        const defaultFilename = `WorkSheet-${username}-${dateStr}.${fileExtension}`;
-
-        ApiService.showSaveFileDialog(content, defaultFilename, filter, "utf-8-sig");
-    },
-
-    _logsToCSV(logs) {
-        if (!logs || logs.length === 0) return "";
-        const headers = Object.keys(logs[0]);
-        const csvRows = [headers.join(',')];
-        logs.forEach(log => {
-            const values = headers.map(header => `"${('' + log[header]).replace(/"/g, '""')}"`);
-            csvRows.push(values.join(','));
-        });
-        return csvRows.join('\n');
-    },
-
-    _logsToJSON(logs) { return JSON.stringify(logs, null, 2); },
-
-    _logsToMarkdown(logs) {
-        if (!logs || logs.length === 0) return "Aucun log à exporter.";
-        const headers = Object.keys(logs[0]);
-        const headerLine = `| ${headers.join(' | ')} |`;
-        const separatorLine = `| ${headers.map(() => '---').join(' | ')} |`;
-        const rows = logs.map(log => `| ${headers.map(h => log[h]).join(' | ')} |`);
-        return [headerLine, separatorLine, ...rows].join('\n');
     }
 };
 
