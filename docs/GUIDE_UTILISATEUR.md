@@ -1,6 +1,7 @@
 # Guide Utilisateur - TATBooker
 
 ## 📑 Sommaire
+
 1. Présentation de l'application
 2. Installation et lancement
 3. Connexion et rôles utilisateur
@@ -8,8 +9,9 @@
 5. Gestion des disponibilités
 6. Gestion des données et Tarification
 7. Sécurité et Confidentialité
-8. Architecture et Fiabilité
+8. Personnalisation Avancée (Templates)
 9. Résolution de problèmes
+10. Support et documentation
 
 ## 1. Présentation de l'application
 
@@ -99,8 +101,9 @@ L'interface est organisée autour de plusieurs onglets principaux.
 
 ### 4.3 Paramètres
 - Configure les paramètres de l'application et de l'entreprise.
-- Gère les devises, profils utilisateur, thèmes et préférences.
+- Gère les devises, profils utilisateur, thèmes, templates et préférences.
 - Active le mode discret pour masquer les colonnes sensibles.
+- **Accès à l'aide** : C'est également ici que vous trouverez les boutons pour consulter ce guide ou l'exporter en PDF.
 
 ### 4.4 Dashboard
 - Affiche les statistiques et les éléments de suivi métier.
@@ -116,13 +119,6 @@ L'interface est organisée autour de plusieurs onglets principaux.
 ### Détection des conflits
 - Le système analyse les plages horaires et signale les chevauchements.
 - Les conflits sont affichés visuellement pour aider à la décision.
-
-## 8. Architecture et Fiabilité
-
-TATBooker repose sur une architecture **Service-Oriented (SOA)** garantissant une stabilité maximale :
-- **Thread-Safety** : Toutes les opérations lourdes s'exécutent en arrière-plan sans jamais figer l'interface utilisateur.
-- **Indépendance OS** : La vérification de la sécurité (certificats) est intégrée nativement, ne nécessitant plus l'installation d'outils tiers comme OpenSSL en cours d'exécution.
-- **Orchestration Centralisée** : Le `ServiceLocator` assure que toutes les parties de l'application travaillent sur les mêmes données en temps réel.
 
 ## 6. Gestion des données
 
@@ -172,26 +168,32 @@ En tant que manager (`Company`), vous disposez d'un outil de gouvernance puissan
 
 ### Stockage et Consultation des Logs
 
-Pour garantir la traçabilité, la sécurité et faciliter le débogage, TATBooker enregistre les informations à trois niveaux distincts :
+Pour garantir la traçabilité, la sécurité et faciliter le débogage, TATBooker enregistre les informations à plusieurs niveaux. Tous les logs seront à terme consultables de manière unifiée depuis la console de l'application.
 
-1.  **Journal d'Audit (Pour la Gouvernance)**
+1.  **Journal d'Audit en Base de Données (Pour la Gouvernance)**
     *   **Quoi ?** Toutes les actions métier importantes des utilisateurs : connexions, modifications de données (partenaires, utilisateurs), changements de configuration, etc. C'est la source de vérité pour savoir "qui a fait quoi".
     *   **Où ?** Dans la base de données principale, au sein de la table `audit_trail`.
     *   **Pour qui ?** Les administrateurs et managers (`Admin`, `Company`) qui ont besoin de superviser l'activité.
 
-2.  **Fichiers de Logs Techniques (Pour le Débogage)**
-    *   **Quoi ?** Messages techniques du backend : erreurs, avertissements, traces d'exécution.
-    *   **Où ?** Dans le dossier `logs/` à la racine du projet (principalement `session.log`).
-    *   **Pour qui ?** Les développeurs et techniciens pour diagnostiquer des problèmes de fonctionnement.
+2.  **Journal de Session Local (Pour le Diagnostic Complet)**
+    *   **Quoi ?** Un fichier texte qui centralise **tous les événements** : les messages techniques du backend (erreurs, avertissements) ET, si l'option est activée, une copie de toutes les actions du journal d'audit.
+    *   **Où ?** Dans le dossier `logs/` à la racine du projet, dans le fichier `session.log`.
+    *   **Pour qui ?** Les techniciens pour un diagnostic complet, et les utilisateurs souhaitant une archive locale de leurs actions.
+    *   **Activation** : Par défaut, ce journal local est activé pour tous les utilisateurs. Vous pouvez le désactiver dans **Paramètres > Général > "Journaliser les actions dans un fichier local"**.
 
-3.  **Fichiers d'État de Session (Pour l'Expérience Utilisateur)**
+3.  **Journal d'Urgence (Filet de sécurité)**
+    *   **Quoi ?** Uniquement les erreurs critiques qui surviennent si l'application plante de manière inattendue.
+    *   **Où ?** Dans le fichier `logs/emergency_crash.log`.
+    *   **Pour qui ?** Uniquement pour l'analyse post-mortem par les développeurs.
+
+4.  **Fichiers d'État de Session (Pour l'Expérience Utilisateur)**
     *   **Quoi ?** L'état de l'interface utilisateur (ex: onglet actif, filtres appliqués) pour permettre la restauration de session.
     *   **Où ?** Dans le dossier `data/sessions/`, avec un fichier JSON par utilisateur.
     *   **Pour qui ?** Le système lui-même, pour améliorer la fluidité de l'expérience utilisateur.
 
 **En résumé :**
-- **Pour un audit métier** : consultez le journal d'audit.
-- **Pour un problème technique** : consultez les fichiers du dossier `logs/`.
+- **Pour un audit métier rapide via l'interface** : utilisez la fonction "Consulter l'historique des sessions".
+- **Pour un diagnostic technique ou une archive complète** : consultez le fichier `logs/session.log`.
 
 #### Comment consulter le Journal d'Audit ?
 
@@ -201,6 +203,11 @@ Il existe deux manières de consulter le journal d'audit (`audit_trail`) depuis 
 - **Pour qui ?** `Admin`, `Company`.
 - **Où ?** Dans l'onglet **Paramètres**.
 - **Comment ?** Cliquez sur le bouton **"Consulter l'historique des sessions"**. Une fenêtre s'ouvrira avec les dernières activités et un bouton **"Exporter en CSV"** pour un rapport complet.
+
+**2. Vue "Worksheet" par Employé**
+- **Pour qui ?** `Company`.
+- **Où ?** Dans l'onglet **Personnel**, via le bouton <i class="fas fa-file-alt"></i> sur la ligne d'un employé.
+- **Comment ?** Affiche l'historique d'un employé spécifique, avec les mêmes options d'export multi-format.
 
 **2. Console de Diagnostic (Méthode Avancée)**
 - **Pour qui ?** `Admin`, `Editor`.
@@ -215,7 +222,43 @@ Il existe deux manières de consulter le journal d'audit (`audit_trail`) depuis 
 
 Cette deuxième méthode est idéale pour des investigations techniques précises.
 
-## 8. Résolution de problèmes courants
+## 8. Personnalisation Avancée : Gestion des Templates
+
+TATBooker vous permet de personnaliser entièrement l'apparence des documents que vous générez (devis, factures, etc.) grâce à un puissant système de templates.
+
+Vous trouverez cette fonctionnalité dans **Paramètres > Gestion des Templates**.
+
+### Le Principe : Héritage et Surcharge
+
+Le système repose sur une idée simple :
+1.  **Templates de Base** : L'application fournit des "squelettes" de documents (ex: `system/quote_base.html`).
+2.  **Vos Templates Personnalisés** : Vous créez vos propres fichiers qui "héritent" de ces squelettes et ne modifient que les parties qui vous intéressent (le contenu, le logo, un message personnalisé).
+
+Si vous ne créez aucun template personnalisé, l'application utilisera simplement ses templates de base.
+
+### Gérer vos Templates
+
+- **Importer Fichier** : Permet de téléverser un fichier de template (`.html`, `.md`, `.css`) depuis votre ordinateur vers le dossier `data/templates/` de l'application.
+- **+ Nouveau Template** : Ouvre un éditeur en ligne pour créer un template directement dans l'application.
+
+Une fois importés, vos templates apparaissent dans une liste. Pour chacun, vous pouvez :
+- **Éditer** (<i class="fas fa-edit"></i>) : Ouvre le template dans l'éditeur en ligne.
+- **Supprimer** (<i class="fas fa-trash-alt"></i>) : Supprime votre template personnalisé. L'application se rabattra alors sur le template système par défaut.
+
+### L'Éditeur en Ligne
+
+Lorsque vous créez ou éditez un template, une fenêtre modale s'ouvre avec un éditeur de texte.
+
+- **Syntaxe Jinja2** : Vous pouvez utiliser la syntaxe du moteur de template Jinja2 pour insérer des variables (ex: `{{ quote.client_name }}`) ou définir des blocs.
+- **Exemple de base** : Pour surcharger un devis, votre template pourrait commencer ainsi :
+  ```jinja
+  {% extends 'system/quote_base.html' %}
+  {% block content %}
+      <p>Ceci est le contenu personnalisé de votre devis.</p>
+  {% endblock %}
+  ```
+
+## 9. Résolution de problèmes courants
 
 ### L'application ne démarre pas
 - Vérifier que Python 3.10+ est installé.
@@ -232,7 +275,7 @@ Cette deuxième méthode est idéale pour des investigations techniques précise
 - Vérifier les chemins de fichiers et les URL utilisés.
 - L'interface utilise un chargement asynchrone pour réduire les blocages.
 
-## 9. Support et documentation
+## 10. Support et documentation
 
 - `README.md` : documentation d'installation et d'architecture.
 - `roadmap.md` : suivi des développements et des priorités.

@@ -1,5 +1,76 @@
 # 📜 Historique des Modifications - TATBooker
 
+## [V3.0.10] - 2026-07-27 : Dilemmito, c'est un genre de petit dilemme
+
+### ✨ Fonctionnalités
+- **Onglet "Base de Données"**: Création d'un nouvel onglet dédié à la maintenance et à la consultation de la base de données, accessible au profil `Company`.
+- **Console SQL (Lecture Seule)**: Intégration d'une console dans le nouvel onglet, permettant d'exécuter des requêtes `SELECT` pour visionner les données brutes des tables.
+- **Historique des Requêtes**: La console sauvegarde automatiquement les 5 dernières requêtes exécutées dans le `localStorage` du navigateur, permettant de les réutiliser facilement.
+
+### 🏗️ Architecture & Backend
+- **`infra/webapp/handlers/database_handler.py`**: Création d'un nouveau handler pour exposer les fonctionnalités de la base de données à l'interface.
+- **Endpoint `execute_sql`**: Ajout d'un endpoint sécurisé qui n'autorise que les requêtes `SELECT` côté serveur et retourne les résultats au format JSON.
+
+### 🎨 Frontend
+- **`webapp/js/components/databaseTab.js`**: Création du composant qui gère l'affichage de l'onglet, des cartes de statistiques, des boutons de maintenance et de la nouvelle console SQL.
+- **`renderResultsTable()`**: Implémentation d'une fonction pour générer dynamiquement un tableau HTML à partir des résultats de la requête.
+- **Gestion de l'historique**: Ajout des fonctions `updateHistory`, `renderHistory` et `useHistoryItem` pour gérer la persistance et l'affichage de l'historique des requêtes.
+
+---
+
+## [V3.0.9] - 2026-07-26 : Résilience & Personnalisation (aka Le dilemito, un genre de ptit dilemme)
+
+### ✨ Fonctionnalités
+- **Gestion des Templates Personnalisés**: Une nouvelle section dans les "Paramètres" permet aux utilisateurs d'importer, créer, éditer et supprimer leurs propres templates (HTML, Markdown) pour la génération de documents.
+- **Héritage de Templates (Surcharge)**: Le moteur de rendu supporte désormais un système à deux niveaux. Les templates utilisateur peuvent hériter des templates de base de l'application, permettant une personnalisation avancée des devis et autres documents sans modifier les fichiers système.
+- **Éditeur de Template en Ligne**: Un éditeur de texte simple est intégré dans une fenêtre modale pour créer ou modifier directement le code des templates.
+- **Accès au Guide Utilisateur**: Ajout de boutons dans les paramètres pour consulter directement le guide utilisateur ou l'exporter au format PDF.
+- **Mode de Démarrage Sécurisé (Safe Mode)**: Pour garantir la robustesse de l'application, un mode de démarrage dégradé a été implémenté. Il peut être déclenché manuellement (via l'argument `--safe-mode`) ou automatiquement après plusieurs échecs de démarrage consécutifs, en ne chargeant que les services essentiels.
+- **Sauvegarde Automatique de Session**: L'application sauvegarde désormais périodiquement l'état de l'interface dans un dossier temporaire (`.temp/`) pour prévenir la perte de travail. La fonctionnalité est activable et configurable (fréquence) dans les paramètres.
+
+### 🏗️ Architecture & Backend
+- **`core/billing_service.py`**: Le service de facturation a été refactorisé pour utiliser un `ChoiceLoader` de Jinja2, qui cherche les templates d'abord dans le dossier utilisateur (`data/templates/`) puis dans le dossier système (`assets/templates/`).
+- **`core/session_state_service.py`**: Le service a été adapté pour permettre la sauvegarde dans des sous-dossiers spécifiques (ex: `.temp`).
+- **`infra/webapp/handlers/system_handler.py`**: Création d'un nouveau handler pour centraliser les actions système :
+    - Gestion du CRUD (Créer, Lire, Mettre à jour, Supprimer) pour les templates utilisateur.
+    - Logique pour ouvrir le guide utilisateur localement et le convertir en PDF à la volée.
+- **`infra/webapp/handlers/session_handler.py`**: Ajout d'un nouvel endpoint `auto_save_state` pour gérer les sauvegardes automatiques initiées par le frontend.
+- **`infra/crash_manager.py`**: Création d'un nouveau service pour suivre les échecs de démarrage critiques (`crash_counter.json`) et décider si un démarrage en mode sans échec est nécessaire.
+- **`main_webapp.py`**: Le point d'entrée de l'application gère désormais la détection des arguments de lancement et la capture des exceptions fatales pour enregistrer les crashs.
+- **`infra/application_initializer.py`**: La méthode `startup` accepte maintenant un drapeau `safe_mode` pour ne charger que les services essentiels en cas de besoin.
+
+### 🎨 Frontend
+- **`webapp/js/components/maintenanceTab.js`**: Création du composant pour l'interface du mode sans échec.
+- **`webapp/js/managers/autoBackupManager.js`**: Création d'un nouveau manager pour orchestrer la sauvegarde automatique périodique (`setInterval`).
+- **`webapp/js/components/settingsTab.js`**: Ajout de deux nouvelles sections repliables : "Aide & Support" et "Gestion des Templates", avec les interfaces correspondantes pour lister, importer et éditer les templates.
+- **`webapp/js/components/settingsTab.js`**: Ajout des contrôles (activation, intervalle) pour la sauvegarde automatique dans la section "Session".
+- **`webapp/js/main_app.js`**: Le manager de sauvegarde automatique est désormais démarré après une connexion réussie.
+
+---
+
+## [V3.0.8] - 2026-07-25 : Exports Flexibles & Dashboard Dynamique
+
+### ✨ Fonctionnalités
+- **Export de Logs Multi-formats**: Dans la modale "Historique des sessions", le bouton d'exportation propose désormais plusieurs formats (CSV, JSON, Markdown) via un menu déroulant, offrant plus de flexibilité pour l'analyse des données.
+- **Dashboard Dynamique**: Ajout d'une nouvelle carte statistique sur le tableau de bord affichant le nom et la date d'ajout du dernier partenaire enregistré, offrant une meilleure visibilité sur l'activité récente.
+
+### 🏗️ Architecture & Backend
+- **`datas/database_manager.py`**:
+    - Harmonisation complète du schéma de la table `partenaires` en y intégrant les colonnes de traçabilité (`created_at`, `updated_at`, `deleted_at`), légales (`nom_gerant`, `numero_tva`), bancaires (`iban`, `swift_bic`) et métier (`logo_url`, `volume_booke`).
+    - Standardisation des tables `prospects` et `disponibilites` avec l'ajout des colonnes de timestamp.
+    - Centralisation de la création de la table `prospects` pour une meilleure cohérence.
+- **`datas/partner_service.py`**: Création de la méthode `get_last_added_partner()` pour récupérer efficacement le dernier partenaire ajouté.
+- **`infra/webapp/handlers/dashboard_handler.py`**: Le handler du dashboard inclut désormais les informations du dernier partenaire dans les statistiques envoyées au frontend.
+
+### 🎨 Frontend
+- **`webapp/js/components/settingsTab.js`**: Implémentation du menu déroulant pour l'exportation des logs et des fonctions de conversion de données côté client.
+- **`webapp/js/components/dashboardTab.js`**: Ajout d'une nouvelle carte "Dernier Partenaire Ajouté" et de la logique d'affichage correspondante.
+
+### 🧹 Nettoyage
+- Suppression des scripts de migration (`V3_0_8_...`) et du fichier de référence `structure_de_base_de_données.sql`, devenus obsolètes suite à l'intégration directe des schémas dans `database_manager.py`.
+
+---
+
 ## [V3.0.7] - 2026-07-24 : Contrôle Granulaire de la Journalisation des Employés
 
 ### ✨ Fonctionnalités

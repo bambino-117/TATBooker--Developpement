@@ -107,9 +107,9 @@ const ProspectManager = {
 
         ModalService.show({
             id: 'prospect-form-modal',
-            "Ajouter un nouveau prospect",
-            formHtml,
-            onConfirm: () => this.saveNewProspect()
+            title: "Ajouter un nouveau prospect",
+            body: formHtml,
+            onConfirm: () => this.saveNewProspect(),
         });
         console.log("[ProspectManager] Formulaire d'ajout de prospect affiché.");
     },

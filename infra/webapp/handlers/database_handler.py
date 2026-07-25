@@ -22,12 +22,19 @@ class DatabaseHandler:
     def get_db_status(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """Récupère les statistiques globales de la base."""
         try:
+            def get_count(table_name):
+                try:
+                    return db_mgr.execute_query(f"SELECT COUNT(*) as c FROM {table_name}", fetch=True)[0]['c']
+                except sqlite3.OperationalError:
+                    logger.warning(f"La table '{table_name}' n'existe pas, retour de 0.")
+                    return 0
+
             # Statistiques de volume
             stats = {
-                "partners": db_mgr.execute_query("SELECT COUNT(*) as c FROM partenaires", fetch=True)[0]['c'],
-                "prospects": db_mgr.execute_query("SELECT COUNT(*) as c FROM prospects", fetch=True)[0]['c'],
-                "users": db_mgr.execute_query("SELECT COUNT(*) as c FROM users", fetch=True)[0]['c'],
-                "tours": db_mgr.execute_query("SELECT COUNT(*) as c FROM tours_valides", fetch=True)[0]['c']
+                "partners": get_count("partenaires"),
+                "prospects": get_count("prospects"),
+                "users": get_count("users"),
+                "tours": get_count("tours_valides")
             }
 
             # Infos fichiers (SQLite)
@@ -141,3 +148,24 @@ class DatabaseHandler:
         except Exception as e:
             logger.error(f"Erreur génération testeurs: {e}")
             return {"success": False, "error": str(e)}
+        
+    def execute_sql(self, payload):
+        """Exécute une requête SQL en lecture seule."""
+        query = payload.get('query', '')
+
+        # Sécurité : Vérification stricte côté serveur
+        if not query.strip().lower().startswith('select'):
+            return {"success": False, "error": "Opération non autorisée. Seules les requêtes SELECT sont permises."}
+
+        try:
+            # On utilise fetch=True pour récupérer les résultats
+            rows = db_mgr.execute_query(query, fetch=True)
+            
+            # Conversion des lignes en dictionnaires si ce n'est pas déjà le cas
+            data = [dict(row) for row in rows] if rows else []
+            
+            return {"success": True, "data": data}
+        except Exception as e:
+            logger.error(f"Erreur d'exécution SQL : {e}")
+            return {"success": False, "error": str(e)}
+

@@ -474,6 +474,8 @@ def initialize_db():
                     quartier TEXT DEFAULT '',
                     map_link TEXT DEFAULT '',
                     description TEXT,
+                    logo_url TEXT DEFAULT '',
+                    volume_booke INTEGER DEFAULT 0,
                     note_moyenne REAL DEFAULT 3.0,
                     prix_public REAL,
                     prix_tat REAL,
@@ -483,6 +485,10 @@ def initialize_db():
                     contact_statut TEXT DEFAULT '',
                     contact_email TEXT,
                     contact_phone TEXT,
+                    nom_gerant TEXT DEFAULT '',
+                    numero_tva TEXT DEFAULT '',
+                    iban TEXT DEFAULT '',
+                    swift_bic TEXT DEFAULT '',
                     social_links TEXT DEFAULT '',
                     contrat_debut DATE DEFAULT NULL,
                     contrat_fin DATE DEFAULT NULL,
@@ -512,6 +518,8 @@ def initialize_db():
                     quartier TEXT DEFAULT '',
                     map_link TEXT DEFAULT '',
                     description TEXT,
+                    logo_url TEXT DEFAULT '',
+                    volume_booke INTEGER DEFAULT 0,
                     note_moyenne REAL DEFAULT 3.0,
                     prix_public REAL,
                     prix_tat REAL,
@@ -521,6 +529,10 @@ def initialize_db():
                     contact_statut TEXT DEFAULT '',
                     contact_email TEXT,
                     contact_phone TEXT,
+                    nom_gerant TEXT DEFAULT '',
+                    numero_tva TEXT DEFAULT '',
+                    iban TEXT DEFAULT '',
+                    swift_bic TEXT DEFAULT '',
                     social_links TEXT DEFAULT '',
                     contrat_debut DATE DEFAULT NULL,
                     contrat_fin DATE DEFAULT NULL,
@@ -539,6 +551,31 @@ def initialize_db():
                 )
             ''')
         
+        # Table Prospects (centralisée ici depuis le script setup_prospects_db.py)
+        if db_config.db_type == DatabaseType.SQLITE:
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS prospects (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    nom TEXT NOT NULL,
+                    localite TEXT,
+                    type TEXT,
+                    contact_nom TEXT,
+                    email TEXT,
+                    telephone TEXT,
+                    notes TEXT,
+                    statut TEXT DEFAULT 'Lead',
+                    dernier_contact DATE,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            ''')
+        else: # PostgreSQL
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS prospects (
+                    id SERIAL PRIMARY KEY,
+                    nom TEXT NOT NULL, localite TEXT, type TEXT, contact_nom TEXT, email TEXT, telephone TEXT, notes TEXT, statut TEXT DEFAULT 'Lead', dernier_contact DATE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
+            ''')
+
         # Table Disponibilités
         if db_config.db_type == DatabaseType.SQLITE:
             cursor.execute('''
@@ -550,6 +587,7 @@ def initialize_db():
                     summary TEXT,
                     statut TEXT DEFAULT 'disponible',
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (partenaire_id) REFERENCES partenaires(id)
                 )
             ''')
@@ -563,6 +601,7 @@ def initialize_db():
                     summary TEXT,
                     statut TEXT DEFAULT 'disponible',
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (partenaire_id) REFERENCES partenaires(id)
                 )
             ''')

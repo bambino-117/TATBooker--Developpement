@@ -272,11 +272,13 @@ const TemplateService = {
      * Génère un badge de statut.
      * @param {string} text - Le texte du badge.
      * @param {string} [className=''] - Classe CSS additionnelle pour la couleur.
+     * @param {string} [title=''] - Texte de l'infobulle (tooltip).
      * @returns {string} Le HTML du badge.
      */
-    badge(text, className = '') {
+    badge(text, className = '', title = '') {
+        const titleAttr = title ? `title="${title}"` : '';
         return `
-            <span class="status-badge ${className}">
+            <span class="status-badge ${className}" ${titleAttr}>
                 ${text}
             </span>`;
     },

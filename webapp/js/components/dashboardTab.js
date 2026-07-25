@@ -112,6 +112,16 @@ const DashboardTab = {
                         </div>
                     </div>
                 </div>
+                <div class="stat-card glass-aero new-partner">
+                    <div class="stat-icon icon-new-user"></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Dernier Partenaire Ajouté</span>
+                        <h3 id="stat-last-partner" style="font-size: 1.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Aucun">--</h3>
+                        <div class="progress-container" style="opacity: 0.5;">
+                            <div id="stat-last-partner-date" style="font-size: 0.8rem; color: var(--text-dim);"></div>
+                        </div>
+                    </div>
+                </div>
                 </div>
                 <div class="session-widget glass-aero" style="position: absolute; bottom: 20px; left: 25px; padding: 10px 15px; display: flex; align-items: center; gap: 15px;">
                     <div style="font-size: 0.8rem; color: var(--text-dim);">
@@ -138,6 +148,19 @@ const DashboardTab = {
             // Rendu des alertes
             if (stats.alerts) {
                 this.renderAlerts(stats.alerts);
+            }
+
+            // Rendu du dernier partenaire ajouté
+            if (stats.last_added_partner) {
+                const partnerNameEl = document.getElementById('stat-last-partner');
+                const partnerDateEl = document.getElementById('stat-last-partner-date');
+                if (partnerNameEl && partnerDateEl) {
+                    partnerNameEl.textContent = stats.last_added_partner.nom;
+                    partnerNameEl.title = stats.last_added_partner.nom;
+                    // Formattage simple de la date
+                    const date = new Date(stats.last_added_partner.created_at);
+                    partnerDateEl.textContent = `Ajouté le ${date.toLocaleDateString()}`;
+                }
             }
 
             // Objectifs mensuels (Peuvent être récupérés via ApiService.getSetting à l'avenir)
@@ -167,10 +190,14 @@ const DashboardTab = {
 
         let alertsHtml = '<div class="dashboard-alerts-grid">';
 
+        // Alerte pour les employés sans ID
         if (alerts.users_without_id) {
             const alertData = alerts.users_without_id;
             alertsHtml += `
-                <div class="dashboard-widget alert-widget glass-aero" data-action="go-to-staff" style="cursor: pointer; border-left: 4px solid var(--status-warning);">
+                <div class="dashboard-widget alert-widget glass-aero" 
+                     data-action="go-to-staff" 
+                     data-user-id="${alertData.user_id || ''}"
+                     style="cursor: pointer; border-left: 4px solid var(--status-warning);">
                     <div class="widget-header">
                         <i class="fas fa-id-card-alt widget-icon" style="color: var(--status-warning);"></i>
                         <h3>Action Requise</h3>
@@ -180,11 +207,35 @@ const DashboardTab = {
                         <p class="alert-label" style="margin: 0;">Employé(s) sans ID</p>
                     </div>
                     <div class="widget-footer" style="text-align: center; margin-top: 10px;">
+                        <span class="text-dim" style="font-size: 0.8rem;">Cliquez pour modifier</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Alerte pour les contrats arrivant à expiration
+        if (alerts.expiring_contracts) {
+            const alertData = alerts.expiring_contracts;
+            alertsHtml += `
+                <div class="dashboard-widget alert-widget glass-aero" 
+                     data-action="go-to-partners" 
+                     data-filter="expiring"
+                     style="cursor: pointer; border-left: 4px solid var(--status-info);">
+                    <div class="widget-header">
+                        <i class="fas fa-file-signature widget-icon" style="color: var(--status-info);"></i>
+                        <h3>Suivi Contrats</h3>
+                    </div>
+                    <div class="widget-content" style="text-align: center;">
+                        <p class="alert-count" style="font-size: 2rem; font-weight: bold; margin: 5px 0;">${alertData.count}</p>
+                        <p class="alert-label" style="margin: 0;">Contrat(s) à renouveler</p>
+                    </div>
+                    <div class="widget-footer" style="text-align: center; margin-top: 10px;">
                         <span class="text-dim" style="font-size: 0.8rem;">Cliquez pour voir la liste</span>
                     </div>
                 </div>
             `;
         }
+
 
         alertsHtml += '</div>';
         container.innerHTML = alertsHtml;
@@ -210,12 +261,10 @@ const DashboardTab = {
                 if (state === 'off') {
                     // Démarrer la session
                     console.log("[Dashboard] Début de session.");
-                    if (window.SessionManager) SessionManager.startSession();
-                    this.startSessionTimer(); // Le bouton permet un démarrage manuel
+                    if (window.SessionManager) SessionManager.startWorkSession();
                     sessionBtn.textContent = 'Terminer la session';
                     sessionBtn.setAttribute('data-state', 'on');
                     sessionBtn.title = "Sauvegarder l'état de la session et fermer";
-
                 } else if (state === 'on') {
                     // Terminer la session
                     console.log("[Dashboard] Fin de session demandée.");
@@ -269,8 +318,16 @@ const DashboardTab = {
 
             const action = actionEl.dataset.action;
             if (action === 'go-to-staff') {
-                // Simule un clic sur l'onglet Staff
-                document.querySelector('a[data-tab="staff"]')?.click();
+                const userId = actionEl.dataset.userId;
+                if (userId) {
+                    Router.navigateTo('staff', { userId: parseInt(userId, 10) });
+                } else {
+                    Router.navigateTo('staff');
+                }
+            } else if (action === 'go-to-partners') {
+                const filter = actionEl.dataset.filter;
+                // Navigue vers l'onglet partenaires en passant le filtre
+                Router.navigateTo('partners', { filter: filter });
             }
         });
     },
@@ -288,30 +345,6 @@ const DashboardTab = {
         // On écoute la première action sur l'ensemble du document
         document.body.addEventListener('click', activityHandler, { once: true, capture: true });
         document.body.addEventListener('keydown', activityHandler, { once: true, capture: true });
-    },
-
-    startSessionTimer() {
-        const timerEl = document.getElementById('session-timer');
-        const sessionBtn = document.getElementById('btn-session-toggle');
-
-        // Si le minuteur est déjà en cours, on ne fait rien.
-        if (!timerEl || this.sessionInterval) return;
-
-        console.log("[Dashboard] Démarrage du minuteur de session.");
-        if (sessionBtn && sessionBtn.getAttribute('data-state') === 'off') {
-            sessionBtn.textContent = 'Terminer la session';
-            sessionBtn.setAttribute('data-state', 'on');
-            sessionBtn.title = "Sauvegarder l'état de la session et fermer";
-        }
-        timerEl.style.opacity = '1';
-        const startTime = Date.now();
-        this.sessionInterval = setInterval(() => {
-            const elapsed = Date.now() - startTime;
-            const seconds = Math.floor((elapsed / 1000) % 60).toString().padStart(2, '0');
-            const minutes = Math.floor((elapsed / (1000 * 60)) % 60).toString().padStart(2, '0');
-            const hours = Math.floor(elapsed / (1000 * 60 * 60)).toString().padStart(2, '0');
-            timerEl.textContent = `${hours}:${minutes}:${seconds}`;
-        }, 1000);
     }
 };
 

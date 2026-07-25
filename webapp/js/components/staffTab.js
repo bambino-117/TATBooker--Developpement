@@ -5,10 +5,17 @@
 const StaffTab = {
     /**
      * Méthode principale de rendu de l'onglet.
+     * @param {object} [options] - Options de rendu, peut contenir { userId: number }.
      */
-    async render() {
+    async render(options = {}) {
         const viewport = document.getElementById('app-viewport');
         if (!viewport) return;
+
+        // Si un ID utilisateur est passé, on affiche directement sa fiche détaillée.
+        if (options.userId) {
+            this.showStaffDetail(options.userId);
+            return;
+        }
 
         // 1. Initialisation avec le template de base
         try {
@@ -20,9 +27,8 @@ const StaffTab = {
 
             // 2. Récupération des utilisateurs depuis le backend via le handler auth
             const staff = await ApiService.call('auth', 'get_staff_list', {});
-            
-            this.currentStaff = staff; // Mémorise la liste pour l'édition
             this.displayStaff(tableWrapper, staff);
+
         } catch (error) {
             console.error("[StaffTab] Erreur lors du chargement du personnel:", error);
             viewport.innerHTML = `
@@ -39,7 +45,7 @@ const StaffTab = {
      * Affiche le tableau des membres.
      */
     displayStaff(container, staff) {
-        if (!container) return;
+        if (!container) return; // Sécurité
         if (!staff || staff.length === 0) {
             container.innerHTML = '<div class="center-content"><p class="text-dim">Aucun membre trouvé dans la base.</p></div>';
             return;
@@ -70,8 +76,10 @@ const StaffTab = {
      */
     _generateRow(u) {
         const badgeClass = this._getBadgeClass(u.role);
+        const roleTooltip = this._getRoleTooltip(u.role);
         const lastLoginDisplay = u.last_login ? this._formatDate(u.last_login) : 'Jamais';
         const currentUserId = StateStore.state.currentUser?.id;
+        const currentUserRole = StateStore.state.currentUser?.role;
         return `
             <tr>
                 <td>
@@ -83,7 +91,7 @@ const StaffTab = {
                     ` : '<span class="text-dim">-</span>'}
                 </td>
                 <td><strong>${u.username}</strong></td>
-                <td>${TemplateService.badge(u.role, badgeClass)}</td>
+                <td>${TemplateService.badge(u.role, badgeClass, roleTooltip)}</td>
                 <td>${u.email || '<span class="text-dim">Non renseigné</span>'}</td>
                 <td>${lastLoginDisplay}</td>
                 <td>
@@ -103,11 +111,11 @@ const StaffTab = {
                     </div>
                 </td>
                 <td style="text-align: right;">
-                    <div class="row-actions">
-                        <button class="btn-icon" data-action="detail" data-id="${u.id}" title="Fiche détaillée"><i class="fas fa-address-card"></i></button>
-                        <button class="btn-icon" data-action="perms" data-id="${u.id}" title="Permissions">⚿</button>
-                        <button class="btn-icon" data-action="edit" data-id="${u.id}" title="Modifier">✎</button>                        
-                        ${(u.role !== 'Admin' && u.id !== currentUserId) ? `<button class="btn-icon btn-delete" data-action="delete" data-id="${u.id}" title="Supprimer">✖︎</button>` : ''}
+                    <div class="row-actions-vertical">
+                        <button class="btn-text-action" data-action="detail" data-id="${u.id}">Détail</button>
+                        ${(currentUserRole === 'Admin' || currentUserRole === 'Company') ? `<button class="btn-text-action" data-action="perms" data-id="${u.id}">Permissions</button>` : ''}
+                        <button class="btn-text-action" data-action="edit" data-id="${u.id}">Modifier</button>
+                        ${(u.role !== 'Admin' && u.id !== currentUserId) ? `<button class="btn-text-action" data-action="delete" data-id="${u.id}" style="color: var(--status-error);">Supprimer</button>` : ''}
                     </div>
                 </td>
             </tr>
@@ -121,41 +129,50 @@ const StaffTab = {
         return '';
     },
 
+    _getRoleTooltip(role) {
+        switch (role) {
+            case 'Admin':
+                return 'Accès total à toutes les fonctionnalités, y compris la configuration système et la gestion des autres administrateurs.';
+            case 'Company':
+                return 'Gère les paramètres de l\'entreprise, la facturation, le personnel et les contrats partenaires.';
+            case 'Editor':
+                return 'Peut modifier les contenus, les partenaires et les tours, mais n\'a pas accès aux paramètres financiers ou de l\'entreprise.';
+            case 'Employee':
+                return 'Accès limité aux fonctionnalités métier de base, comme la création de tours. Ne peut pas modifier les données sensibles.';
+            default:
+                return '';
+        }
+    },
+
     bindEvents(container) {
         if (!container) return;
 
         // 1. Bouton Création (Header)
-        const createBtn = container.querySelector('#btn-staff-create');
+        const createBtn = document.getElementById('btn-staff-create');
         if (createBtn) createBtn.onclick = () => this.showCreateUserModal();
 
-        // 2. Actions du tableau (Délégation)
-        const tbody = container.querySelector('tbody');
-        if (tbody) {
-            tbody.onclick = (e) => {
-                const btn = e.target.closest('[data-action]');
-                if (!btn) return;
-                
-                const id = parseInt(btn.dataset.id);
-                const action = btn.dataset.action;
+        // 2. Actions sur les lignes du tableau
+        const tableWrapper = container.querySelector('.staff-table-wrapper');
+        if (tableWrapper) {
+            tableWrapper.addEventListener('click', (e) => {
+                const action = e.target.closest('[data-action]');
+                if (!action) return;
 
-                if (action === 'perms') this.editPermissions(id);
-                if (action === 'detail') this.showStaffDetail(id);
-                if (action === 'edit') this.editMember(id);
-                if (action === 'delete') this.deleteMember(id);
-                if (action === 'set-log-level') this.handleLogLevelChange(e); // Géré par un 'change' listener
-                if (action === 'copy-id') {
-                    const valueToCopy = btn.dataset.value;
-                    navigator.clipboard.writeText(valueToCopy).then(() => {
-                        UiService.showToast(`ID ${valueToCopy} copié.`, "success");
-                    }).catch(err => {
-                        UiService.showToast("Erreur de copie.", "error");
-                    });
+                const id = parseInt(action.dataset.id, 10);
+                switch (action.dataset.action) {
+                    case 'detail': this.showStaffDetail(id); break;
+                    case 'edit': this.editMember(id); break;
+                    case 'delete': this.deleteMember(id); break;
+                    case 'perms': this.editPermissions(id); break;
+                    case 'copy-id': 
+                        navigator.clipboard.writeText(action.dataset.value).then(() => UiService.showToast("ID copié !", "success"));
+                        break;
                 }
-            };
+            });
         }
 
         // 3. Actions sur les menus déroulants de log
-        const logLevelSelects = container.querySelectorAll('.log-level-select');
+        const logLevelSelects = document.querySelectorAll('.log-level-select');
         logLevelSelects.forEach(select => {
             select.removeEventListener('change', this.handleLogLevelChange); // Eviter les doublons
             select.addEventListener('change', (e) => this.handleLogLevelChange(e));
@@ -170,6 +187,76 @@ const StaffTab = {
         const user = (this.currentStaff || []).find(u => u.id === id);
         if (user) {
             StaffDetail.render(user);
+        }
+    },
+
+    /**
+     * Affiche les feuilles de travail (logs d'audit) pour un utilisateur spécifique.
+     * @param {number} userId 
+     */
+    async showUserWorksheets(userId) {
+        const user = (this.currentStaff || []).find(u => u.id === userId);
+        const username = user ? user.username : `ID ${userId}`;
+        console.log(`[StaffTab] Récupération des worksheets pour ${username}...`);
+        UiService.showToast(`Chargement de l'historique pour ${username}...`, "info");
+
+        try {
+            const logs = await ApiService.call('auth', 'get_user_worksheets', { user_id: userId });
+            
+            let bodyHtml;
+            const hasLogs = logs && logs.length > 0;
+
+            if (hasLogs) {
+                bodyHtml = `
+                    <div class="table-container custom-scroll" style="max-height: 60vh; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Action</th>
+                                    <th>Détails</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${logs.map(log => `
+                                    <tr>
+                                        <td>${log.date}</td>
+                                        <td>${log.time}</td>
+                                        <td>${log.action}</td>
+                                        <td>${log.details || ''}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                bodyHtml = `<div class="center-content" style="min-height: 150px;"><p class="text-dim">Aucune activité enregistrée pour cet utilisateur.</p></div>`;
+            }
+
+            const footerHtml = `
+                <div class="modal-actions" style="margin-top: 20px; text-align: right; position: relative;">
+                    <div class="export-dropdown-container">
+                        <button id="btn-export-logs" class="btn-primary" ${!hasLogs ? 'disabled' : ''}>
+                            <i class="fas fa-download" style="margin-right: 8px;"></i>Exporter
+                        </button>
+                        <div id="export-options-menu" style="bottom: 100%; right: 0;">
+                            <a href="#" data-format="csv">En CSV</a>
+                            <a href="#" data-format="json">En JSON</a>
+                            <a href="#" data-format="md">En Markdown (MD)</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            TemplateService.showCustomModal(`Worksheet: ${username}`, bodyHtml + footerHtml);
+
+            // Gestion du menu d'exportation
+            this.bindExportMenu(logs, username);
+        } catch (error) {
+            console.error(`[StaffTab] Erreur lors de la récupération des worksheets pour ${username}:`, error);
+            UiService.showToast("Erreur lors du chargement de l'historique.", "error");
         }
     },
 
@@ -324,36 +411,46 @@ const StaffTab = {
             });
         }, 0);
 
-        TemplateService.showFormModal(`Permissions : ${user.username}`, bodyHtml, async () => {
-            const checkboxes = document.querySelectorAll('.perm-checkbox');
-            const newPerms = {};
-            
-            checkboxes.forEach(cb => {
-                if (cb.checked) {
-                    const key = cb.dataset.key;
-                    const tempCb = document.querySelector(`.temp-perm-checkbox[data-key="${key}"]`);
-                    if (tempCb && tempCb.checked) {
-                        const expiration = new Date();
-                        expiration.setHours(expiration.getHours() + 24); // 24 heures à partir de maintenant
-                        newPerms[key] = { value: true, expires_at: expiration.toISOString() };
-                    } else {
-                        newPerms[key] = true;
+        const panelContent = bodyHtml + `
+            <div class="modal-actions">
+                <button class="btn-secondary" data-action="close">Annuler</button>
+                <button class="btn-primary" data-action="save">Enregistrer les droits</button>
+            </div>
+        `;
+
+        UiService.showDraggablePanel(`Permissions : ${user.username}`, panelContent, (panelEl) => {
+            // Callback onDisplay pour lier les événements au panneau flottant
+            panelEl.querySelector('[data-action="close"]').addEventListener('click', () => panelEl.remove());
+
+            panelEl.querySelector('[data-action="save"]').addEventListener('click', async () => {
+                const checkboxes = panelEl.querySelectorAll('.perm-checkbox');
+                const newPerms = {};
+                
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        const key = cb.dataset.key;
+                        const tempCb = panelEl.querySelector(`.temp-perm-checkbox[data-key="${key}"]`);
+                        if (tempCb && tempCb.checked) {
+                            const expiration = new Date();
+                            expiration.setHours(expiration.getHours() + 24);
+                            newPerms[key] = { value: true, expires_at: expiration.toISOString() };
+                        } else {
+                            newPerms[key] = true;
+                        }
                     }
+                });
+
+                const success = await ApiService.call('auth', 'update_user_permissions', { user_id: id, permissions: newPerms });
+                if (success) {
+                    UiService.showToast("Permissions mises à jour avec succès.", "success");
+                    user.permissions_json = JSON.stringify(newPerms); // Mise à jour locale
+                    StaffTab.render(); // Rafraîchit la vue
+                    panelEl.remove();
+                } else {
+                    UiService.showToast("Erreur lors de la mise à jour des droits.", "error");
                 }
             });
-
-            const success = await ApiService.call('auth', 'update_user_permissions', { user_id: id, permissions: newPerms });
-            if (success) {
-                UiService.showToast("Permissions mises à jour avec succès.", "success");
-                // Mise à jour locale pour éviter un rechargement complet
-                user.permissions_json = JSON.stringify(newPerms);
-                StaffTab.render();
-                return true;
-            }
-
-            UiService.showToast("Erreur lors de la mise à jour des droits.", "error");
-            return false;
-        }, "Enregistrer les droits");
+        });
     },
 
     /**
@@ -365,7 +462,7 @@ const StaffTab = {
 
         const bodyHtml = TemplateService.staffForm(user);
 
-        TemplateService.showFormModal(`Modifier ${user.username}`, bodyHtml, async () => {
+        TemplateService.showFormModal(`Modifier ${user.username}`, bodyHtml, async (modalEl) => {
             const email = document.getElementById('form-staff-email').value.trim();
             const fullname = document.getElementById('form-staff-fullname').value.trim();
             const phone = document.getElementById('form-staff-phone').value.trim();
@@ -381,13 +478,14 @@ const StaffTab = {
 
             UiService.showToast("Erreur lors de la mise à jour.", "error");
             return false;
-        }, "Enregistrer", "Annuler", () => {
+        });
+
+        // Lier l'action du bouton de réinitialisation de mot de passe après l'affichage
+        setTimeout(() => {
             // Lier l'action du bouton de réinitialisation de mot de passe
             const resetBtn = document.querySelector('[data-action="reset-password"]');
-            if (resetBtn) {
-                resetBtn.addEventListener('click', () => this.resetPassword(id));
-            }
-        }, "Enregistrer");
+            if (resetBtn) resetBtn.addEventListener('click', () => this.resetPassword(id));
+        }, 100);
     },
     
     /**
@@ -459,6 +557,85 @@ const StaffTab = {
             year: 'numeric', month: 'short', day: 'numeric',
             hour: '2-digit', minute: '2-digit'
         });
+    }
+    ,
+
+    bindExportMenu(logs, username) {
+        const exportBtn = document.getElementById('btn-export-logs');
+        const menu = document.getElementById('export-options-menu');
+
+        if (!exportBtn || !menu) return;
+
+        const closeMenu = () => menu.style.display = 'none';
+
+        exportBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        });
+
+        menu.addEventListener('click', (e) => {
+            e.preventDefault();
+            const format = e.target.dataset.format;
+            if (format) {
+                this.exportLogs(format, logs, username);
+                closeMenu();
+            }
+        });
+
+        // Fermer le menu si on clique ailleurs
+        document.addEventListener('click', closeMenu, { once: true });
+    },
+
+    exportLogs(format, logs, username) {
+        let content = '';
+        let fileExtension = 'txt';
+        let filter = "Fichiers Texte (*.txt)|*.txt";
+
+        switch (format) {
+            case 'csv':
+                content = this._logsToCSV(logs);
+                fileExtension = 'csv';
+                filter = "Fichiers CSV (*.csv)|*.csv";
+                break;
+            case 'json':
+                content = this._logsToJSON(logs);
+                fileExtension = 'json';
+                filter = "Fichiers JSON (*.json)|*.json";
+                break;
+            case 'md':
+                content = this._logsToMarkdown(logs);
+                fileExtension = 'md';
+                filter = "Fichiers Markdown (*.md)|*.md";
+                break;
+        }
+
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+        const defaultFilename = `WorkSheet-${username}-${dateStr}.${fileExtension}`;
+
+        ApiService.showSaveFileDialog(content, defaultFilename, filter, "utf-8-sig");
+    },
+
+    _logsToCSV(logs) {
+        if (!logs || logs.length === 0) return "";
+        const headers = Object.keys(logs[0]);
+        const csvRows = [headers.join(',')];
+        logs.forEach(log => {
+            const values = headers.map(header => `"${('' + log[header]).replace(/"/g, '""')}"`);
+            csvRows.push(values.join(','));
+        });
+        return csvRows.join('\n');
+    },
+
+    _logsToJSON(logs) { return JSON.stringify(logs, null, 2); },
+
+    _logsToMarkdown(logs) {
+        if (!logs || logs.length === 0) return "Aucun log à exporter.";
+        const headers = Object.keys(logs[0]);
+        const headerLine = `| ${headers.join(' | ')} |`;
+        const separatorLine = `| ${headers.map(() => '---').join(' | ')} |`;
+        const rows = logs.map(log => `| ${headers.map(h => log[h]).join(' | ')} |`);
+        return [headerLine, separatorLine, ...rows].join('\n');
     }
 };
 

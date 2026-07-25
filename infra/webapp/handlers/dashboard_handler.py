@@ -1,6 +1,7 @@
 import logging
 from typing import Any, Dict, Optional
 
+import datas.partner_service as partner_service
 logger = logging.getLogger(__name__)
 
 class DashboardHandler:
@@ -22,6 +23,11 @@ class DashboardHandler:
         # Récupération des statistiques principales
         analytics_service = self.service_locator.get('analytics_service')
         stats = analytics_service.get_dashboard_stats() if analytics_service else {}
+
+        # Ajout du dernier partenaire
+        last_partner = partner_service.get_last_added_partner()
+        if last_partner:
+            stats['last_added_partner'] = last_partner
 
         # Récupération des alertes administratives
         alerts = {}

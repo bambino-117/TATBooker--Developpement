@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 import sys
 import threading
-from typing import Optional, List, Union, Tuple, Callable
+from typing import Optional, List, Union, Tuple, Callable, Dict, Any
 
 logger = logging.getLogger(__name__)
 
@@ -57,8 +57,14 @@ def record_activity(user_id: int, action: str, details: str = "", category: str 
         # Correction du nom de la table et des colonnes pour correspondre à 'audit_trail'
         query = "INSERT INTO audit_trail (user_id, action, details, category, level) VALUES (?, ?, ?, ?, ?)"
         try:
+            # 1. Enregistrement en base de données
             db_mgr.execute_query(query, (user_id, action, details, category, level))
-            logger.info(f"[AUDIT] {category} ({level}): {action} | {details}")
+
+            # 2. Duplication optionnelle dans le fichier session.log
+            should_log_to_file = settings_service.get_setting('Employee', 'log_to_local_file', user_id, default='True') == 'True'
+            if should_log_to_file:
+                logger.info(f"[AUDIT] User {user_id} | {category} ({level}): {action} | {details}")
+
         except Exception as e:
             # On utilise logger ici au lieu de print pour éviter les récursions avec le redirecteur stdout
             logger.error(f"[AUDIT ERROR] Échec de l'enregistrement : {e}")
@@ -83,6 +89,39 @@ def get_session_report(user_id: Optional[int] = None) -> str:
     
     rows = db_mgr.execute_query(query, tuple(params), fetch=True) or []
     return "".join([f"[{r[0]}] {r[1]} -> {r[2]} ({r[3]})\n" for r in rows])
+
+def get_formatted_session_logs(user_id: Optional[int] = None) -> List[Dict[str, Any]]:
+    """
+    Récupère les journaux d'audit et les formate en une liste de dictionnaires
+    pour l'affichage dans l'interface (Worksheets / Historique).
+    """
+    query = """
+        SELECT a.timestamp, u.username, a.action, a.details, a.category, a.level
+        FROM audit_trail a
+        JOIN users u ON a.user_id = u.id
+    """
+    params = []
+    if user_id:
+        query += " WHERE a.user_id = ?"
+        params.append(user_id)
+    
+    query += " ORDER BY a.timestamp DESC LIMIT 500"
+    
+    try:
+        rows = db_mgr.execute_query(query, tuple(params), fetch=True) or []
+        logs = []
+        for row in rows:
+            logs.append({
+                "date": datetime.fromisoformat(row['timestamp']).strftime('%Y-%m-%d'),
+                "time": datetime.fromisoformat(row['timestamp']).strftime('%H:%M:%S'),
+                "username": row['username'],
+                "action": row['action'],
+                "details": row['details'],
+            })
+        return logs
+    except Exception as e:
+        logger.error(f"Erreur get_formatted_session_logs pour user_id {user_id}: {e}", exc_info=True)
+        return []
 
 def export_activities_to_csv(file_path: Optional[str] = None) -> Optional[str]:
     """Exporte l'historique d'audit en format CSV."""

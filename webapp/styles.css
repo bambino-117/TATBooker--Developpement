@@ -606,12 +606,22 @@ body.theme-dark .progress-container { background: rgba(0, 0, 0, 0.3); }
     border-bottom: 1px solid var(--glass-border);
 }
 
+.data-table tr {
+    background-color: transparent; /* Assure que le tr peut recevoir le hover */
+    transition: background-color 0.2s ease-in-out;
+}
+
+.data-table tr:hover td {
+    background-color: var(--hover-bg); /* Applique le surlignage sur les cellules */
+}
+
 .data-table tr td:first-child {
     border-left: 1px solid var(--glass-border);
     border-radius: 10px 0 0 10px;
 }
 
 .data-table tr td:last-child {
+    position: relative; /* Contexte de positionnement pour les actions */
     border-right: 1px solid var(--glass-border);
     border-radius: 0 10px 10px 0;
 }
@@ -633,10 +643,27 @@ body.theme-dark .progress-container { background: rgba(0, 0, 0, 0.3); }
 .btn-icon {
     background: none;
     border: none;
+    color: var(--text-main);
     cursor: pointer;
     font-size: 1.1rem;
-    margin-left: 10px;
+    margin-left: 10px; 
     transition: transform 0.2s;
+}
+
+.btn-text-action {
+    all: unset; /* Réinitialise tous les styles par défaut du bouton */
+    display: block; /* Assure que le bouton prend la largeur nécessaire */
+    padding: 2px 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+    border-radius: 4px;
+    text-align: left;
+}
+
+.btn-text-action:hover {
+    background-color: var(--hover-bg);
 }
 
 .btn-icon:hover { transform: scale(1.2); }
@@ -747,6 +774,22 @@ button:disabled {
     box-shadow: none !important;
     transform: none !important;
 }
+
+/* --- Actions de ligne de tableau (Staff, etc.) --- */
+.data-table .row-actions {    
+    opacity: 1;
+    visibility: visible;
+    display: flex; /* Pour un meilleur alignement */
+    gap: 5px;
+}
+
+.row-actions-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Aligne les boutons à gauche dans leur cellule */
+    gap: 2px;
+}
+
 
 #status {
     margin-top: 12px;
@@ -1150,4 +1193,43 @@ button:disabled {
     background: linear-gradient(90deg, var(--primary), var(--status-success));
     transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 0 15px var(--primary);
+}
+
+/* --- Panneau Flottant Déplaçable (Draggable Panel) --- */
+.draggable-panel {
+    position: fixed;
+    top: 150px;
+    left: calc(50% - 300px);
+    width: 600px;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 1050; /* Au-dessus des autres éléments */
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.draggable-panel .panel-header {
+    padding: 12px 20px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    cursor: move;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0,0,0,0.2);
+}
+
+.draggable-panel .panel-header .close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.2rem;
+    opacity: 0.8;
+    padding: 0;
+}
+
+.draggable-panel .panel-content {
+    padding: 20px;
+    overflow-y: auto;
 }

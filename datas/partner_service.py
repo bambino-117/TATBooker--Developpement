@@ -49,6 +49,17 @@ def get_partner_details(name):
     logger.warning(f"get_partner_details : Aucun partenaire actif trouvé pour '{name}'")
     return None
 
+def get_last_added_partner():
+    """Récupère le nom et la date du dernier partenaire ajouté."""
+    logger.debug("[PARTNER_SERVICE] Récupération du dernier partenaire ajouté.")
+    query = "SELECT nom, created_at FROM partenaires WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 1"
+    rows = db_mgr.execute_query(query, fetch=True)
+    if rows:
+        # Retourne un dictionnaire directement utilisable
+        return dict(rows[0])
+    logger.warning("get_last_added_partner: Aucun partenaire trouvé.")
+    return None
+
 def get_all_partners() -> list:
     """Récupère tous les partenaires actifs de la base de données."""
     logger.info("[PARTNER_SERVICE] Récupération de la liste complète des partenaires...")
@@ -88,7 +99,7 @@ def save_partner_data(data_tuple, editing_name=None):
             query = """
                 UPDATE partenaires SET 
                 nom=?, type=?, outil=?, localisation=?, adresse=?, quartier=?, map_link=?, 
-                description=?, note_moyenne=?, prix_public=?, prix_tat=?, hashtags=?,
+                description=?, note_moyenne=?, prix_public=?, prix_tat=?, hashtags=?, 
                 registration_number=?, contact_nom=?, contact_statut=?, contact_email=?, 
                 contact_phone=?, social_links=?, contrat_debut=?, contrat_fin=?,
                 api_google_maps=?, api_outlook_calendar=?, 
@@ -101,12 +112,13 @@ def save_partner_data(data_tuple, editing_name=None):
             logger.info(f"[PARTNER_SERVICE] Création du partenaire : {data_tuple[0]}")
             query = """
                 INSERT INTO partenaires (
-                    nom, type, outil, localisation, adresse, quartier, map_link, 
+                    nom, type, outil, localisation, adresse, quartier, map_link,
                     description, note_moyenne, prix_public, prix_tat, hashtags,
-                    registration_number, contact_nom, contact_statut, contact_email, 
+                    registration_number, contact_nom, contact_statut, contact_email,
                     contact_phone, social_links, contrat_debut, contrat_fin,
-                    api_google_maps, api_outlook_calendar, api_google_calendar
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    api_google_maps, api_outlook_calendar, api_google_calendar,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             """
             return db_mgr.execute_query(query, data_tuple)
     except Exception as e:
@@ -411,7 +423,7 @@ def process_save_by_role(data, user_role, editing_name=None):
         # L'ordre doit être identique aux colonnes SQL définies dans save_partner_data
         fields = [
             'nom', 'type', 'outil', 'localisation', 'adresse', 'quartier', 'map_link', 
-            'description', 'note_moyenne', 'prix_public', 'prix_tat', 'hashtags',
+            'description', 'note_moyenne', 'prix_public', 'prix_tat', 'hashtags', 
             'registration_number', 'contact_nom', 'contact_statut', 'contact_email', 
             'contact_phone', 'social_links', 'contrat_debut', 'contrat_fin',
             'api_google_maps', 'api_outlook_calendar', 

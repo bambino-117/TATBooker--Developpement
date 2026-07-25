@@ -20,13 +20,17 @@ RUN_SYSTEM_TESTS = "run_system_tests"
 MANAGE_TEAM = "manage_team"
 ACCESS_DEV_TOOLS = "access_dev_tools"
 ACCESS_PARTNERS = "ACCESS_PARTNERS"
+ACCESS_DATABASE_TAB = "access_database_tab"
 ACCESS_PROSPECTS = "ACCESS_PROSPECTS"
 ACCESS_STAFF = "ACCESS_STAFF"
 ACCESS_SETTINGS = "ACCESS_SETTINGS"
 
 # Matrice des permissions par rôle
 ROLE_PERMISSIONS = {
-    "Admin": ["*"],
+    "Admin": [
+        "*",
+        ACCESS_DATABASE_TAB
+    ],
     "Editor": [
         ACCESS_JOURNAL, 
         EXPORT_CATALOG,
@@ -52,7 +56,8 @@ ROLE_PERMISSIONS = {
         DELETE_PARTNER,
         EXPORT_SETTINGS,
         MANAGE_TEAM,
-        ACCESS_STAFF,
+        ACCESS_STAFF, 
+        ACCESS_DATABASE_TAB,
         ACCESS_SETTINGS
     ],
     "Employee": [

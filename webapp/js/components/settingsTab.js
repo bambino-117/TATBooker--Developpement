@@ -20,9 +20,12 @@ const SettingsTab = {
         const pricingRoundPrecision = await ApiService.getSetting('pricing_round_precision');
         const persistActiveTheme = await ApiService.getSetting('persist_active_theme');
         const discreetMode = await ApiService.getSetting('discreet_mode', 'Employee', StateStore.state.currentUser?.id || 0);
+        const logToFile = await ApiService.getSetting('log_to_local_file', 'Employee', StateStore.state.currentUser?.id || 0, 'True'); // 'True' par défaut
         const uiLanguage = await ApiService.getSetting('ui_language', 'Employee', StateStore.state.currentUser?.id || 0);
         const heartbeatInterval = await ApiService.getSetting('session_heartbeat_interval') || '30';
         const sessionRestoreEnabled = await ApiService.getSetting('session_restore_enabled', 'Session');
+        const autoBackupEnabled = await ApiService.getSetting('session_auto_backup_enabled', 'Session', null, 'True');
+        const autoBackupInterval = await ApiService.getSetting('session_auto_backup_interval', 'Session', null, '5');
 
         // Récupération du nombre de membres du staff
         const staffList = await ApiService.call('auth', 'get_staff_list', {}) || [];
@@ -74,6 +77,10 @@ const SettingsTab = {
                         <div class="settings-item">
                             <span>Mode Discret (masque les prix sensibles)</span>
                             <input type="checkbox" data-setting="discreet_mode" ${discreetMode === 'True' ? 'checked' : ''}>
+                        </div>
+                        <div class="settings-item">
+                            <span>Journaliser les actions dans un fichier local</span>
+                            <input type="checkbox" data-setting="log_to_local_file" ${logToFile === 'True' ? 'checked' : ''}>
                         </div>
                         <div class="settings-item">
                             <span>Langue</span>
@@ -157,6 +164,21 @@ const SettingsTab = {
                                 </small>
                             </div>
                         </div>
+                        <div class="settings-item" style="border-top: 1px solid var(--glass-border); padding-top: 10px; margin-top: 10px;">
+                            <span>Sauvegarde automatique de la session</span>
+                             <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                                <input type="checkbox" data-setting="session_auto_backup_enabled" data-category="Session" ${autoBackupEnabled === 'True' ? 'checked' : ''}>
+                                <small class="text-dim" style="font-size: 0.7rem; margin-top: 5px;">
+                                    Enregistre l'état de l'UI périodiquement.
+                                </small>
+                            </div>
+                        </div>
+                        <div class="settings-item">
+                            <span>Intervalle de sauvegarde (minutes)</span>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="number" data-setting="session_auto_backup_interval" data-category="Session" value="${autoBackupInterval}" min="1" max="60">
+                            </div>
+                        </div>
                         <div class="settings-item">
                             <span>Historique des sessions</span>
                             <button class="btn-secondary" data-action="view-session-logs">Consulter</button>
@@ -205,6 +227,41 @@ const SettingsTab = {
                     </div>
                 </div>
 
+                <div class="settings-section glass-aero" style="margin-top: 20px;" data-section-key="settings_section_help_folded">
+                    <div class="section-header">
+                        <h3>Aide & Support</h3>
+                        <i class="fas fa-chevron-down folding-icon"></i>
+                    </div>
+                    <div class="section-content">
+                        <div class="settings-item">
+                            <span>Guide Utilisateur</span>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn-secondary" data-action="open-guide">Consulter</button>
+                                <button class="btn-secondary" data-action="export-guide-pdf">Exporter en PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section glass-aero" style="margin-top: 20px;" data-section-key="settings_section_templates_folded">
+                    <div class="section-header">
+                        <h3>Gestion des Templates</h3>
+                        <i class="fas fa-chevron-down folding-icon"></i>
+                    </div>
+                    <div class="section-content">
+                        <div class="settings-item">
+                            <span>Templates Personnalisés</span>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn-secondary" data-action="import-template" style="padding: 8px 15px; font-size: 0.8rem;">Importer Fichier</button>
+                                <button class="btn-primary" data-action="create-template" style="padding: 8px 15px; font-size: 0.8rem;">+ Nouveau Template</button>
+                            </div>
+                        </div>
+                        <div id="user-templates-list" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--glass-border);">
+                            <!-- La liste des templates sera injectée ici -->
+                        </div>
+                    </div>
+                </div>
+
                 <div class="settings-section glass-aero" style="margin-top: 20px; border-left: 4px solid var(--status-pending-color);" data-section-key="settings_section_maintenance_folded">
                     <div class="section-header">
                         <h3>Maintenance</h3>
@@ -224,6 +281,7 @@ const SettingsTab = {
             </div>
         `;
         this.bindEvents(viewport);
+        this.loadUserTemplates();
         console.log("[SettingsTab] Rendu terminé.");
     },
 
@@ -232,7 +290,11 @@ const SettingsTab = {
         container.querySelectorAll('[data-setting]').forEach(el => {
             el.addEventListener('change', (e) => {
                 const key = e.target.dataset.setting;
-                const category = e.target.dataset.category || 'Company'; // 'Company' par défaut
+                // Les paramètres personnels sont sous la catégorie 'Employee'
+                const personalSettings = ['discreet_mode', 'ui_language', 'log_to_local_file'];
+                const category = personalSettings.includes(key) 
+                    ? 'Employee' 
+                    : (e.target.dataset.category || 'Company');
                 const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
                 
                 // Appel direct à l'API pour sauvegarder le paramètre avec la bonne catégorie
@@ -258,6 +320,10 @@ const SettingsTab = {
                 case 'view-session-logs': this.showSessionLogs(); break;
                 case 'maintenance-purge': SettingsManager.runMaintenancePurge(); break;
                 case 'factory-reset': SettingsManager.factoryReset(); break;
+                case 'open-guide': this.openUserGuide(); break;
+                case 'export-guide-pdf': this.exportUserGuideAsPdf(); break;
+                case 'import-template': this.importTemplate(); break;
+                case 'create-template': this.showTemplateEditor(); break;
             }
         });
     },
@@ -281,14 +347,14 @@ const SettingsTab = {
         `;
         try {
             const isAdmin = StateStore.state.currentUser?.role === 'Admin';
-            const logs = await ApiService.call('session', 'get_user_session_logs');
+            const logs = await ApiService.call('auth', 'get_user_worksheets', { user_id: null }); // null pour tous les utilisateurs
 
             let bodyHtml;
             const hasLogs = logs && logs.length > 0;
 
             if (hasLogs) {
                 bodyHtml = style + `
-                    <div class="table-container custom-scroll" style="max-height: 50vh; overflow-y: auto;">
+                    <div class="table-container custom-scroll" style="max-height: 60vh; overflow-y: auto;">
                         <table class="data-table">
                             <thead>
                                 <tr>
@@ -296,28 +362,19 @@ const SettingsTab = {
                                     <th>Date</th>
                                     <th>Début</th>
                                     <th>Fin</th>
-                                    <th>Durée</th>
+                                    <th>Action</th>
+                                    <th>Détails</th>
                                 </tr>
                             </thead>
                             <tbody id="session-logs-tbody">
                                 ${logs.map((log, index) => `
                                     <tr data-log-id="${index}">
-                                        <td>
-                                            ${log.actions && log.actions.length > 0 ? 
-                                                `<i class="fas fa-chevron-right details-toggle" data-action="toggle-details" data-target-id="details-${index}"></i>` : 
-                                                `<span style="display: inline-block; width: 1em;"></span>`
-                                            }
-                                        </td>
                                         ${isAdmin ? `<td>${log.username || 'N/A'}</td>` : ''}
                                         <td>${log.date}</td>
-                                        <td>${log.start_time}</td>
-                                        <td>${log.end_time}</td>
-                                        <td>${log.duration}</td>
-                                    </tr>
-                                    <tr id="details-${index}" class="session-details-row">
-                                        <td colspan="${isAdmin ? 6 : 5}" class="session-details-cell">
-                                            ${this.formatSessionActions(log.actions)}
-                                        </td>
+                                        <td>${log.time}</td>
+                                        <td>${log.time}</td>
+                                        <td>${log.action}</td>
+                                        <td>${log.details || ''}</td>
                                     </tr>
                                 `).join('')}
                             </tbody>
@@ -344,23 +401,6 @@ const SettingsTab = {
             if (exportBtn) {
                 exportBtn.addEventListener('click', () => this.exportSessionLogsToCSV());
             }
-
-            // Délégation d'événement pour les détails
-            const tbody = document.getElementById('session-logs-tbody');
-            if(tbody) {
-                tbody.addEventListener('click', e => {
-                    const toggle = e.target.closest('[data-action="toggle-details"]');
-                    if (toggle) {
-                        const targetId = toggle.dataset.targetId;
-                        const detailsRow = document.getElementById(targetId);
-                        if (detailsRow) {
-                            toggle.classList.toggle('expanded');
-                            detailsRow.classList.toggle('visible');
-                        }
-                    }
-                });
-            }
-
         } catch (error) {
             console.error("[SettingsTab] Erreur lors de la récupération des logs de session:", error);
             UiService.showToast("Erreur lors du chargement de l'historique.", "error");
@@ -417,6 +457,184 @@ const SettingsTab = {
             console.error("[SettingsTab] Erreur lors de l'export CSV des logs de session:", error);
             UiService.showToast("Erreur lors du chargement de l'historique.", "error");
         }
+    },
+
+    /**
+     * Demande au backend d'ouvrir le guide utilisateur.
+     */
+    async openUserGuide() {
+        try {
+            const result = await ApiService.call('system', 'open_user_guide');
+            if (result.success) {
+                UiService.showToast("Ouverture du guide utilisateur...", "info");
+            } else {
+                UiService.showToast(`Erreur : ${result.message}`, "error");
+            }
+        } catch (error) {
+            console.error("Erreur lors de l'ouverture du guide:", error);
+            UiService.showToast("Impossible d'ouvrir le guide.", "error");
+        }
+    },
+
+    /**
+     * Demande au backend de générer un PDF du guide et propose de le sauvegarder.
+     */
+    async exportUserGuideAsPdf() {
+        UiService.showToast("Génération du PDF en cours...", "info");
+        try {
+            const result = await ApiService.call('system', 'export_user_guide_pdf');
+            if (result.success) {
+                ApiService.showSaveFileDialog(result.content, "TATBooker-Guide-Utilisateur.pdf", "Fichiers PDF (*.pdf)|*.pdf");
+            } else {
+                UiService.showToast(`Erreur de génération : ${result.message}`, "error");
+            }
+        } catch (error) {
+            console.error("Erreur lors de l'export PDF du guide:", error);
+            UiService.showToast("Impossible de générer le PDF.", "error");
+        }
+    },
+
+    async loadUserTemplates() {
+        const listContainer = document.getElementById('user-templates-list');
+        if (!listContainer) return;
+
+        try {
+            const templates = await ApiService.call('system', 'get_user_templates');
+            if (templates.length === 0) {
+                listContainer.innerHTML = '<p class="text-dim" style="text-align: center;">Aucun template personnalisé importé.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = templates.map(t => `
+                <div class="settings-item" data-template-name="${t.name}">
+                    <span><i class="fas ${t.type === 'HTML' ? 'fa-file-code' : 'fa-palette'}" style="margin-right: 8px;"></i>${t.name}</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-icon" title="Éditer" data-action="edit-template" data-filename="${t.name}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" title="Supprimer" data-action="delete-template" data-filename="${t.name}"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Bind delete events
+            listContainer.querySelectorAll('[data-action="delete-template"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const filename = e.currentTarget.dataset.filename;
+                    this.deleteTemplate(filename);
+                });
+            });
+            
+            listContainer.querySelectorAll('[data-action="edit-template"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const filename = e.currentTarget.dataset.filename;
+                    this.showTemplateEditor(filename);
+                });
+            });
+
+        } catch (error) {
+            console.error("Erreur lors du chargement des templates:", error);
+            listContainer.innerHTML = '<p class="text-danger" style="text-align: center;">Erreur de chargement des templates.</p>';
+        }
+    },
+
+    importTemplate() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.html,.css';
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                // Contenu en base64 pour un transfert simple
+                const content_b64 = event.target.result.split(',')[1];
+                UiService.showToast(`Import de ${file.name}...`, 'info');
+                try {
+                    const result = await ApiService.call('system', 'upload_template', { filename: file.name, content: content_b64 });
+                    if (result.success) {
+                        UiService.showToast("Template importé avec succès !", "success");
+                        this.loadUserTemplates(); // Recharger la liste
+                    } else {
+                        UiService.showToast(`Erreur d'import : ${result.message}`, "error");
+                    }
+                } catch (error) {
+                    UiService.showToast("Erreur technique lors de l'import.", "error");
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+        input.click();
+    },
+
+    async showTemplateEditor(filename = null) {
+        const isEditing = filename !== null;
+        let content = `{% extends 'system/quote_base.html' %}
+
+{% block content %}
+    <p>Ceci est le contenu personnalisé de votre devis.</p>
+    <p>Vous pouvez utiliser des variables comme {{ quote.client_name }}.</p>
+{% endblock %}`;
+
+        if (isEditing) {
+            try {
+                const result = await ApiService.call('system', 'get_template_content', { filename });
+                if (result.success) {
+                    content = result.content;
+                } else {
+                    UiService.showToast(`Erreur de chargement: ${result.message}`, 'error');
+                    return;
+                }
+            } catch (e) {
+                UiService.showToast("Erreur réseau.", 'error');
+                return;
+            }
+        }
+
+        const bodyHtml = `
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label for="template-filename">Nom du fichier (ex: mon_devis.html)</label>
+                <input type="text" id="template-filename" class="glass-aero" value="${filename || ''}" ${isEditing ? 'disabled' : ''}>
+            </div>
+            <div class="form-group">
+                <label for="template-content">Contenu du Template (Jinja2)</label>
+                <textarea id="template-content" class="glass-aero" rows="15" style="font-family: monospace; font-size: 0.9rem;">${content}</textarea>
+            </div>
+            <p class="text-dim" style="font-size: 0.8rem; margin-top: 10px;">
+                Utilisez la syntaxe <a href="https://jinja.palletsprojects.com/en/3.1.x/templates/" target="_blank" style="color: var(--primary);">Jinja2</a> pour les variables et les blocs.
+            </p>
+        `;
+
+        TemplateService.showFormModal(
+            isEditing ? "Éditer le Template" : "Nouveau Template",
+            bodyHtml,
+            async () => {
+                const finalFilename = document.getElementById('template-filename').value;
+                const finalContent = document.getElementById('template-content').value;
+                if (!finalFilename.endsWith('.html') && !finalFilename.endsWith('.md')) {
+                    UiService.showToast("Le nom de fichier doit se terminer par .html ou .md", "warning");
+                    return false;
+                }
+                const result = await ApiService.call('system', 'save_template_content', { filename: finalFilename, content: finalContent });
+                if (result.success) { this.loadUserTemplates(); return true; }
+                return false;
+            }
+        );
+    },
+
+    deleteTemplate(filename) {
+        TemplateService.showConfirm(
+            "Supprimer le Template",
+            `Êtes-vous sûr de vouloir supprimer le template <strong>${filename}</strong> ? Cette action est irréversible.`,
+            async () => {
+                const result = await ApiService.call('system', 'delete_template', { filename });
+                if (result.success) {
+                    UiService.showToast("Template supprimé.", "success");
+                    this.loadUserTemplates();
+                } else {
+                    UiService.showToast(`Erreur : ${result.message}`, "error");
+                }
+            }
+        );
     },
 
     /**

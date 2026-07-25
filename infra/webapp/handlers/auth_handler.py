@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, List
 
 import infra.login_service as login_svc
 import infra.activity_service as activity_svc
@@ -7,6 +7,7 @@ from infra.webapp.session_manager import SessionManager
 from infra.webapp.ui_delegate import WebUIDelegate
 from infra.webapp.window_manager import WindowManager
 from infra.service_locator import ServiceLocator
+
 
 logger = logging.getLogger(__name__)
 
@@ -135,3 +136,21 @@ class AuthHandler:
         permissions = payload.get('permissions')
         operator_id = self.session.get_user_id() or 0
         return self.service_locator.get('user_management_service').update_user_permissions(user_id, permissions, operator_id)
+
+    def get_user_worksheets(self, payload: Dict[str, int]) -> List[Dict[str, Any]]:
+        """
+        Récupère les journaux d'audit formatés pour un utilisateur spécifique.
+        Utilisé pour la fonctionnalité "Worksheets".
+        """
+        user_id = payload.get('user_id')
+        if not user_id:
+            return []
+
+        logger.info(f"[AUTH_HANDLER] Récupération des worksheets pour l'utilisateur ID: {user_id}")
+        try:
+            # On réutilise le service d'activité pour obtenir les logs formatés
+            session_logs = activity_svc.get_formatted_session_logs(user_id)
+            return session_logs
+        except Exception as e:
+            logger.error(f"[AUTH_HANDLER] Erreur lors de la récupération des worksheets pour {user_id}: {e}", exc_info=True)
+            return []

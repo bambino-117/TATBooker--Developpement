@@ -5,12 +5,15 @@
 console.log("[Component] partnersTab.js: Chargement du composant Partenaires...");
 
 const PartnersTab = {
-    async render() {
+    /**
+     * @param {object} [options] - Options de rendu, peut contenir { filter: string }.
+     */
+    async render(options = {}) {
         const viewport = document.getElementById('app-viewport');
         if (!viewport) return;
 
         console.log("[PartnersTab] Initialisation du rendu...");
-
+        
         const discreetModeSetting = await ApiService.getSetting('discreet_mode', 'Employee', StateStore.state.currentUser?.id || 0);
         const isDiscreetMode = discreetModeSetting === 'True';
 
@@ -18,10 +21,22 @@ const PartnersTab = {
         let restoredFilterValue = StateStore.state.restoredPartnerFilter || '';
 
         // Si un filtre a été restauré, on l'applique
-        if (restoredFilterValue) {
+        if (restoredFilterValue && !options.filter) {
             console.log(`[PartnersTab] Application du filtre de session restauré: "${restoredFilterValue}"`);
             partners = Utils.filterCollection(partners, restoredFilterValue.toLowerCase(), ['nom', 'localite', 'type']);
             delete StateStore.state.restoredPartnerFilter; // Nettoyer pour ne pas réappliquer
+        }
+
+        // Si un filtre est passé via le routeur (ex: depuis le dashboard)
+        if (options.filter) {
+            console.log(`[PartnersTab] Application du filtre de navigation: "${options.filter}"`);
+            if (options.filter === 'expiring') {
+                // Logique pour filtrer les contrats expirant bientôt (ex: dans les 30 jours)
+                const thirtyDaysFromNow = new Date();
+                thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+
+                partners = partners.filter(p => p.contrat_fin && new Date(p.contrat_fin) < thirtyDaysFromNow);
+            }
         }
 
         try {

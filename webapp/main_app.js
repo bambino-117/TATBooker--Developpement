@@ -62,9 +62,7 @@ const MainApp = {
             console.log('[MainApp] StateStore mis à jour avec l’utilisateur courant:', normalizedUser);
         }
 
-        if (window.UiService) {
-            UiService.applyPermissions(); // Une seule fois suffit après mise à jour du Store
-        }
+        this.applyPermissions(); // Appel corrigé : la fonction est sur MainApp, pas UiService
 
         const appContainer = document.querySelector('.app-container');
         if (appContainer) {
@@ -92,6 +90,20 @@ const MainApp = {
         if (window.Router && typeof window.Router.navigateTo === 'function') {
             window.Router.navigateTo('dashboard');
         }
+    },
+
+    /**
+     * Affiche ou masque les éléments de l'interface en fonction des permissions de l'utilisateur.
+     */
+    applyPermissions() {
+        const user = StateStore.state.currentUser;
+        if (!user) return;
+
+        // Gérer la visibilité de l'onglet "Base de Données"
+        const dbNavItem = document.querySelector('.nav-item[data-tab="database"]');
+        if (dbNavItem) {
+            dbNavItem.style.display = user.permissions.includes('access_database_tab') ? 'flex' : 'none';
+        }
     }
 };
 
@@ -111,7 +123,7 @@ window.onLoginSuccess = (user) => {
         }
         
         // Affiche l'application principale
-        MainApp.showApp(user);
+        MainApp.showApp(user); // showApp s'occupe maintenant d'appeler applyPermissions
         
         // Puis navigue vers l'onglet sauvegardé et démarre le minuteur
         setTimeout(() => { // Léger délai pour s'assurer que l'UI est prête

@@ -12,7 +12,7 @@ const StaffDetail = {
         const viewport = document.getElementById('app-viewport');
         if (!viewport) return;
 
-        const imageUrl = user.photo_url || 'assets/images/default-avatar.png';
+        const imageUrl = user.photo_url || './assets/images/default-avatar.png';
         const currentUserRole = StateStore.state.currentUser?.role;
 
         viewport.innerHTML = `

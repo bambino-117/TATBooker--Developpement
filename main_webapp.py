@@ -3,6 +3,7 @@ import sys
 import warnings
 import webview
 import logging
+from infra.crash_manager import CrashManager
 import datas.partner_service as ps_mgr
 import datas.prospect_service as prospect_mgr
 from infra.app_controller import AppController
@@ -33,59 +34,95 @@ logger = logging.getLogger(__name__)
 
 def start_webapp():
     """Initialise le contrôleur et lance le moteur pywebview."""
-    logger.info("[START] Démarrage de la Web Experience TATBooker...")
+    # --- Gestion du mode sans échec (Objectif 57) ---
+    root_path = os.path.dirname(os.path.abspath(__file__))
+    crash_log_path = os.path.join(root_path, 'data', 'crash_counter.json')
+    crash_manager = CrashManager(storage_path=crash_log_path)
+
+    # Détection du mode sans échec (manuel via argument ou automatique via crashs)
+    manual_safe_mode = '--safe-mode' in sys.argv
+    auto_safe_mode = crash_manager.should_start_in_safe_mode()
+    safe_mode = manual_safe_mode or auto_safe_mode
+
+    if safe_mode:
+        log_level = logging.DEBUG
+        reason = "manuel" if manual_safe_mode else "automatique suite à des erreurs répétées"
+        logger.warning(f"[SAFE MODE] Démarrage en mode sans échec (déclenchement {reason}).")
+    else:
+        log_level = logging.INFO
+
+    logger.info(f"[START] Démarrage de la Web Experience TATBooker... (Safe Mode: {safe_mode})")
 
     # 1. Initialisation du contrôleur principal et du délégué UI
     controller = AppController()
     ui_delegate = WebUIDelegate()
     controller.ui = ui_delegate
-    session = SessionManager()
-    window_manager = WindowManager()
 
-    # 2. Démarrage des services core (ce qui enregistre les services dans le locator)
-    controller.initializer.startup()
+    try:
+        # 2. Démarrage des services core (ce qui enregistre les services dans le locator)
+        # Le mode sans échec est passé à l'initialiseur pour qu'il charge les services appropriés.
+        controller.initializer.startup(safe_mode=safe_mode)
 
-    # 2. Initialisation du Bridge API avec les services du contrôleur
-    availability_svc = AvailabilityService()
-    api_bridge = Bridge(controller.service_locator, ui_delegate)
-    api_bridge.register_handler('auth', AuthHandler(session, ui_delegate, window_manager, controller.service_locator, controller))
-    api_bridge.register_handler('settings', SettingsHandler(session, ui_delegate))
-    api_bridge.register_handler('dashboard', DashboardHandler(controller.service_locator, ui_delegate))
-    file_svc = controller.service_locator.get('file_service') if controller.service_locator.has('file_service') else None
-    api_bridge.register_handler('partners', PartnerHandler(session, ui_delegate, availability_svc, file_svc))
-    api_bridge.register_handler('prospects', ProspectHandler(controller.service_locator, ui_delegate))
-    api_bridge.register_handler('tour', TourHandler(session, ui_delegate, availability_svc, controller))
-    api_bridge.register_handler('database', DatabaseHandler())
-    api_bridge.exit_app = lambda: sys.exit(0)
+        # Si le démarrage réussit, on nettoie le compteur de crashs.
+        crash_manager.clear_crashes()
 
-    if hasattr(ps_mgr, 'set_ui_delegate'): ps_mgr.set_ui_delegate(ui_delegate)
-    if hasattr(prospect_mgr, 'set_ui_delegate'): prospect_mgr.set_ui_delegate(ui_delegate)
+        # 3. Initialisation du Bridge API et de l'UI
+        session = SessionManager()
+        window_manager = WindowManager()
+        # Enregistrement du session manager dans le locator pour un accès global
+        controller.service_locator.register('session_manager', session)
 
-    root_path = os.path.dirname(os.path.abspath(__file__))
-    webapp_dir = os.path.join(root_path, 'webapp')
+        availability_svc = AvailabilityService()
+        api_bridge = Bridge(controller.service_locator, ui_delegate)
+        api_bridge.register_handler('auth', AuthHandler(session, ui_delegate, window_manager, controller.service_locator, controller))
+        api_bridge.register_handler('settings', SettingsHandler(session, ui_delegate))
+        api_bridge.register_handler('dashboard', DashboardHandler(controller.service_locator, ui_delegate))
+        file_svc = controller.service_locator.get('file_service') if controller.service_locator.has('file_service') else None
+        api_bridge.register_handler('partners', PartnerHandler(session, ui_delegate, availability_svc, file_svc))
+        api_bridge.register_handler('prospects', ProspectHandler(controller.service_locator, ui_delegate))
+        api_bridge.register_handler('tour', TourHandler(session, ui_delegate, availability_svc, controller))
+        api_bridge.register_handler('database', DatabaseHandler())
+        api_bridge.exit_app = lambda: sys.exit(0)
 
-    storage_path = os.path.join(os.environ.get('LOCALAPPDATA', root_path), 'TATBooker', 'webview_cache')
-    os.makedirs(storage_path, exist_ok=True)
+        if hasattr(ps_mgr, 'set_ui_delegate'): ps_mgr.set_ui_delegate(ui_delegate)
+        if hasattr(prospect_mgr, 'set_ui_delegate'): prospect_mgr.set_ui_delegate(ui_delegate)
 
-    main_window = webview.create_window(
-        'TATBooker',
-        url=os.path.join(webapp_dir, 'index.html'),
-        js_api=api_bridge,
-        width=1200, height=800, min_size=(1000, 700), hidden=True, background_color='#1E2837'
-    )
+        webapp_dir = os.path.join(root_path, 'webapp')
+        storage_path = os.path.join(os.environ.get('LOCALAPPDATA', root_path), 'TATBooker', 'webview_cache')
+        os.makedirs(storage_path, exist_ok=True)
 
-    login_window = webview.create_window(
-        'TATBooker Connexion', url=os.path.join(webapp_dir, 'splash.html'),
-        js_api=api_bridge, fullscreen=True, frameless=True,
-        transparent=True, on_top=True
-    )
+        main_window = webview.create_window(
+            'TATBooker' + (' (Mode Sans Échec)' if safe_mode else ''),
+            url=os.path.join(webapp_dir, 'index.html'),
+            js_api=api_bridge,
+            width=1200, height=800, min_size=(1000, 700), hidden=True, background_color='#1E2837'
+        )
 
-    # 4. Injection des fenêtres dans les gestionnaires
-    window_manager.set_windows(login_window, main_window)
-    ui_delegate.set_window(main_window)
+        login_window = webview.create_window(
+            'TATBooker Connexion', url=os.path.join(webapp_dir, 'splash.html'),
+            js_api=api_bridge, fullscreen=True, frameless=True,
+            transparent=True, on_top=True
+        )
 
-    logger.info(f"[APP] Lancement Moteur Pywebview (Cache: {storage_path})")
-    webview.start(debug=True, http_server=True, storage_path=storage_path)
+        window_manager.set_windows(login_window, main_window)
+        ui_delegate.set_window(main_window)
+
+        logger.info(f"[APP] Lancement Moteur Pywebview (Cache: {storage_path})")
+        webview.start(debug=True, http_server=True, storage_path=storage_path)
+
+    except Exception as e:
+        # En cas d'erreur fatale au démarrage, on l'enregistre.
+        logger.critical(f"CRASH FATAL AU DÉMARRAGE: {e}", exc_info=True)
+        crash_manager.record_crash()
+        # On pourrait afficher une fenêtre d'erreur simple ici avant de quitter.
+        webview.create_window(
+            'Erreur Critique',
+            html=f"<h1>Erreur fatale</h1><p>L'application n'a pas pu démarrer.</p>"
+                 f"<p>Après plusieurs échecs, un mode sans échec sera proposé.</p>"
+                 f"<pre>{e}</pre>"
+        )
+        webview.start()
+        sys.exit(1)
 
 if __name__ == '__main__':
     start_webapp()

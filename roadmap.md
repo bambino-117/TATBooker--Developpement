@@ -227,6 +227,83 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
 - [ ] **Focus** : Produire le guide spécifique pour l'onglet 'Make a Tour' avec schémas de flux de données (Point 3).
 - [ ] **Confort** : Ajouter un encadré dans le dashbord (all profiles) pour afficher le dernier partenaire acquis. 
 
+# Objectif 71 : Visionnage de la db [A VENIR]
+# IMPORTANT ** La description ci-dessous doit servir de base pour la description officielle à faire dans le guide utilisateur
+
+1. Comment voir et interagir avec la base de données ?
+    a) L'onglet "Base de Données" (Accès direct pour Company)
+        C'est l'accès le plus direct. Le fichier databaseTab.js montre qu'il existe un onglet dédié, visiblement destiné au profil Company. Cet onglet ne montre pas les tables brutes, mais fournit une interface de haut niveau pour :
+
+        Consulter l'état de santé : Voir la taille de la base, le nombre de partenaires, de prospects, etc. (get_db_status).
+        Lancer des actions de maintenance : Optimiser le stockage (vacuum), créer des sauvegardes manuelles, et générer des comptes de test.
+        Gérer les données en masse : Exporter toutes les tables en CSV ou importer des données via un fichier CSV.
+        C'est donc un tableau de bord de maintenance plutôt qu'un explorateur de données.
+
+    b) La Console de Diagnostic (Accès caché pour Admin et Editor)
+        C'est la fonctionnalité qui se rapproche le plus d'un accès direct. Comme décrit dans le GUIDE_UTILISATEUR.md et le manuel de maintenance, il s'agit d'un "Easter Egg" :
+
+        Accès : Il faut cliquer 5 fois rapidement sur le logo TATBooker dans l'en-tête de l'application.
+        Fonctionnalité : Une console apparaît, permettant d'exécuter des requêtes SQL directement sur la base de données.
+        Sécurité : C'est un accès en lecture seule. Le manuel précise que seules les requêtes SELECT sont autorisées pour éviter toute modification accidentelle ou malveillante.
+
+    c) Les Vues Métier (Accès indirect pour tous les rôles)
+        Chaque onglet de l'application est, en soi, une vue sur une partie de la base de données :
+
+        Onglet Staff : Affiche la table users.
+        Onglet Partners : Affiche la table partenaires.
+        Onglet Prospects : Affiche la table prospects.
+        Interagir avec ces vues (ajouter, modifier, supprimer un partenaire) revient à exécuter des opérations de lecture/écriture sur la base de données, mais de manière contrôlée et sécurisée par l'interface.
+
+2. Qui peut lire et écrire ? Comment le paramétrer ?
+    La gestion des droits est très granulaire et repose sur un système de rôles (Admin, Company, Editor, Employee) complété par des permissions spécifiques.
+
+    a) Le système de permissions (permission_service.py)
+        Ce fichier est la clé de voûte de la sécurité. Il définit une matrice de permissions (ROLE_PERMISSIONS) qui associe des actions (ex: DELETE_PARTNER, MANAGE_TEAM) à des rôles.
+
+        Admin : A un accès universel (*), il peut tout faire.
+        Company : A des droits étendus de gestion (personnel, paramètres, maintenance de la base de données). C'est lui qui a accès à l'onglet "Base de Données".
+        Editor : Peut modifier les contenus (partenaires, tours) mais n'a pas accès aux paramètres sensibles ou à la gestion du personnel. Il a accès à la console de diagnostic.
+        Employee : A un accès très limité, principalement pour la consultation et l'utilisation des fonctionnalités de base.
+    b) Paramétrage des droits
+        Le paramétrage se fait à deux niveaux :
+
+        Attribution du Rôle : La manière la plus simple de donner des droits est d'assigner le bon rôle à un utilisateur. Cela se fait via l'onglet Staff, en modifiant la fiche d'un membre du personnel. Seuls les rôles Admin et Company peuvent changer les rôles des autres.
+
+        Permissions Granulaires (pour les exceptions) : Le fichier staffTab.js montre une fonctionnalité très puissante : le bouton "Permissions" sur la ligne de chaque utilisateur.
+
+        Il ouvre une fenêtre (editPermissions) qui permet de cocher des droits spécifiques pour un utilisateur, en plus de ceux de son rôle.
+        On peut même accorder des permissions temporaires (valables 24h), par exemple pour donner un accès ponctuel à un employé pour consulter les prospects.
+        Cette configuration est enregistrée dans la colonne permissions_json de la table users et est vérifiée par la fonction is_allowed dans permission_service.py.
+
+# Objectif 71 : Interface de Maintenance de la Base de Données (ETAPES DE DEV)
+**Description** : Créer un onglet "Base de Données" dédié à la consultation de l'état de santé de la base et à l'exécution d'opérations de maintenance. L'accès à cet onglet sera strictement contrôlé par le système de permissions et initialement réservé au profil `Company`.
+- **Backend (Infrastructure)** :
+    - [ ] Créer `infra/webapp/handlers/database_handler.py` pour exposer les endpoints nécessaires (ex: `get_db_status`, `run_vacuum`, `create_backup`).
+    - [ ] Créer `core/database_service.py` pour encapsuler la logique métier (calcul des statistiques, exécution des commandes de maintenance).
+    - [ ] Mettre à jour `infra/permission_service.py` avec une nouvelle permission `ACCESS_DATABASE_TAB`.
+- **Frontend (UI/UX)** :
+    - [ ] Créer le composant `webapp/js/components/databaseTab.js` pour construire l'interface de l'onglet.
+    - [ ] Dans `webapp/js/main_app.js`, conditionner l'affichage de l'onglet "Base de Données" à la présence de la permission `ACCESS_DATABASE_TAB` dans les informations de l'utilisateur connecté.
+    - [ ] Concevoir l'interface pour afficher des cartes statistiques (taille DB, nombre de partenaires, etc.) et des boutons d'action pour la maintenance.
+- **Intégration & Sécurité** :
+    - [ ] Enregistrer le nouveau `DatabaseHandler` dans le `Bridge` au démarrage de l'application.
+    - [ ] Assurer que le profil `Employee` ne voit jamais l'onglet et que ses tentatives d'accès direct aux endpoints API sont rejetées.
+
+
+# Objectif 60 : Démarrage sur Base de Données Isolée (init.db)
+**Description** : Rendre l'application infaillible au démarrage en la faisant pointer sur une base de données "modèle" (`init.db`) saine et versionnée. La connexion à la base de données de travail de l'utilisateur (`tatbooker.db`) ne se fera qu'après une action explicite ("Démarrer la session"), prévenant ainsi les crashs dus à une base de données corrompue.
+- **Backend (Infrastructure)** :
+    - [ ] Créer un script `scripts/create_init_db.py` pour générer un `init.db` vierge avec le schéma à jour et le compte admin par défaut.
+    - [ ] Intégrer `init.db` dans le dépôt Git (`assets/db/init.db`) pour garantir sa persistance et sa cohérence.
+    - [ ] Modifier `DatabaseManager` pour qu'il puisse basculer dynamiquement sa connexion (de `init.db` vers `tatbooker.db`).
+    - [ ] Modifier `main_webapp.py` pour que l'application se connecte à `init.db` par défaut au lancement.
+    - [ ] Créer un endpoint `session.start_work_session` qui déclenche le basculement vers `tatbooker.db` et effectue un test d'intégrité (`PRAGMA integrity_check`).
+- **Frontend (UI/UX)** :
+    - [ ] Modifier le bouton "Démarrer la session" du `Dashboard` pour qu'il appelle le nouvel endpoint `session.start_work_session`.
+    - [ ] Implémenter la logique de rafraîchissement de l'interface (statistiques, etc.) après un basculement réussi.
+    - [ ] Créer une modale d'erreur claire si le basculement échoue, proposant des options de maintenance à l'utilisateur.
+
+
 #Section
 ====================================================================
 ==========================| NEXT PROMPT |===========================
@@ -251,6 +328,10 @@ Peux-tu ajouter une action dans le journal d'activité chaque fois qu'un adminis
 Maintenant, ajoute la possibilité de visualiser ce rapport directement dans une modale au lieu de le télécharger.
 Maintenant, rendons le widget d'alerte cliquable pour afficher la liste complète des employés sans ID dans une modale.
 Montre-moi comment le `user_handler` pourrait implémenter la méthode `get_staff_list` pour inclure le `log_level`.
+- Pour rendre la consultation du journal d'audit plus directe et intuitive, on pourrait créer un onglet ou une section dédiée "Audit & Gouvernance" pour les administrateurs. Cela permettrait de séparer clairement l'historique des sessions de travail de l'audit de sécurité complet, avec des filtres avancés (par utilisateur, par type d'action, par période).
+Comment pourrais-je ajouter une confirmation avant de lancer une "Réinitialisation d'usine" ?
+Comment l'interface utilisateur pourrait-elle notifier l'utilisateur qu'elle est en mode sans échec ?
+Dans `databaseTab.js`, peux-tu ajouter un bouton pour effacer l'historique des requêtes SQL ?
 
 #---PROMPTS TRAITÉ---
 Peux-tu ajouter une section "Session" dans l'onglet Paramètres pour activer/désactiver la restauration automatique ? [FAIT]
