@@ -289,11 +289,8 @@ Montre-moi comment le `user_handler` pourrait implémenter la méthode `get_staf
 Comment pourrais-je ajouter une confirmation avant de lancer une "Réinitialisation d'usine" ?
 Comment l'interface utilisateur pourrait-elle notifier l'utilisateur qu'elle est en mode sans échec ?
 Dans `databaseTab.js`, peux-tu ajouter un bouton pour effacer l'historique des requêtes SQL ?
-
-#---PROMPTS TRAITÉ---
-
-
-
+Crée une section "Salaire" dans le formulaire de l'employé (frontend et backend)dans laquelle tu mets les inforamtions relatives à la rémunération.Comment pourrions-nous ajouter une infobulle sur le badge qui indique qui a consulté les données en dernier ?
+Ajouter le champ rémunération horaire dans le formulaire employé, attention ce champ appelle une information exterieures pour vérifier que le minimum légale est respecté mais aussi, il est vérouillable une fois rempli et ne pourra plus être rechanger que par le profil company. ce champ devra être précédé de la mention  "secteur d'activité: tourisme" (ou équivalent selon le pays).
 
 #Section
 ====================================================================

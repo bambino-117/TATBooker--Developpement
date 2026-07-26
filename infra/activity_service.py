@@ -22,52 +22,55 @@ def record_activity(user_id: int, action: str, details: str = "", category: str 
     L'enregistrement est asynchrone pour ne pas bloquer l'UI.
     """
     def _async_record():
-        # --- Logique de filtrage des logs ---
-        # Vérifier si les tables existent avant de requêter (éviter crash au démarrage)
-        if not db_mgr.table_exists("users") or not db_mgr.table_exists("audit_trail"):
-            logger.debug(f"[AUDIT] Tables non disponibles, skip")
-            return
-        
-        try:
-            user_info = db_mgr.execute_query("SELECT role FROM users WHERE id = ?", (user_id,), fetch=True)
-            user_role = user_info[0][0] if user_info else None
-        except Exception as e:
-            # Si la table n'existe pas ou erreur de requête, on sort silencieusement
-            logger.debug(f"[AUDIT] Erreur requête users : {e}")
-            return
+        # Utiliser le verrou global de la DB pour éviter les écritures pendant un basculement.
+        with db_mgr.db_lock:
+            # --- Logique de filtrage des logs ---
+            # Vérifier si les tables existent avant de requêter (éviter crash au démarrage)
+            try:
+                if not db_mgr.table_exists("users") or not db_mgr.table_exists("audit_trail"):
+                    logger.debug(f"[AUDIT] Tables non disponibles, skip")
+                    return
+            
+                user_info = db_mgr.execute_query("SELECT role FROM users WHERE id = ?", (user_id,), fetch=True)
+                user_role = user_info[0][0] if user_info else None
+            except Exception as e:
+                # Si la connexion à la DB échoue (ex: pendant un changement), on sort silencieusement.
+                # C'est le comportement attendu pour une erreur "unable to open database file".
+                logger.debug(f"[AUDIT] Impossible de vérifier l'utilisateur ou les tables, skip log: {e}")
+                return
 
-        should_log = False
-        # 1. Les actions critiques sont toujours enregistrées.
-        if level == LogLevel.CRITICAL:
-            should_log = True
-        # 2. Les actions des non-employés sont toujours enregistrées.
-        elif user_role != "Employee":
-            should_log = True
-        # 3. Pour les employés, on vérifie leur paramètre de log.
-        else:
-            employee_log_level = settings_service.get_setting('Employee', 'log_level', user_id)
-            if employee_log_level == 'Full':
+            should_log = False
+            # 1. Les actions critiques sont toujours enregistrées.
+            if level == LogLevel.CRITICAL:
                 should_log = True
-        # --- Fin de la logique de filtrage ---
+            # 2. Les actions des non-employés sont toujours enregistrées.
+            elif user_role != "Employee":
+                should_log = True
+            # 3. Pour les employés, on vérifie leur paramètre de log.
+            else:
+                employee_log_level = settings_service.get_setting('Employee', 'log_level', user_id)
+                if employee_log_level == 'Full':
+                    should_log = True
+            # --- Fin de la logique de filtrage ---
 
-        if not should_log:
-            logger.debug(f"[AUDIT] Ignoré (Reduced Log): User {user_id} ({level}) - {action}")
-            return
+            if not should_log:
+                logger.debug(f"[AUDIT] Ignoré (Reduced Log): User {user_id} ({level}) - {action}")
+                return
 
-        # Correction du nom de la table et des colonnes pour correspondre à 'audit_trail'
-        query = "INSERT INTO audit_trail (user_id, action, details, category, level) VALUES (?, ?, ?, ?, ?)"
-        try:
-            # 1. Enregistrement en base de données
-            db_mgr.execute_query(query, (user_id, action, details, category, level))
+            # Correction du nom de la table et des colonnes pour correspondre à 'audit_trail'
+            query = "INSERT INTO audit_trail (user_id, action, details, category, level) VALUES (?, ?, ?, ?, ?)"
+            try:
+                # 1. Enregistrement en base de données
+                db_mgr.execute_query(query, (user_id, action, details, category, level))
 
-            # 2. Duplication optionnelle dans le fichier session.log
-            should_log_to_file = settings_service.get_setting('Employee', 'log_to_local_file', user_id, default='True') == 'True'
-            if should_log_to_file:
-                logger.info(f"[AUDIT] User {user_id} | {category} ({level}): {action} | {details}")
+                # 2. Duplication optionnelle dans le fichier session.log
+                should_log_to_file = settings_service.get_setting('Employee', 'log_to_local_file', user_id, default='True') == 'True'
+                if should_log_to_file:
+                    logger.info(f"[AUDIT] User {user_id} | {category} ({level}): {action} | {details}")
 
-        except Exception as e:
-            # On utilise logger ici au lieu de print pour éviter les récursions avec le redirecteur stdout
-            logger.error(f"[AUDIT ERROR] Échec de l'enregistrement : {e}")
+            except Exception as e:
+                # On utilise logger ici au lieu de print pour éviter les récursions avec le redirecteur stdout
+                logger.error(f"[AUDIT ERROR] Échec de l'enregistrement : {e}")
 
     # Lancement en thread daemon pour ne pas bloquer la fermeture de l'app ou l'UI
     threading.Thread(target=_async_record, daemon=True).start()

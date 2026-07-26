@@ -8,7 +8,7 @@ from enum import Enum
 import threading
 
 logger = logging.getLogger(__name__)
-_lock = threading.RLock()
+db_lock = threading.RLock()
 
 class DatabaseType(Enum):
     SQLITE = "sqlite"
@@ -17,9 +17,12 @@ class DatabaseType(Enum):
 class DbConfig:
     """Classe de configuration pour la base de données."""
     def __init__(self, db_path=None, db_type=None):
+        # Déterminer le chemin racine du projet de manière fiable
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
         self.db_type = db_type or (DatabaseType.SQLITE if not os.getenv("DB_HOST") else DatabaseType.POSTGRESQL)
         # Par défaut, on pointe sur init.db pour un démarrage sécurisé
-        default_path = os.path.join(os.getcwd(), "assets", "db", "init.db")
+        default_path = os.path.join(project_root, "assets", "db", "init.db")
         self.db_path = db_path or default_path
         self.db_host = os.getenv("DB_HOST")
         self.db_port = os.getenv("DB_PORT")
@@ -37,7 +40,7 @@ class DatabaseFactory:
     def switch_database(new_db_path: str, db_type: DatabaseType = DatabaseType.SQLITE):
         """Bascule la connexion de la base de données vers un nouveau fichier."""
         global db_config
-        with _lock:
+        with db_lock:
             logger.warning(f"BASCULEMENT DE LA BASE DE DONNÉES vers '{new_db_path}'")
             
             if DatabaseFactory._manager_instance and hasattr(DatabaseFactory._manager_instance, 'close_all_connections'):
@@ -50,7 +53,7 @@ class DatabaseFactory:
     def get_manager():
         """Retourne une instance singleton du gestionnaire de base de données approprié."""
         if DatabaseFactory._manager_instance is None:
-            with _lock:
+            with db_lock:
                 if DatabaseFactory._manager_instance is None:
                     if db_config.db_type == DatabaseType.POSTGRESQL:
                         DatabaseFactory._manager_instance = PostgreSQLManager()
@@ -183,7 +186,10 @@ def initialize_db():
                     last_name TEXT DEFAULT '',
                     date_of_birth DATE DEFAULT NULL,
                     national_number TEXT DEFAULT '',
+                    currency TEXT,
+                    country_code TEXT,
                     email TEXT DEFAULT '',
+                    hire_date DATE DEFAULT NULL,
                     phone_pro TEXT DEFAULT '',
                     permissions_json TEXT DEFAULT '{}',
                     current_status TEXT DEFAULT 'Absent',
@@ -210,6 +216,7 @@ def initialize_db():
                     last_name TEXT DEFAULT '',
                     date_of_birth DATE DEFAULT NULL,
                     national_number TEXT DEFAULT '',
+                    hire_date DATE DEFAULT NULL,
                     email TEXT DEFAULT '',
                     phone_pro TEXT DEFAULT '',
                     permissions_json TEXT DEFAULT '{}',

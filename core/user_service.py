@@ -127,8 +127,9 @@ class UserService:
             return False
         set_clause = ", ".join([f"{k} = ?" for k in updates])
         values = list(updates.values()) + [user_id]
+        currency = data.get('currency')
         try:
-            db_mgr.execute_query(f"UPDATE users SET {set_clause} WHERE id = ?", tuple(values))
+            db_mgr.execute_query(f"UPDATE users SET {set_clause} currency = ?, WHERE id = ?", tuple(values))
             return True
         except Exception as e:
             logger.error(f"Erreur mise à jour utilisateur {user_id}: {e}")

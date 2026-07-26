@@ -80,6 +80,13 @@ const StaffTab = {
         const lastLoginDisplay = u.last_login ? this._formatDate(u.last_login) : 'Jamais';
         const currentUserId = StateStore.state.currentUser?.id;
         const currentUserRole = StateStore.state.currentUser?.role;
+
+        // Vérifie si des données sensibles sont présentes pour afficher un badge
+        const hasSensitiveData = u.country_code || u.currency || u.hire_date || u.date_of_birth;
+        const sensitiveDataBadge = (currentUserRole === 'Admin' || currentUserRole === 'Company') && hasSensitiveData 
+            ? TemplateService.badge('Données sensibles', 'status-contacted', 'Ce profil contient des informations RH (pays, devise, dates).') 
+            : '';
+
         return `
             <tr>
                 <td>
@@ -90,7 +97,7 @@ const StaffTab = {
                         </button>
                     ` : '<span class="text-dim">-</span>'}
                 </td>
-                <td><strong>${u.username}</strong></td>
+                <td><strong>${u.username}</strong> ${sensitiveDataBadge}</td>
                 <td>${TemplateService.badge(u.role, badgeClass, roleTooltip)}</td>
                 <td>${u.email || '<span class="text-dim">Non renseigné</span>'}</td>
                 <td>${lastLoginDisplay}</td>
@@ -332,6 +339,7 @@ const StaffTab = {
             const email = document.getElementById('form-staff-email').value.trim();
             const role = document.getElementById('form-staff-role').value;
             const phone = document.getElementById('form-staff-phone').value.trim();
+            const hire_date = document.getElementById('form-staff-hire-date').value;
 
             if (!username || !password) {
                 console.warn("[StaffTab] Nom d'utilisateur ou mot de passe manquant.");
@@ -351,7 +359,7 @@ const StaffTab = {
                 return false;
             }
 
-            const success = await ApiService.call('auth', 'add_user', { username, password, role, email, fullname, phone });
+            const success = await ApiService.call('auth', 'add_user', { username, password, role, email, fullname, phone, hire_date });
             if (success) {
                 console.log(`[StaffTab] Utilisateur ${username} créé avec succès.`);
                 UiService.showToast(`Utilisateur ${username} créé avec succès.`, "success");
@@ -492,11 +500,22 @@ const StaffTab = {
             const phone = document.getElementById('form-staff-phone').value.trim();
             const role = document.getElementById('form-staff-role').value;
             const position = document.getElementById('form-staff-position').value.trim();
+            const country_code = document.getElementById('employee-country').value;
+            const hire_date = document.getElementById('form-staff-hire-date').value;
+            const date_of_birth = document.getElementById('form-staff-dob')?.value; // Utiliser ?.value car le champ peut ne pas exister
+            const national_number = document.getElementById('form-staff-ssn')?.value;
+            const currency = document.getElementById('employee-currency').value;
 
-            const success = await ApiService.call('auth', 'update_user', { user_id: id, role, email, fullname, phone, position });
+            const success = await ApiService.call('auth', 'update_user', { 
+                user_id: id, role, email, fullname, phone, position, hire_date, date_of_birth, national_number,
+                country_code, currency // Ajout des nouvelles données
+            });
             if (success) {
                 UiService.showToast(`Utilisateur ${user.username} mis à jour.`, "success");
-                StaffTab.render(); // Rafraîchit le tableau
+                // Rafraîchissement complet pour mettre à jour la liste et la vue détail si ouverte
+                const updatedUser = await ApiService.call('auth', 'get_user_details', { user_id: id });
+                if (document.querySelector('.staff-detail-view')) StaffDetail.render(updatedUser);
+                this.render(); // this fait référence à StaffTab
                 return true;
             }
 
@@ -504,12 +523,51 @@ const StaffTab = {
             return false;
         });
 
-        // Lier l'action du bouton de réinitialisation de mot de passe après l'affichage
+        // Après l'affichage de la modale, lier les événements spécifiques
         setTimeout(() => {
-            // Lier l'action du bouton de réinitialisation de mot de passe
             const resetBtn = document.querySelector('[data-action="reset-password"]');
             if (resetBtn) resetBtn.addEventListener('click', () => this.resetPassword(id));
+
+            // Logique pour le champ pays/devise
+            const countrySelect = document.getElementById('employee-country');
+            if (countrySelect) {
+                // Mettre à jour les devises une première fois au chargement
+                this.updateCurrencyOptions(countrySelect.value, user.currency);
+                // Mettre à jour les infos légales une première fois au chargement
+                this.updateLegalInfo(countrySelect.value);
+
+                // Ajouter l'écouteur pour les changements futurs
+                countrySelect.addEventListener('change', (e) => {
+                    this.updateCurrencyOptions(e.target.value, null);
+                    this.updateLegalInfo(e.target.value);
+                });
+            }
         }, 100);
+    },
+
+    /**
+     * Met à jour les options de devise en fonction du pays sélectionné.
+     */
+    updateCurrencyOptions(selectedCountry, currentCurrency) {
+        const currencySelect = document.getElementById('employee-currency');
+        if (!currencySelect) return;
+        // Note: La map est maintenant dans StaffDetail, on pourrait la centraliser.
+        const currencies = StaffDetail.countryCurrencyMap[selectedCountry]?.currencies || [];
+        currencySelect.innerHTML = currencies.map(c => `<option value="${c}" ${c === currentCurrency ? 'selected' : ''}>${c}</option>`).join('');
+        currencySelect.disabled = currencies.length === 0;
+    },
+
+    async updateLegalInfo(countryCode) {
+        const container = document.getElementById('legal-info-container');
+        if (!container) return;
+        container.innerHTML = '';
+        if (!countryCode) return;
+
+        const response = await ApiService.call('auth', 'get_legal_info', { country_code: countryCode });
+        if (response.success && response.source_url) {
+            container.innerHTML = `<a href="${response.source_url}" target="_blank" class="btn btn-outline-info btn-sm mt-2" style="width:100%;">
+                <i class="fas fa-balance-scale-right"></i> Consulter la source légale (${response.source_name})</a>`;
+        }
     },
     
     /**

@@ -640,6 +640,12 @@ body.theme-dark .progress-container { background: rgba(0, 0, 0, 0.3); }
 .status-contacted { background: var(--status-contacted-bg); color: var(--status-contacted-color); }
 .status-pending { background: var(--status-pending-bg); color: var(--status-pending-color); }
 
+.interactive-badge {
+    cursor: pointer;
+    transition: filter 0.2s;
+}
+.interactive-badge:hover { filter: brightness(1.1); }
+
 .btn-icon {
     background: none;
     border: none;

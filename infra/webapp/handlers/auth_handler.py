@@ -6,7 +6,10 @@ import infra.activity_service as activity_svc
 from infra.webapp.session_manager import SessionManager
 from infra.webapp.ui_delegate import WebUIDelegate
 from infra.webapp.window_manager import WindowManager
+from core.encryption_service import EncryptionService
 from infra.service_locator import ServiceLocator
+from core.legal_info_service import LegalInfoService
+
 
 
 logger = logging.getLogger(__name__)
@@ -101,19 +104,19 @@ class AuthHandler:
         password = payload.get('password')
         role = payload.get('role')
         email = payload.get('email')
+        hire_date = payload.get('hire_date')
         
         operator_id = self.session.get_user_id() or 0
-        success, _ = self.service_locator.get('user_management_service').add_user(username, password, role, email, operator_id)
+        success, _ = self.service_locator.get('user_management_service').add_user(username, password, role, email, operator_id, hire_date=hire_date)
         return success
 
     def update_user(self, payload: Dict[str, Any]) -> bool:
         """Met à jour un utilisateur existant."""
         user_id = payload.get('user_id')
-        role = payload.get('role')
-        email = payload.get('email')
+        data_to_update = {k: v for k, v in payload.items() if k != 'user_id'}
         
         operator_id = self.session.get_user_id() or 0
-        success, _ = self.service_locator.get('user_management_service').update_user(user_id, role, email, operator_id)
+        success, _ = self.service_locator.get('user_management_service').update_user(user_id, data_to_update, operator_id)
         return success
 
     def delete_user(self, payload: Dict[str, int]) -> bool:
@@ -154,3 +157,54 @@ class AuthHandler:
         except Exception as e:
             logger.error(f"[AUTH_HANDLER] Erreur lors de la récupération des worksheets pour {user_id}: {e}", exc_info=True)
             return []
+
+    def get_user_details(self, payload: Dict[str, int]) -> Optional[Dict[str, Any]]:
+        """
+        Récupère les détails d'un utilisateur, en déchiffrant les données sensibles.
+        """
+        user_id = payload.get('user_id')
+        if not user_id:
+            return None
+        
+        logger.info(f"Récupération des détails pour l'utilisateur ID: {user_id}")
+        try:
+            user_data = self.service_locator.get('user_service').get_user_by_id(user_id)
+            if user_data and user_data.get('national_number'):
+                user_data['national_number'] = EncryptionService.decrypt(user_data['national_number'])
+            return user_data
+        except Exception as e:
+            logger.error(f"Erreur lors de la récupération des détails pour {user_id}: {e}", exc_info=True)
+            return None
+
+    def log_sensitive_data_view(self, payload: Dict[str, int]) -> bool:
+        """
+        Enregistre dans le journal d'audit la consultation de données sensibles.
+        """
+        target_user_id = payload.get('target_user_id')
+        operator_id = self.session.get_user_id()
+
+        if not operator_id or not target_user_id:
+            return False
+
+        activity_svc.record_activity(
+            user_id=operator_id,
+            action="SENSITIVE_DATA_VIEW",
+            details=f"Consultation des données RH de l'utilisateur ID: {target_user_id}",
+            category="SECURITY"
+        )
+        return True
+    
+     def get_legal_info(self, country_code: str):
+        """
+        Récupère les informations légales (URL source) pour un code pays donné.
+        """
+        if not country_code:
+            return {"success": False, "error": "Code pays non fourni."}
+        
+        # Utilise une instance de LegalInfoService
+        legal_info_service = LegalInfoService()
+        info = legal_info_service.get_info_for_country(country_code)
+        if info:
+            return {"success": True, "source_url": info.get("source_url"), "source_name": info.get("source_name")}
+        else:
+            return {"success": False, "error": "Aucune information trouvée pour ce pays."}

@@ -187,12 +187,16 @@ const TemplateService = {
     },
 
     /**
-     * Génère le HTML pour le formulaire d'ajout/édition d'un membre du staff.
+     * Génère le HTML pour le formulaire d'ajout/édition d'un membre du staff. 
      * @param {object} userData - Données existantes de l'utilisateur.
      * @returns {string} Le HTML du formulaire.
      */
     staffForm(userData = {}) {
         const isEditing = userData && userData.id;
+        const currentUserRole = StateStore.state.currentUser?.role;
+        const isSelfEdit = isEditing && userData.id === StateStore.state.currentUser?.id;
+        const canEditSensitiveData = currentUserRole === 'Company' || currentUserRole === 'Admin';
+
         const createClearableHTML = (id, label, placeholder, value = '', type = 'text', disabled = false) => {
             const disabledAttr = disabled ? 'disabled style="opacity:0.7;"' : '';
             return `<label for="${id}">${label}</label><div class="clearable-input-container">
@@ -229,14 +233,42 @@ const TemplateService = {
                         <div class="form-group">${createClearableHTML('form-staff-phone', "Téléphone pro.", "+33 6 ...", userData.phone)}</div>
                         <div class="form-group">
                             <label>Rôle</label>
-                            <select id="form-staff-role" class="glass-aero">
+                            <select id="form-staff-role" class="glass-aero" ${isSelfEdit && currentUserRole !== 'Admin' ? 'disabled' : ''}>
                                 <option value="Employee" ${userData.role === 'Employee' ? 'selected' : ''}>Employee</option>
                                 <option value="Editor" ${userData.role === 'Editor' ? 'selected' : ''}>Editor</option>
                                 <option value="Company" ${userData.role === 'Company' ? 'selected' : ''}>Company</option>
                                 <option value="Admin" ${userData.role === 'Admin' ? 'selected' : ''}>Admin</option>
                             </select>
+                            ${isSelfEdit && currentUserRole !== 'Admin' ? '<small class="text-dim">Vous ne pouvez pas modifier votre propre rôle.</small>' : ''}
                         </div>
                         <div class="form-group">${createClearableHTML('form-staff-position', "Poste / Fonction", "Ex: Agent de réservation", userData.position)}</div>
+                        ${canEditSensitiveData ? `
+                            <div class="form-group">
+                                <label for="form-staff-hire-date">Date d'embauche</label>
+                                <input type="date" id="form-staff-hire-date" value="${userData.hire_date || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label for="form-staff-dob">Date de naissance</label>
+                                <input type="date" id="form-staff-dob" value="${userData.date_of_birth || ''}">
+                            </div>
+                            <div class="form-group">
+                                ${createClearableHTML('form-staff-ssn', "N° Sécurité Sociale", "Numéro national", userData.national_number, 'text')}
+                            </div>
+                            <div class="form-group">
+                                <label for="employee-country">Pays</label>
+                                <select id="employee-country" class="form-control">
+                                    <!-- Options chargées dynamiquement -->
+                                </select>
+                                <div id="legal-info-container" class="mt-1"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="employee-currency">Devise du Salaire</label>
+                                <select id="employee-currency" class="form-control" disabled>
+                                    <!-- Options chargées dynamiquement -->
+                                </select>
+                            </div>
+                        ` : ''}
+                        </div class="form-group">${createClearableHTML('form-staff-notes', "Notes internes", "Informations internes sur l'utilisateur", userData.notes)}</div>
                     </div>
                 </div>
                 ${isEditing ? `

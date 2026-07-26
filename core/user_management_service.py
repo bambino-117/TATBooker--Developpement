@@ -7,6 +7,7 @@ from typing import Dict, Any, List, Optional, Tuple
 import datas.database_manager as db_mgr
 import infra.activity_service as activity_mgr
 import core.validation_service as validation_service
+from core.encryption_service import EncryptionService
 import infra.login_service as login_svc
 
 logger = logging.getLogger(__name__)
@@ -126,24 +127,47 @@ class UserManagementService:
             print(f"[ERROR] user_management_service: Erreur lors de la création : {e}")
             return False, str(e)
 
-    def update_user(self, user_id: int, role: str, email: str, operator_id: int) -> Tuple[bool, str]:
+    def update_user(self, user_id: int, data_to_update: Dict[str, Any], operator_id: int) -> Tuple[bool, str]:
         """Met à jour le rôle et l'email d'un utilisateur existant."""
         print(f"[DEBUG] user_management_service: Mise à jour de l'utilisateur ID {user_id}.")
         try:
-            check_query = "SELECT username FROM users WHERE id = ?"
-            res = db_mgr.execute_query(check_query, (user_id,), fetch=True)
-            if res and res[0][0] == 'admin' and role != 'Admin':
+            operator_res = db_mgr.execute_query("SELECT role FROM users WHERE id = ?", (operator_id,), fetch=True)
+            operator_role = operator_res[0]['role'] if operator_res else None
+
+            user_to_update_res = db_mgr.execute_query("SELECT username FROM users WHERE id = ?", (user_id,), fetch=True)
+            if not user_to_update_res:
+                return False, "Utilisateur non trouvé."
+
+            if user_to_update_res[0]['username'] == 'admin' and data_to_update.get('role') != 'Admin':
                 print(f"[ERROR] user_management_service: Tentative de déclassement du compte root.")
                 logger.warning(f"Tentative interdite de modification du rôle Admin pour le compte root (ID: {user_id})")
                 return False, "Impossible de modifier le rôle du compte admin."
 
-            query = "UPDATE users SET role = ?, email = ? WHERE id = ?"
-            db_mgr.execute_query(query, (role, email, user_id))
+            # Filtrer les champs autorisés
+            allowed_fields = ['role', 'email', 'fullname', 'phone', 'position']
+            sensitive_fields = ['country_code', 'currency', 'hire_date', 'date_of_birth', 'national_number']
+
+            if operator_role in ['Admin', 'Company']:
+                allowed_fields.extend(sensitive_fields)
+
+            updates = {k: v for k, v in data_to_update.items() if k in allowed_fields}
+            if not updates:
+                return False, "Aucune donnée valide à mettre à jour."
+
+            # Chiffrer le numéro national si présent
+            if 'national_number' in updates and updates['national_number']:
+                logger.debug(f"Chiffrement du numéro national pour l'utilisateur ID {user_id}")
+                updates['national_number'] = EncryptionService.encrypt(updates['national_number'])
+
+            set_clause = ", ".join([f"{k} = ?" for k in updates.keys()])
+            values = list(updates.values()) + [user_id]
+            query = f"UPDATE users SET {set_clause} WHERE id = ?"
+            db_mgr.execute_query(query, tuple(values))
             
             activity_mgr.record_activity(
                 operator_id,
                 "USER_UPDATED",
-                f"Mise à jour utilisateur ID {user_id} : rôle {role}, email {email}",
+                f"Mise à jour utilisateur ID {user_id} avec les données: {list(updates.keys())}",
                 category="SECURITY"
             )
             print(f"[DEBUG] user_management_service: Mise à jour réussie pour l'utilisateur ID {user_id}.")

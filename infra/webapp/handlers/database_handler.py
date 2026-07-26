@@ -149,6 +149,26 @@ class DatabaseHandler:
             logger.error(f"Erreur génération testeurs: {e}")
             return {"success": False, "error": str(e)}
         
+    def import_database(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Remplace la base de données actuelle par celle fournie.
+        Appelée après que l'utilisateur a sélectionné un fichier .db.
+        """
+        file_path = params.get("file_path")
+        if not file_path or not os.path.exists(file_path):
+            return {"success": False, "error": "Fichier non valide ou chemin non fourni."}
+
+        logger.warning(f"[DatabaseHandler] Lancement d'une opération critique : remplacement de la base de données depuis '{file_path}'.")
+        try:
+            # La logique de bas niveau est dans le database_manager
+            success, message = db_mgr.replace_database_from_file(file_path)
+            if success:
+                return {"success": True, "message": message}
+            return {"success": False, "error": message}
+        except Exception as e:
+            logger.error(f"Erreur critique lors de l'importation de la base de données : {e}", exc_info=True)
+            return {"success": False, "error": f"Une erreur inattendue est survenue : {e}"}
+
     def execute_sql(self, payload):
         """Exécute une requête SQL en lecture seule."""
         query = payload.get('query', '')
@@ -168,4 +188,3 @@ class DatabaseHandler:
         except Exception as e:
             logger.error(f"Erreur d'exécution SQL : {e}")
             return {"success": False, "error": str(e)}
-
