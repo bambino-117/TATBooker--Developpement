@@ -24,6 +24,7 @@ ACCESS_DATABASE_TAB = "access_database_tab"
 ACCESS_PROSPECTS = "ACCESS_PROSPECTS"
 ACCESS_STAFF = "ACCESS_STAFF"
 ACCESS_SETTINGS = "ACCESS_SETTINGS"
+MANAGE_WAGES = "manage_wages"
 
 # Matrice des permissions par rôle
 ROLE_PERMISSIONS = {
@@ -57,8 +58,9 @@ ROLE_PERMISSIONS = {
         EXPORT_SETTINGS,
         MANAGE_TEAM,
         ACCESS_STAFF, 
-        ACCESS_DATABASE_TAB,
-        ACCESS_SETTINGS
+        ACCESS_DATABASE_TAB, 
+        ACCESS_SETTINGS,
+        MANAGE_WAGES
     ],
     "Employee": [
         BLOCK_UI_RESOURCES,

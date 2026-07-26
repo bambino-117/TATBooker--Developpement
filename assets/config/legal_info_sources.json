@@ -1,0 +1,2202 @@
+{
+  "continents": [
+    {
+      "_comment": "==== AFRICA ====",
+      "name": "Africa",
+      "code": "AF",
+      "countries": {
+        "ZA": {
+          "source_name": "South African Revenue Service (SARS)",
+          "source_url": "https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/",
+          "search_query_structure": {
+            "country": "South Africa",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rémunération annuelle brute imposable en ZAR"
+          },
+          "notes": "Les taux sont progressifs et mis à jour annuellement."
+        },
+        "MA": {
+          "source_name": "Direction Générale des Impôts (DGI) - IGR",
+          "source_url": "https://www.tax.gov.ma/wps/portal/DGI/Particuliers",
+          "search_query_structure": {
+            "country": "Morocco",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu global imposable en MAD"
+          },
+          "notes": "Barème progressif par tranches de revenu (Impôt sur le Revenu Général)."
+        },
+        "MU": {
+          "source_name": "Mauritius Revenue Authority (MRA)",
+          "source_url": "https://www.mra.mu/",
+          "search_query_structure": {
+            "country": "Mauritius",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in MUR"
+          },
+          "notes": "Progressive tax rates on personal income."
+        },
+        "MR": {
+          "source_name": "Direction Générale des Impôts (DGI) - ITS",
+          "source_url": "http://www.impots.gov.mr/",
+          "search_query_structure": {
+            "country": "Mauritania",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en MRU"
+          },
+          "notes": "Impôt sur les Traitements et Salaires (ITS)."
+        },
+        "DZ": {
+          "source_name": "Direction Générale des Impôts (DGI) - IRG",
+          "source_url": "https://www.mfdgi.gov.dz/fr/",
+          "search_query_structure": {
+            "country": "Algeria",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu global imposable en DZD"
+          },
+          "notes": "Impôt sur le Revenu Global (IRG) progressif."
+        },
+        "TN": {
+          "source_name": "Ministère des Finances - IRPP",
+          "source_url": "http://www.finances.gov.tn/fr/bareme-de-limpot-sur-le-revenu",
+          "search_query_structure": {
+            "country": "Tunisia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en TND"
+          },
+          "notes": "Impôt sur le revenu des personnes physiques (IRPP) progressif."
+        },
+        "SN": {
+          "source_name": "Direction Générale des Impôts et des Domaines (DGID)",
+          "source_url": "https://www.dgid.sn/",
+          "search_query_structure": {
+            "country": "Senegal",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net global imposable en XOF"
+          },
+          "notes": "Impôt sur le Revenu (IR) progressif."
+        },
+        "GW": {
+          "source_name": "Direção Geral das Contribuições e Impostos (DGCI)",
+          "source_url": "https://dgci.gw/",
+          "search_query_structure": {
+            "country": "Guinea-Bissau",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento coletável em XOF"
+          },
+          "notes": "Imposto sobre o Rendimento das Pessoas Singulares (IRPS)."
+        },
+        "GM": {
+          "source_name": "Gambia Revenue Authority (GRA)",
+          "source_url": "https://www.gra.gm/",
+          "search_query_structure": {
+            "country": "Gambia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in GMD"
+          },
+          "notes": "Pay As You Earn (PAYE) system with progressive rates."
+        },
+        "GN": {
+          "source_name": "Direction Nationale des Impôts (DNI)",
+          "source_url": "https://dni.gov.gn/",
+          "search_query_structure": {
+            "country": "Guinea",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en GNF"
+          },
+          "notes": "Impôt sur les Traitements et Salaires (ITS)."
+        },
+        "GQ": {
+          "source_name": "Dirección General de Impuestos y Contribuciones",
+          "source_url": "https://www.minhacienda.gq/",
+          "search_query_structure": {
+            "country": "Equatorial Guinea",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta imponible en XAF"
+          },
+          "notes": "Impuesto sobre la Renta de las Personas Físicas (IRPF)."
+        },
+        "ML": {
+          "source_name": "Direction Générale des Impôts (DGI) - ITS",
+          "source_url": "https://www.dgi.gouv.ml/",
+          "search_query_structure": {
+            "country": "Mali",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XOF"
+          },
+          "notes": "Impôt sur les Traitements et Salaires (ITS) progressif."
+        },
+        "SL": {
+          "source_name": "National Revenue Authority (NRA) - PAYE",
+          "source_url": "https://nra.gov.sl/",
+          "search_query_structure": {
+            "country": "Sierra Leone",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in SLL"
+          },
+          "notes": "Pay As You Earn (PAYE) system with progressive rates."
+        },
+        "KM": {
+          "source_name": "Direction Générale des Impôts et des Domaines",
+          "source_url": "https://www.finances.gouv.km/",
+          "search_query_structure": {
+            "country": "Comoros",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en KMF"
+          },
+          "notes": "Impôt sur les Traitements et Salaires (ITS)."
+        },
+        "LR": {
+          "source_name": "Liberia Revenue Authority (LRA) - Personal Income Tax",
+          "source_url": "https://lra.gov.lr/page/personal-income-tax",
+          "search_query_structure": {
+            "country": "Liberia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in LRD"
+          },
+          "notes": "Progressive tax rates on employment income."
+        },
+        "BF": {
+          "source_name": "Direction Générale des Impôts (DGI) - IUTS",
+          "source_url": "https://www.dgi.bf/",
+          "search_query_structure": {
+            "country": "Burkina Faso",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XOF"
+          },
+          "notes": "Impôt Unique sur les Traitements et Salaires (IUTS) progressif."
+        },
+        "CI": {
+          "source_name": "Direction Générale des Impôts (DGI) - IUTS",
+          "source_url": "https://www.dgi.gouv.ci/",
+          "search_query_structure": {
+            "country": "Côte d'Ivoire",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XOF"
+          },
+          "notes": "Impôt Unique sur les Traitements et Salaires (IUTS)."
+        },
+        "GH": {
+          "source_name": "Ghana Revenue Authority (GRA) - PAYE",
+          "source_url": "https://gra.gov.gh/income-tax/paye/",
+          "search_query_structure": {
+            "country": "Ghana",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in GHS"
+          },
+          "notes": "Pay As You Earn (PAYE) system with progressive rates."
+        },
+        "TG": {
+          "source_name": "Office Togolais des Recettes (OTR) - IRPP",
+          "source_url": "https://www.otr.tg/",
+          "search_query_structure": {
+            "country": "Togo",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XOF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP) progressif."
+        },
+        "BJ": {
+          "source_name": "Direction Générale des Impôts (DGI) - IRPP",
+          "source_url": "https://dgi.finances.bj/",
+          "search_query_structure": {
+            "country": "Benin",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XOF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP)."
+        },
+        "NE": {
+          "source_name": "Direction Générale des Impôts (DGI) - IRPP",
+          "source_url": "https://www.dgi.ne/",
+          "search_query_structure": {
+            "country": "Niger",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XOF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP)."
+        },
+        "NG": {
+          "source_name": "Federal Inland Revenue Service (FIRS) - PIT",
+          "source_url": "https://firs.gov.ng/",
+          "search_query_structure": {
+            "country": "Nigeria",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in NGN"
+          },
+          "notes": "Personal Income Tax (PIT) with progressive rates."
+        },
+        "TD": {
+          "source_name": "Direction Générale des Impôts (DGI)",
+          "source_url": "https://www.finances.gouv.td/",
+          "search_query_structure": {
+            "country": "Chad",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XAF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP)."
+        },
+        "LY": {
+          "source_name": "Libyan Tax Authority",
+          "source_url": "https://mof.gov.ly/",
+          "search_query_structure": {
+            "country": "Libya",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in LYD"
+          },
+          "notes": "Income tax on salaries and wages."
+        },
+        "EG": {
+          "source_name": "Egyptian Tax Authority",
+          "source_url": "https://www.incometax.gov.eg/",
+          "search_query_structure": {
+            "country": "Egypt",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in EGP"
+          },
+          "notes": "Progressive tax rates on personal income."
+        },
+        "SS": {
+          "source_name": "National Revenue Authority (NRA)",
+          "source_url": "https://nra.gov.ss/",
+          "search_query_structure": {
+            "country": "South Sudan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in SSP"
+          },
+          "notes": "Personal Income Tax (PIT)."
+        },
+        "SD": {
+          "source_name": "Ministry of Finance and Economic Planning",
+          "source_url": "https://mof.gov.sd/",
+          "search_query_structure": {
+            "country": "Sudan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in SDG"
+          },
+          "notes": "Personal Income Tax."
+        },
+        "ER": {
+          "source_name": "Ministry of Finance and National Development",
+          "source_url": "http://www.shabait.com/",
+          "search_query_structure": {
+            "country": "Eritrea",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in ERN"
+          },
+          "notes": "Income tax on employment. URL is for the official news agency as a proxy."
+        },
+        "DJ": {
+          "source_name": "Direction Générale des Impôts (DGI)",
+          "source_url": "https://www.dgi.dj/",
+          "search_query_structure": {
+            "country": "Djibouti",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en DJF"
+          },
+          "notes": "Impôt sur les Traitements et Salaires (ITS)."
+        },
+        "ET": {
+          "source_name": "Ministry of Revenues",
+          "source_url": "https://mor.gov.et/",
+          "search_query_structure": {
+            "country": "Ethiopia",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in ETB"
+          },
+          "notes": "Progressive tax on employment income."
+        },
+        "CF": {
+          "source_name": "Direction Générale des Impôts et des Domaines",
+          "source_url": "http://www.minfin.cf/",
+          "search_query_structure": {
+            "country": "Central African Republic",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XAF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP)."
+        },
+        "CM": {
+          "source_name": "Direction Générale des Impôts (DGI)",
+          "source_url": "https://www.dgi.cm/",
+          "search_query_structure": {
+            "country": "Cameroon",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XAF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP)."
+        },
+        "GA": {
+          "source_name": "Direction Générale des Impôts (DGI) - IRPP",
+          "source_url": "https://www.dgi.ga/",
+          "search_query_structure": {
+            "country": "Gabon",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XAF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP)."
+        },
+        "CG": {
+          "source_name": "Direction Générale des Impôts et des Domaines (DGID)",
+          "source_url": "https://impots.gouv.cg/",
+          "search_query_structure": {
+            "country": "Congo-Brazzaville",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en XAF"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP)."
+        },
+        "CD": {
+          "source_name": "Direction Générale des Impôts (DGI) - IPR",
+          "source_url": "https://dgi.gouv.cd/",
+          "search_query_structure": {
+            "country": "DR Congo",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en CDF"
+          },
+          "notes": "Impôt Professionnel sur les Rémunérations (IPR)."
+        },
+        "UG": {
+          "source_name": "Uganda Revenue Authority (URA) - PAYE",
+          "source_url": "https://ura.go.ug/",
+          "search_query_structure": {
+            "country": "Uganda",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in UGX"
+          },
+          "notes": "Pay As You Earn (PAYE) with progressive rates."
+        },
+        "SO": {
+          "source_name": "Ministry of Finance",
+          "source_url": "https://mof.gov.so/",
+          "search_query_structure": {
+            "country": "Somalia",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in SOS"
+          },
+          "notes": "Income tax on salaries."
+        },
+        "KE": {
+          "source_name": "Kenya Revenue Authority (KRA) - PAYE",
+          "source_url": "https://www.kra.go.ke/en/individual/filing-paying/paye",
+          "search_query_structure": {
+            "country": "Kenya",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in KES"
+          },
+          "notes": "Pay As You Earn (PAYE) with progressive rates."
+        },
+        "RW": {
+          "source_name": "Rwanda Revenue Authority (RRA) - PAYE",
+          "source_url": "https://www.rra.gov.rw/",
+          "search_query_structure": {
+            "country": "Rwanda",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in RWF"
+          },
+          "notes": "Pay As You Earn (PAYE) with progressive rates."
+        },
+        "SC": {
+          "source_name": "Seychelles Revenue Commission (SRC)",
+          "source_url": "https://www.src.gov.sc/",
+          "search_query_structure": {
+            "country": "Seychelles",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in SCR"
+          },
+          "notes": "Progressive income tax on emoluments."
+        },
+        "ST": {
+          "source_name": "Direcção dos Impostos",
+          "source_url": "https://www.financas.st/",
+          "search_query_structure": {
+            "country": "Sao Tome and Principe",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento coletável em STN"
+          },
+          "notes": "Imposto sobre o Rendimento das Pessoas Singulares (IRPS)."
+        },
+        "BI": {
+          "source_name": "Office Burundais des Recettes (OBR) - IPR",
+          "source_url": "https://www.obr.bi/",
+          "search_query_structure": {
+            "country": "Burundi",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu imposable en BIF"
+          },
+          "notes": "Impôt sur les Revenus Professionnels (IPR)."
+        },
+        "AO": {
+          "source_name": "Administração Geral Tributária (AGT) - IRT",
+          "source_url": "https://agt.minfin.gov.ao/",
+          "search_query_structure": {
+            "country": "Angola",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento tributável em AOA"
+          },
+          "notes": "Imposto sobre o Rendimento do Trabalho (IRT) progressivo."
+        },
+        "ZM": {
+          "source_name": "Zambia Revenue Authority (ZRA) - PAYE",
+          "source_url": "https://www.zra.org.zm/",
+          "search_query_structure": {
+            "country": "Zambia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in ZMW"
+          },
+          "notes": "Pay As You Earn (PAYE) with progressive rates."
+        },
+        "TZ": {
+          "source_name": "Tanzania Revenue Authority (TRA) - PAYE",
+          "source_url": "https://www.tra.go.tz/",
+          "search_query_structure": {
+            "country": "Tanzania",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in TZS"
+          },
+          "notes": "Pay As You Earn (PAYE) with progressive rates."
+        },
+        "MW": {
+          "source_name": "Malawi Revenue Authority (MRA) - PAYE",
+          "source_url": "https://www.mra.mw/",
+          "search_query_structure": {
+            "country": "Malawi",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in MWK"
+          },
+          "notes": "Pay As You Earn (PAYE) with progressive rates."
+        },
+        "ZW": {
+          "source_name": "Zimbabwe Revenue Authority (ZIMRA) - PAYE",
+          "source_url": "https://www.zimra.co.zw/",
+          "search_query_structure": {
+            "country": "Zimbabwe",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in ZWL/USD"
+          },
+          "notes": "Pay As You Earn (PAYE) system with progressive tax bands. Multi-currency system."
+        },
+        "MZ": {
+          "source_name": "Autoridade Tributária de Moçambique (AT) - IRPS",
+          "source_url": "https://www.at.gov.mz/",
+          "search_query_structure": {
+            "country": "Mozambique",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento coletável em MZN"
+          },
+          "notes": "Imposto sobre o Rendimento de Pessoas Singulares (IRPS) progressivo."
+        },
+        "BW": {
+          "source_name": "Botswana Unified Revenue Service (BURS) - PAYE",
+          "source_url": "https://www.burs.org.bw/",
+          "search_query_structure": {
+            "country": "Botswana",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in BWP"
+          },
+          "notes": "Pay As You Earn (PAYE) system with progressive rates."
+        },
+        "NA": {
+          "source_name": "Namibia Revenue Agency (NamRA) - Income Tax",
+          "source_url": "https://www.namra.org.na/",
+          "search_query_structure": {
+            "country": "Namibia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in NAD"
+          },
+          "notes": "Progressive tax rates for individuals."
+        },
+        "LS": {
+          "source_name": "Lesotho Revenue Authority (LRA) - PAYE",
+          "source_url": "https://www.lra.org.ls/",
+          "search_query_structure": {
+            "country": "Lesotho",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in LSL"
+          },
+          "notes": "Pay As You Earn (PAYE) system."
+        },
+        "SZ": {
+          "source_name": "Eswatini Revenue Service (ERS) - PAYE",
+          "source_url": "https://ers.org.sz/",
+          "search_query_structure": {
+            "country": "Eswatini",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in SZL"
+          },
+          "notes": "Pay As You Earn (PAYE) system."
+        },
+        "CV": {
+          "source_name": "Direção Nacional de Receitas do Estado (DNRE) - IRPS",
+          "source_url": "https://www.dnre.gov.cv/",
+          "search_query_structure": {
+            "country": "Cape Verde",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento coletável em CVE"
+          },
+          "notes": "Imposto sobre o Rendimento das Pessoas Singulares (IRPS) progressivo."
+        }
+      }
+    },
+    {
+      "_comment": "==== EUROPE ====",
+      "name": "Europe",
+      "code": "EU",
+      "countries": {
+        "AD": {
+          "source_name": "Departament de Tributs i de Fronteres",
+          "source_url": "https://www.impostos.ad/",
+          "search_query_structure": {
+            "country": "Andorra",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Base de tributació general in EUR"
+          },
+          "notes": "Impost sobre la renda de les persones físiques (IRPF) amb tipus progressius."
+        },
+        "AT": {
+          "source_name": "Bundesministerium für Finanzen (BMF)",
+          "source_url": "https://www.bmf.gv.at/themen/steuern/arbeitnehmer-pensionisten/lohnsteuertarif-tarifstufen.html",
+          "search_query_structure": {
+            "country": "Austria",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Steuerpflichtiges Einkommen in EUR"
+          },
+          "notes": "Progressive Lohn- und Einkommensteuertabelle."
+        },
+        "FR": {
+          "source_name": "Service-Public.fr - Impôt sur le revenu",
+          "source_url": "https://www.service-public.fr/particuliers/vosdroits/F1419",
+          "search_query_structure": {
+            "country": "France",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu net imposable en EUR"
+          },
+          "notes": "Utilise un barème progressif par tranches. Le calcul dépend aussi du quotient familial."
+        },
+        "BE": {
+          "source_name": "SPF Finances - Barèmes et règles de calcul",
+          "source_url": "https://finances.belgium.be/fr/particuliers/declaration_impot/baremes_et_calcul/baremes",
+          "search_query_structure": {
+            "country": "Belgium",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu imposable globalement en EUR"
+          },
+          "notes": "Barème progressif par tranches d'imposition."
+        },
+        "NL": {
+          "source_name": "Belastingdienst - Tarieven en schijven",
+          "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/overzicht_tarieven_en_schijven/",
+          "search_query_structure": {
+            "country": "Netherlands",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Belastbaar inkomen uit werk en woning (Box 1) in EUR"
+          },
+          "notes": "Système de 'box' avec différents taux. Box 1 concerne le revenu du travail."
+        },
+        "DE": {
+          "source_name": "Bundesministerium der Finanzen - Einkommensteuertarif",
+          "source_url": "https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Einkommensteuer/einkommensteuer.html",
+          "search_query_structure": {
+            "country": "Germany",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "zu versteuerndes Einkommen in EUR"
+          },
+          "notes": "Progressiver Tarif mit Solidaritätszuschlag und ggf. Kirchensteuer."
+        },
+        "LU": {
+          "source_name": "Administration des contributions directes - Barèmes",
+          "source_url": "https://impotsdirects.public.lu/fr/baremes.html",
+          "search_query_structure": {
+            "country": "Luxembourg",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu imposable en EUR"
+          },
+          "notes": "Barème progressif par classes d'impôt (1, 1a, 2)."
+        },
+        "CH": {
+          "source_name": "Administration fédérale des contributions AFC - Impôt fédéral direct",
+          "source_url": "https://www.estv.admin.ch/estv/fr/home/impot-federal-direct/impot-federal-direct/baremes-et-deductions.html",
+          "search_query_structure": {
+            "country": "Switzerland",
+            "region": "Federal (les cantons ont leur propre impôt)",
+            "sector": "All",
+            "gross_taxable_income": "Revenu imposable en CHF"
+          },
+          "notes": "Barème progressif. Les impôts cantonaux et communaux s'ajoutent et sont prépondérants."
+        },
+        "IT": {
+          "source_name": "Agenzia delle Entrate - Aliquote e scaglioni IRPEF",
+          "source_url": "https://www.agenziaentrate.gov.it/portale/web/guest/schede/pagamenti/irpef/aliquote-e-scaglioni-irpef",
+          "search_query_structure": {
+            "country": "Italy",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Reddito complessivo in EUR"
+          },
+          "notes": "Aliquotes progressives par tranches de revenu (scaglioni)."
+        },
+        "GB": {
+          "source_name": "HM Revenue & Customs (HMRC) - Income Tax rates",
+          "source_url": "https://www.gov.uk/income-tax-rates",
+          "search_query_structure": {
+            "country": "United Kingdom",
+            "region": "National (rates can differ for Scotland)",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in GBP"
+          },
+          "notes": "Progressive tax bands. Scotland has different rates and bands."
+        },
+        "ES": {
+          "source_name": "Agencia Tributaria - IRPF",
+          "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2023/c13-gravamen-base-liquidable/gravamen-base-liquidable-general.html",
+          "search_query_structure": {
+            "country": "Spain",
+            "region": "National (comunidades autónomas have their own tranches)",
+            "sector": "All",
+            "gross_taxable_income": "Base liquidable general en EUR"
+          },
+          "notes": "Progressive tax bands (tramos). Part is state-regulated, part is autonomous community-regulated."
+        },
+        "IE": {
+          "source_name": "Revenue Commissioners - PAYE",
+          "source_url": "https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/index.aspx",
+          "search_query_structure": {
+            "country": "Ireland",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in EUR"
+          },
+          "notes": "Pay As You Earn (PAYE) system with tax credits."
+        },
+        "IS": {
+          "source_name": "Skatturinn - Income Tax",
+          "source_url": "https://www.skatturinn.is/english/individuals/income-tax/",
+          "search_query_structure": {
+            "country": "Iceland",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in ISK"
+          },
+          "notes": "State and municipal income tax."
+        },
+        "SE": {
+          "source_name": "Skatteverket - Income tax",
+          "source_url": "https://www.skatteverket.se/servicelankar/otherlanguages/inenglish/individualsandemployees.4.7be5268414bea064694c420.html",
+          "search_query_structure": {
+            "country": "Sweden",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in SEK"
+          },
+          "notes": "State and municipal income tax."
+        },
+        "GL": {
+          "source_name": "Tax Agency (Akitsuut)",
+          "source_url": "https://aka.gl/",
+          "search_query_structure": {
+            "country": "Greenland",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in DKK"
+          },
+          "notes": "Personal income tax."
+        },
+        "NO": {
+          "source_name": "Skatteetaten - Tax rates",
+          "source_url": "https://www.skatteetaten.no/en/rates/",
+          "search_query_structure": {
+            "country": "Norway",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in NOK"
+          },
+          "notes": "National and municipal income tax."
+        },
+        "FI": {
+          "source_name": "Vero Skatt - Tax percentage calculator",
+          "source_url": "https://www.vero.fi/en/individuals/tax-cards-and-tax-returns/tax_card/tax-percentage-calculator/",
+          "search_query_structure": {
+            "country": "Finland",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in EUR"
+          },
+          "notes": "State and municipal income tax, plus public broadcasting tax and church tax if applicable."
+        },
+        "EE": {
+          "source_name": "Maksu- ja Tolliamet - Income tax",
+          "source_url": "https://www.emta.ee/en/private-client/declaration-income/income-tax",
+          "search_query_structure": {
+            "country": "Estonia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in EUR"
+          },
+          "notes": "Flat income tax rate with a basic exemption."
+        },
+        "LT": {
+          "source_name": "State Tax Inspectorate (VMI)",
+          "source_url": "https://www.vmi.lt/evmi/en/gyventoju-pajamu-mokestis",
+          "search_query_structure": {
+            "country": "Lithuania",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Apmokestinamosios pajamos in EUR"
+          },
+          "notes": "Progressive income tax (GPM)."
+        },
+        "LV": {
+          "source_name": "State Revenue Service (VID)",
+          "source_url": "https://www.vid.gov.lv/en/iedzivotaju-ienakuma-nodoklis",
+          "search_query_structure": {
+            "country": "Latvia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Ar nodokli apliekamie ienākumi in EUR"
+          },
+          "notes": "Progressive personal income tax (IIN)."
+        },
+        "BY": {
+          "source_name": "Ministry of Taxes and Duties",
+          "source_url": "http://www.nalog.gov.by/en/",
+          "search_query_structure": {
+            "country": "Belarus",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Налоговая база in BYN"
+          },
+          "notes": "Flat income tax rate for most individuals."
+        },
+        "PL": {
+          "source_name": "Ministerstwo Finansów - PIT",
+          "source_url": "https://www.podatki.gov.pl/pit/",
+          "search_query_structure": {
+            "country": "Poland",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Podstawa obliczenia podatku in PLN"
+          },
+          "notes": "Progressive tax scale (skala podatkowa)."
+        },
+        "PT": {
+          "source_name": "Autoridade Tributária e Aduaneira (AT) - IRS",
+          "source_url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs77.aspx",
+          "search_query_structure": {
+            "country": "Portugal",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento coletável em EUR"
+          },
+          "notes": "Tabelas de retenção na fonte e taxas gerais progressivas (escalões)."
+        },
+        "SK": {
+          "source_name": "Finančná správa - Daň z príjmov",
+          "source_url": "https://www.financnasprava.sk/sk/obcania/dane/dan-z-prijmov",
+          "search_query_structure": {
+            "country": "Slovakia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Základ dane in EUR"
+          },
+          "notes": "Progressive income tax."
+        },
+        "HU": {
+          "source_name": "Nemzeti Adó- és Vámhivatal (NAV) - SZJA",
+          "source_url": "https://nav.gov.hu/",
+          "search_query_structure": {
+            "country": "Hungary",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Adóalap in HUF"
+          },
+          "notes": "Flat personal income tax (SZJA)."
+        },
+        "SI": {
+          "source_name": "Finančna uprava Republike Slovenije (FURS) - Dohodnina",
+          "source_url": "https://www.fu.gov.si/davki_in_druge_dajatve/podrocja/dohodnina/",
+          "search_query_structure": {
+            "country": "Slovenia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Davčna osnova in EUR"
+          },
+          "notes": "Progressive income tax (Dohodnina)."
+        },
+        "SM": {
+          "source_name": "Ufficio Tributario",
+          "source_url": "https://www.finanze.sm/on-line/home/tributi.html",
+          "search_query_structure": {
+            "country": "San Marino",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Reddito imponibile in EUR"
+          },
+          "notes": "Imposta Generale sui Redditi (IGR) con aliquote progressive."
+        },
+        "HR": {
+          "source_name": "Porezna uprava - Porez na dohodak",
+          "source_url": "https://www.porezna-uprava.hr/hr_propisi_porezi/Stranice/porez_na_dohodak.aspx",
+          "search_query_structure": {
+            "country": "Croatia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Porezna osnovica in EUR"
+          },
+          "notes": "Progressive income tax."
+        },
+        "BA": {
+          "source_name": "Porezna uprava Federacije BiH / Poreska uprava Republike Srpske",
+          "source_url": "http://www.pufbih.ba/v1/stranica/13/porez-na-dohodak",
+          "search_query_structure": {
+            "country": "Bosnia and Herzegovina",
+            "region": "Entity-based (Federation of BiH, Republika Srpska)",
+            "sector": "All",
+            "gross_taxable_income": "Oporezivi dohodak in BAM"
+          },
+          "notes": "Flat tax rate, but differs between entities (Federation and Republika Srpska). Secondary URL: https://www.poreskaupravars.org/"
+        },
+        "RO": {
+          "source_name": "Agenția Națională de Administrare Fiscală (ANAF) - Impozitul pe venit",
+          "source_url": "https://static.anaf.ro/static/10/Anaf/legislatie/Cod_fiscal_norme_2024.htm",
+          "search_query_structure": {
+            "country": "Romania",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Venit impozabil in RON"
+          },
+          "notes": "Flat tax rate on income from salaries."
+        },
+        "ME": {
+          "source_name": "Uprava prihoda i carina - Porez na dohodak fizičkih lica",
+          "source_url": "https://www.gov.me/upravaprihoda/porez-na-dohodak-fizickih-lica",
+          "search_query_structure": {
+            "country": "Montenegro",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Oporezivi dohodak in EUR"
+          },
+          "notes": "Progressive income tax rates."
+        },
+        "MT": {
+          "source_name": "Commissioner for Revenue",
+          "source_url": "https://cfr.gov.mt/en/inlandrevenue/personaltax/Pages/Tax-Rates.aspx",
+          "search_query_structure": {
+            "country": "Malta",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in EUR"
+          },
+          "notes": "Progressive tax rates depending on filing status (single, married, parent)."
+        },
+        "BG": {
+          "source_name": "Национална агенция за приходите (НАП) - Данък върху доходите на физическите лица",
+          "source_url": "https://nra.bg/wps/portal/nra/taxes/personal-income-tax",
+          "search_query_structure": {
+            "country": "Bulgaria",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Облагаем доход in BGN"
+          },
+          "notes": "Flat income tax rate."
+        },
+        "MK": {
+          "source_name": "Public Revenue Office (Управа за јавни приходи)",
+          "source_url": "https://www.ujp.gov.mk/mk/plakjati/licen-dohod",
+          "search_query_structure": {
+            "country": "North Macedonia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Даночна основа in MKD"
+          },
+          "notes": "Progressive Personal Income Tax (Данок на личен доход)."
+        },
+        "AL": {
+          "source_name": "Drejtoria e Përgjithshme e Tatimeve (DPT)",
+          "source_url": "https://www.tatime.gov.al/c/6/79/tatimi-mbi-te-ardhurat-personale",
+          "search_query_structure": {
+            "country": "Albania",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Të ardhurat e tatueshme in ALL"
+          },
+          "notes": "Progressive Personal Income Tax (TAP)."
+        },
+        "MD": {
+          "source_name": "Serviciul Fiscal de Stat (SFS)",
+          "source_url": "https://sfs.md/ro/persoane-fizice",
+          "search_query_structure": {
+            "country": "Moldova",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Venitul impozabil in MDL"
+          },
+          "notes": "Impozitul pe venit pentru persoanele fizice."
+        },
+        "RS": {
+          "source_name": "Poreska uprava Republike Srbije - Porez na dohodak građana",
+          "source_url": "https://www.purs.gov.rs/fizi%C4%8Dka-lica/porez-na-dohodak-gra%C4%91ana.html",
+          "search_query_structure": {
+            "country": "Serbia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Oporezivi dohodak in RSD"
+          },
+          "notes": "Progressive income tax rates."
+        },
+        "GR": {
+          "source_name": "Ανεξάρτητη Αρχή Δημοσίων Εσόδων (ΑΑΔΕ) - Φορολογία Εισοδήματος",
+          "source_url": "https://www.aade.gr/polites/forologia-eisodimatos",
+          "search_query_structure": {
+            "country": "Greece",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Φορολογητέο εισόδημα in EUR"
+          },
+          "notes": "Progressive income tax rates."
+        },
+        "UA": {
+          "source_name": "Державна податкова служба України (ДПС) - Податок на доходи фізичних осіб",
+          "source_url": "https://tax.gov.ua/fizichnim-osobam/podatok-na-dohodi-fizichnih-osib/",
+          "search_query_structure": {
+            "country": "Ukraine",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Оподатковуваний дохід in UAH"
+          },
+          "notes": "Flat income tax rate for most types of income."
+        },
+        "XK": {
+          "source_name": "Administrata Tatimore e Kosovës (ATK)",
+          "source_url": "https://www.atk-ks.org/tatimet/tatimi-ne-te-ardhurat-personale/",
+          "search_query_structure": {
+            "country": "Kosovo",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Të ardhurat e tatueshme in EUR"
+          },
+          "notes": "Progressive tax rates."
+        },
+        "CY": {
+          "source_name": "Tax Department",
+          "source_url": "https://www.mof.gov.cy/mof/tax/taxdep.nsf/page08_en/page08_en?opendocument",
+          "search_query_structure": {
+            "country": "Cyprus",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in EUR"
+          },
+          "notes": "Progressive tax rates with a tax-free allowance."
+        },
+        "DK": {
+          "source_name": "Skattestyrelsen (Danish Tax Agency)",
+          "source_url": "https://skat.dk/",
+          "search_query_structure": {
+            "country": "Denmark",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Skattepligtig indkomst in DKK"
+          },
+          "notes": "Progressive state tax (bundskat, topskat) and flat-rate municipal tax (kommuneskat)."
+        },
+        "RU": {
+          "source_name": "Федеральная налоговая служба (ФНС) - НДФЛ",
+          "source_url": "https://www.nalog.gov.ru/rn77/fl/pay_taxes/income/",
+          "search_query_structure": {
+            "country": "Russia",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "Налоговая база in RUB"
+          },
+          "notes": "Flat tax rate for residents, with a higher rate for income above a certain threshold."
+        },
+        "TR": {
+          "source_name": "Gelir İdaresi Başkanlığı (GİB) - Gelir Vergisi",
+          "source_url": "https://www.gib.gov.tr/yardim-ve-kaynaklar/yararli-bilgiler/gelir-vergisi-tarifesi",
+          "search_query_structure": {
+            "country": "Turkey",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Vergiye tabi gelir in TRY"
+          },
+          "notes": "Artan oranlı gelir vergisi tarifesi (progressive income tax tariff)."
+        },
+        "VA": {
+          "source_name": "Administration of the Patrimony of the Apostolic See (APSA)",
+          "source_url": "https://www.vatican.va/",
+          "search_query_structure": {
+            "country": "Vatican City",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "N/A"
+          },
+          "notes": "The Vatican City State does not levy a personal income tax. Employees generally receive net salaries."
+        },
+        "VN": {
+          "source_name": "General Department of Taxation (Tổng cục Thuế)",
+          "source_url": "http://www.gdt.gov.vn/wps/portal/home/tax-policies",
+          "search_query_structure": {
+            "country": "Vietnam",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Thu nhập tính thuế in VND"
+          },
+          "notes": "Progressive Personal Income Tax (Thuế thu nhập cá nhân)."
+        },
+        "GE": {
+          "source_name": "Revenue Service of Georgia - Income Tax",
+          "source_url": "https://rs.ge/en/Individuals",
+          "search_query_structure": {
+            "country": "Georgia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in GEL"
+          },
+          "notes": "Flat income tax rate on most types of income."
+        },
+        "AM": {
+          "source_name": "State Revenue Committee of the Republic of Armenia (SRC)",
+          "source_url": "https://www.petekamutner.am/Default.aspx?lang=en",
+          "search_query_structure": {
+            "country": "Armenia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in AMD"
+          },
+          "notes": "Flat income tax rate."
+        },
+        "MC": {
+          "source_name": "Direction des Services Fiscaux",
+          "source_url": "https://service-public-particuliers.gouv.mc/impots-et-taxes/impots-directs/impot-sur-le-revenu/",
+          "search_query_structure": {
+            "country": "Monaco",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu imposable en EUR"
+          },
+          "notes": "Monaco does not levy a personal income tax on its residents, with the exception of French citizens who settled in Monaco after 1962."
+        },
+        "LI": {
+          "source_name": "Steuerverwaltung Fürstentum Liechtenstein",
+          "source_url": "https://www.llv.li/inhalt/1158/amtsstellen/steuerverwaltung",
+          "search_query_structure": {
+            "country": "Liechtenstein",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Steuerbares Einkommen in CHF"
+          },
+          "notes": "Progressive income tax rates (Einkommenssteuer)."
+        }
+      }
+    },
+    {
+      "_comment": "==== NORTH AMERICA ====",
+      "name": "North America",
+      "code": "NA",
+      "countries": {
+        "AG": {
+          "source_name": "Inland Revenue Department (IRD)",
+          "source_url": "https://ird.gov.ag/",
+          "search_query_structure": {
+            "country": "Antigua and Barbuda",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Assessable income in XCD"
+          },
+          "notes": "Personal income tax was abolished in 2016 but may be subject to change."
+        },
+        "AW": {
+          "source_name": "Departamento di Impuesto (Tax Department)",
+          "source_url": "https://www.impuesto.aw/document-category/income-tax/",
+          "search_query_structure": {
+            "country": "Aruba",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in AWG"
+          },
+          "notes": "Progressive income tax rates (Inkomstenbelasting)."
+        },
+        "BB": {
+          "source_name": "Barbados Revenue Authority (BRA)",
+          "source_url": "https://bra.gov.bb/pay/personal-income-tax/",
+          "search_query_structure": {
+            "country": "Barbados",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Assessable income in BBD"
+          },
+          "notes": "Progressive tax rates on personal income."
+        },
+        "BS": {
+          "source_name": "Ministry of Finance",
+          "source_url": "https://www.bahamas.gov.bs/finance/",
+          "search_query_structure": {
+            "country": "Bahamas",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Income in BSD"
+          },
+          "notes": "The Bahamas does not levy a personal income tax."
+        },
+        "US": {
+          "source_name": "Internal Revenue Service (IRS) - Tax Brackets",
+          "source_url": "https://www.irs.gov/filing/federal-income-tax-rates-and-brackets",
+          "search_query_structure": {
+            "country": "United States",
+            "region": "Federal (les États peuvent avoir leur propre impôt)",
+            "sector": "All",
+            "gross_taxable_income": "Gross taxable income in USD"
+          },
+          "notes": "Les taux fédéraux sont progressifs. Il faut ajouter les impôts d'État et locaux."
+        },
+        "CA": {
+          "source_name": "Agence du revenu du Canada (ARC) - Taux d'imposition",
+          "source_url": "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/foire-questions-particuliers/taux-imposition-canadiens-particuliers-annee-courante-annees-passees.html",
+          "search_query_structure": {
+            "country": "Canada",
+            "region": "Federal (les provinces ont leur propre impôt)",
+            "sector": "All",
+            "gross_taxable_income": "Revenu imposable en CAD"
+          },
+          "notes": "Taux fédéraux progressifs. Les impôts provinciaux s'ajoutent."
+        },
+        "MX": {
+          "source_name": "Servicio de Administración Tributaria (SAT) - ISR Personas Físicas",
+          "source_url": "http://omawww.sat.gob.mx/TasasyTarifas/Paginas/tarifa_anual.html",
+          "search_query_structure": {
+            "country": "Mexico",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "Ingreso gravable en MXN"
+          },
+          "notes": "Tarifas progresivas aplicables sobre la base gravable."
+        },
+        "KY": {
+          "source_name": "Department for International Tax Cooperation (DITC)",
+          "source_url": "https://www.ditc.ky/",
+          "search_query_structure": {
+            "country": "Cayman Islands",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in KYD"
+          },
+          "notes": "The Cayman Islands does not impose any direct taxation such as income tax on individuals."
+        },
+        "BZ": {
+          "source_name": "Belize Tax Service Department",
+          "source_url": "https://bts.gov.bz/income-tax/",
+          "search_query_structure": {
+            "country": "Belize",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in BZD"
+          },
+          "notes": "Flat tax rate on income above a certain threshold."
+        },
+        "GT": {
+          "source_name": "Superintendencia de Administración Tributaria (SAT) - ISR",
+          "source_url": "https://portal.sat.gob.gt/portal/impuesto-sobre-la-renta/",
+          "search_query_structure": {
+            "country": "Guatemala",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta imponible en GTQ"
+          },
+          "notes": "Impuesto Sobre la Renta (ISR) con tasas progresivas para rentas del trabajo."
+        },
+        "HN": {
+          "source_name": "Servicio de Administración de Rentas (SAR) - ISR",
+          "source_url": "https://www.sar.gob.hn/",
+          "search_query_structure": {
+            "country": "Honduras",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta neta gravable en HNL"
+          },
+          "notes": "Impuesto Sobre la Renta (ISR) con tasas progresivas."
+        },
+        "SV": {
+          "source_name": "Ministerio de Hacienda - Impuesto sobre la Renta",
+          "source_url": "https://www.mh.gob.sv/pmh/es/Novedades/13422-tablas-de-retencion-del-impuesto-sobre-la-renta-2023.html",
+          "search_query_structure": {
+            "country": "El Salvador",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta imponible en USD"
+          },
+          "notes": "Impuesto sobre la Renta (ISR) con tasas progresivas."
+        },
+        "NI": {
+          "source_name": "Dirección General de Ingresos (DGI) - IR",
+          "source_url": "https://www.dgi.gob.ni/servicios/servicios-de-consulta/tabla-ir-laboral/",
+          "search_query_structure": {
+            "country": "Nicaragua",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta imponible en NIO"
+          },
+          "notes": "Impuesto sobre la Renta (IR) del trabajo con tasas progresivas."
+        },
+        "KN": {
+          "source_name": "Inland Revenue Department",
+          "source_url": "https://www.sknird.com/",
+          "search_query_structure": {
+            "country": "Saint Kitts and Nevis",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Income in XCD"
+          },
+          "notes": "Saint Kitts and Nevis does not levy personal income tax on individuals."
+        },
+        "JM": {
+          "source_name": "Tax Administration Jamaica (TAJ)",
+          "source_url": "https://www.jamaicatax.gov.jm/income-tax-rates-thresholds/",
+          "search_query_structure": {
+            "country": "Jamaica",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Statutory income in JMD"
+          },
+          "notes": "Income tax is charged on income above a certain threshold."
+        },
+        "CR": {
+          "source_name": "Ministerio de Hacienda - Impuesto sobre la Renta",
+          "source_url": "https://www.hacienda.go.cr/contenido/12925-impuesto-sobre-la-renta",
+          "search_query_structure": {
+            "country": "Costa Rica",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta imponible en CRC"
+          },
+          "notes": "Impuesto sobre las Utilidades para Personas Físicas con Actividad Lucrativa y sobre el Salario."
+        },
+        "DO": {
+          "source_name": "Dirección General de Impuestos Internos (DGII) - ISR",
+          "source_url": "https://dgii.gov.do/Paginas/default.aspx",
+          "search_query_structure": {
+            "country": "Dominican Republic",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta neta gravable en DOP"
+          },
+          "notes": "Impuesto Sobre la Renta (ISR) para personas físicas con tasas progresivas."
+        },
+        "DM": {
+          "source_name": "Inland Revenue Division",
+          "source_url": "https://ird.gov.dm/",
+          "search_query_structure": {
+            "country": "Dominica",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Assessable income in XCD"
+          },
+          "notes": "Progressive tax rates on personal income."
+        },
+        "CU": {
+          "source_name": "Oficina Nacional de Administración Tributaria (ONAT)",
+          "source_url": "https://www.onat.gob.cu/",
+          "search_query_structure": {
+            "country": "Cuba",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Ingresos gravables en CUP"
+          },
+          "notes": "Impuesto sobre los Ingresos Personales con escalas progresivas."
+        },
+        "LC": {
+          "source_name": "Inland Revenue Department",
+          "source_url": "https://ird.gov.lc/individuals/",
+          "search_query_structure": {
+            "country": "Saint Lucia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Assessable income in XCD"
+          },
+          "notes": "Progressive tax rates on personal income above a certain threshold."
+        },
+        "GD": {
+          "source_name": "Inland Revenue Division (IRD)",
+          "source_url": "https://www.ird.gd/index.php/tax-types/personal-income-tax",
+          "search_query_structure": {
+            "country": "Grenada",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Assessable income in XCD"
+          },
+          "notes": "Personal Income Tax (PIT) with a tax-free threshold and progressive rates."
+        },
+        "HT": {
+          "source_name": "Direction Générale des Impôts (DGI)",
+          "source_url": "https://dgi.gouv.ht/",
+          "search_query_structure": {
+            "country": "Haiti",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Revenu imposable en HTG"
+          },
+          "notes": "Impôt sur le Revenu des Personnes Physiques (IRPP) avec un barème progressif."
+        },
+        "PA": {
+          "source_name": "Dirección General de Ingresos (DGI) - Impuesto Sobre la Renta",
+          "source_url": "https://dgi.mef.gob.pa/",
+          "search_query_structure": {
+            "country": "Panama",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta neta gravable en PAB/USD"
+          },
+          "notes": "Impuesto sobre la Renta para personas naturales con tasas progresivas."
+        },
+        "TT": {
+          "source_name": "Inland Revenue Division - Ministry of Finance",
+          "source_url": "https://www.ird.gov.tt/",
+          "search_query_structure": {
+            "country": "Trinidad and Tobago",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in TTD"
+          },
+          "notes": "Personal income tax is levied on chargeable income above a certain threshold."
+        },
+        "VC": {
+          "source_name": "Inland Revenue Department",
+          "source_url": "https://ird.gov.vc/",
+          "search_query_structure": {
+            "country": "Saint Vincent and the Grenadines",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Assessable income in XCD"
+          },
+          "notes": "Progressive tax rates on personal income."
+        }
+      }
+    },
+    {
+      "_comment": "==== SOUTH AMERICA ====",
+      "name": "South America",
+      "code": "SA",
+      "countries": {
+        "EC": {
+          "source_name": "Servicio de Rentas Internas (SRI) - Impuesto a la Renta",
+          "source_url": "https://www.sri.gob.ec/impuesto-a-la-renta-personas-naturales",
+          "search_query_structure": {
+            "country": "Ecuador",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Base imponible en USD"
+          },
+          "notes": "Tabla progresiva de Impuesto a la Renta para personas naturales."
+        },
+        "BR": {
+          "source_name": "Receita Federal - IRPF",
+          "source_url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas-e-calculo",
+          "search_query_structure": {
+            "country": "Brazil",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento tributável em BRL"
+          },
+          "notes": "Tabela progressiva mensal e anual."
+        },
+        "AR": {
+          "source_name": "Administración Federal de Ingresos Públicos (AFIP) - Ganancias",
+          "source_url": "https://www.afip.gob.ar/gananciasybienes/ganancias/sujetos.asp",
+          "search_query_structure": {
+            "country": "Argentina",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Ganancia neta sujeta a impuesto en ARS"
+          },
+          "notes": "Escalas y deducciones actualizadas periódicamente por ley."
+        },
+        "BO": {
+          "source_name": "Servicio de Impuestos Nacionales (SIN)",
+          "source_url": "https://www.impuestos.gob.bo/",
+          "search_query_structure": {
+            "country": "Bolivia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Ingreso neto imponible en BOB"
+          },
+          "notes": "Régimen Complementario al IVA (RC-IVA) para ingresos personales."
+        },
+        "CL": {
+          "source_name": "Servicio de Impuestos Internos (SII)",
+          "source_url": "https://www.sii.cl/pagina/impuestos/impuestos_afectos/iu.htm",
+          "search_query_structure": {
+            "country": "Chile",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta imponible in CLP"
+          },
+          "notes": "Impuesto Único de Segunda Categoría applies to employment income with progressive rates."
+        },
+        "CO": {
+          "source_name": "Dirección de Impuestos y Aduanas Nacionales (DIAN)",
+          "source_url": "https://www.dian.gov.co/impuestos/personas/Renta-Personas-Naturales-Asalariados/Paginas/default.aspx",
+          "search_query_structure": {
+            "country": "Colombia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta líquida gravable en COP"
+          },
+          "notes": "Impuesto sobre la Renta para Personas Naturales con tasas progresivas."
+        },
+        "GY": {
+          "source_name": "Guyana Revenue Authority (GRA)",
+          "source_url": "https://www.gra.gov.gy/individuals/income-tax/",
+          "search_query_structure": {
+            "country": "Guyana",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in GYD"
+          },
+          "notes": "Pay As You Earn (PAYE) system with a flat tax rate above a threshold."
+        },
+        "PE": {
+          "source_name": "Superintendencia Nacional de Aduanas y de Administración Tributaria (SUNAT)",
+          "source_url": "https://www.sunat.gob.pe/legislacion/renta/index.html",
+          "search_query_structure": {
+            "country": "Peru",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta neta imponible en PEN"
+          },
+          "notes": "Impuesto a la Renta de las Personas Naturales con tasas progresivas."
+        },
+        "PY": {
+          "source_name": "Subsecretaría de Estado de Tributación (SET) - IRP",
+          "source_url": "https://www.set.gov.py/portal/PARAGUAY-SET/Home",
+          "search_query_structure": {
+            "country": "Paraguay",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta neta imponible en PYG"
+          },
+          "notes": "Impuesto a la Renta Personal (IRP) con tasas progresivas."
+        },
+        "SR": {
+          "source_name": "Directoraat der Belastingen",
+          "source_url": "https://belastingdienst.sr/particulieren/inkomstenbelasting/",
+          "search_query_structure": {
+            "country": "Suriname",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Belastbaar inkomen in SRD"
+          },
+          "notes": "Progressive income tax rates (Inkomstenbelasting)."
+        },
+        "VE": {
+          "source_name": "Servicio Nacional Integrado de Administración Aduanera y Tributaria (SENIAT)",
+          "source_url": "http://declaraciones.seniat.gob.ve/",
+          "search_query_structure": {
+            "country": "Venezuela",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Enriquecimiento neto gravable en VES"
+          },
+          "notes": "Impuesto Sobre la Renta (ISLR) con tarifas progresivas. Le site peut être instable."
+        },
+        "UY": {
+          "source_name": "Dirección General Impositiva (DGI) - IRPF",
+          "source_url": "https://www.dgi.gub.uy/wdgi/page?2,principal,dgi--irpf,O,es,0,",
+          "search_query_structure": {
+            "country": "Uruguay",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Renta neta gravable en UYU"
+          },
+          "notes": "Impuesto a la Renta de las Personas Físicas (IRPF) con franjas progresionales."
+        }
+      }
+    },
+    {
+      "_comment": "==== ASIA ====",
+      "name": "Asia",
+      "code": "AS",
+      "countries": {
+        "BD": {
+          "source_name": "National Board of Revenue (NBR)",
+          "source_url": "https://nbr.gov.bd/income-tax/income-tax-law/eng",
+          "search_query_structure": {
+            "country": "Bangladesh",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in BDT"
+          },
+          "notes": "Progressive tax slabs for individuals."
+        },
+        "BT": {
+          "source_name": "Department of Revenue and Customs (DRC)",
+          "source_url": "https://www.drc.gov.bt/personal-income-tax",
+          "search_query_structure": {
+            "country": "Bhutan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in BTN"
+          },
+          "notes": "Progressive Personal Income Tax (PIT) rates."
+        },
+        "JP": {
+          "source_name": "National Tax Agency (NTA) - Income Tax",
+          "source_url": "https://www.nta.go.jp/english/taxes/individual/12011.htm",
+          "search_query_structure": {
+            "country": "Japan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income (kazei shotoku) in JPY"
+          },
+          "notes": "Progressive tax rates. Also includes local inhabitant tax."
+        },
+        "CN": {
+          "source_name": "State Taxation Administration (STA)",
+          "source_url": "http://www.chinatax.gov.cn/chinatax/n810341/n810755/index.html",
+          "search_query_structure": {
+            "country": "China",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income (应纳税所得额) in CNY"
+          },
+          "notes": "Comprehensive and operating incomes are taxed at progressive rates."
+        },
+        "KH": {
+          "source_name": "General Department of Taxation (GDT)",
+          "source_url": "https://www.tax.gov.kh/en/for-taxpayer/tax-on-salary",
+          "search_query_structure": {
+            "country": "Cambodia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable salary in KHR"
+          },
+          "notes": "Progressive tax on salary for resident employees."
+        },
+        "IN": {
+          "source_name": "Income Tax Department, Government of India",
+          "source_url": "https://incometaxindia.gov.in/Pages/i-am/individual.aspx",
+          "search_query_structure": {
+            "country": "India",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Net taxable income in INR"
+          },
+          "notes": "Progressive tax slabs. Taxpayers can choose between the old and new tax regimes."
+        },
+        "TJ": {
+          "source_name": "Tax Committee under the Government of the Republic of Tajikistan",
+          "source_url": "https://andoz.tj/index.php/en/tax-legislation-of-the-republic-of-tajikistan/tax-code",
+          "search_query_structure": {
+            "country": "Tajikistan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in TJS"
+          },
+          "notes": "Progressive personal income tax rates."
+        },
+        "KG": {
+          "source_name": "State Tax Service of the Kyrgyz Republic",
+          "source_url": "https://www.sti.gov.kg/en",
+          "search_query_structure": {
+            "country": "Kyrgyzstan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in KGS"
+          },
+          "notes": "Flat personal income tax rate."
+        },
+        "AZ": {
+          "source_name": "State Tax Service (Dövlət Vergi Xidməti)",
+          "source_url": "https://www.taxes.gov.az/en",
+          "search_query_structure": {
+            "country": "Azerbaijan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Vergiyə cəlb olunan gəlir in AZN"
+          },
+          "notes": "Progressive income tax rates on employment income."
+        },
+        "AE": {
+          "source_name": "Federal Tax Authority (FTA)",
+          "source_url": "https://tax.gov.ae/en/",
+          "search_query_structure": {
+            "country": "United Arab Emirates",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in AED"
+          },
+          "notes": "The UAE does not currently levy a federal income tax on the employment or other personal income of individuals."
+        },
+        "OM": {
+          "source_name": "Tax Authority of Oman",
+          "source_url": "https://taxoman.gov.om/portal/en/web/tax-oman/home",
+          "search_query_structure": {
+            "country": "Oman",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in OMR"
+          },
+          "notes": "Oman does not currently impose personal income tax on employment income."
+        },
+        "IR": {
+          "source_name": "Iranian National Tax Administration (INTA)",
+          "source_url": "https://inta.tax.gov.ir/Pages/HomePage",
+          "search_query_structure": {
+            "country": "Iran",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "درآمد مشمول مالیات in IRR"
+          },
+          "notes": "Progressive income tax rates on personal income."
+        },
+        "IQ": {
+          "source_name": "General Commission for Taxes (GCT)",
+          "source_url": "https://www.gct.gov.iq/",
+          "search_query_structure": {
+            "country": "Iraq",
+            "region": "Federal",
+            "sector": "All",
+            "gross_taxable_income": "الدخل الخاضع للضريبة in IQD"
+          },
+          "notes": "Progressive income tax rates on personal income. The Kurdistan Region has its own tax laws."
+        },
+        "JO": {
+          "source_name": "Income and Sales Tax Department (ISTD)",
+          "source_url": "https://www.istd.gov.jo/AR/Default.aspx",
+          "search_query_structure": {
+            "country": "Jordan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "الدخل الخاضع للضريبة in JOD"
+          },
+          "notes": "Progressive tax rates on personal income."
+        },
+        "SA": {
+          "source_name": "Zakat, Tax and Customs Authority (ZATCA)",
+          "source_url": "https://zatca.gov.sa/en/Pages/default.aspx",
+          "search_query_structure": {
+            "country": "Saudi Arabia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in SAR"
+          },
+          "notes": "Saudi Arabia does not impose personal income tax on an individual's salary or employment income."
+        },
+        "KW": {
+          "source_name": "Ministry of Finance - Kuwait Tax",
+          "source_url": "https://www.mof.gov.kw/Mof-ar/Services/Tax.aspx",
+          "search_query_structure": {
+            "country": "Kuwait",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in KWD"
+          },
+          "notes": "Kuwait does not currently impose personal income tax on individuals."
+        },
+        "SY": {
+          "source_name": "General Commission for Taxes and Fees (الهيئة العامة للضرائب والرسوم)",
+          "source_url": "http://www.syriantax.gov.sy/",
+          "search_query_structure": {
+            "country": "Syria",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "ضريبة الدخل على الرواتب والأجور in SYP"
+          },
+          "notes": "Progressive tax rates on salaries and wages."
+        },
+        "IL": {
+          "source_name": "Israel Tax Authority (רשות המסים בישראל)",
+          "source_url": "https://www.gov.il/he/departments/israel_tax_authority",
+          "search_query_structure": {
+            "country": "Israel",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income (הכנסה חייבת) in ILS"
+          },
+          "notes": "Progressive income tax rates (מדרגות מס)."
+        },
+        "QA": {
+          "source_name": "General Tax Authority (الهيئة العامة للضرائب)",
+          "source_url": "https://www.gta.gov.qa/en/",
+          "search_query_structure": {
+            "country": "Qatar",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in QAR"
+          },
+          "notes": "Qatar does not currently impose income tax on an individual's employment income."
+        },
+        "YE": {
+          "source_name": "Yemeni Tax Authority (مصلحة الضرائب اليمنية)",
+          "source_url": "http://www.mof.gov.ye/",
+          "search_query_structure": {
+            "country": "Yemen",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in YER"
+          },
+          "notes": "Income tax on wages and salaries. The official tax authority website may be inaccessible; using Ministry of Finance as a proxy."
+        },
+        "TM": {
+          "source_name": "Ministry of Finance and Economy of Turkmenistan",
+          "source_url": "https://fineconomic.gov.tm/page/salgyt-gullugy",
+          "search_query_structure": {
+            "country": "Turkmenistan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Salgyt salynýan girdeji in TMT"
+          },
+          "notes": "Flat personal income tax rate on employment income."
+        },
+        "KZ": {
+          "source_name": "State Revenue Committee (SRC)",
+          "source_url": "https://kgd.gov.kz/en",
+          "search_query_structure": {
+            "country": "Kazakhstan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Салық салынатын табыс in KZT"
+          },
+          "notes": "Flat personal income tax rate."
+        },
+        "BN": {
+          "source_name": "Ministry of Finance and Economy (MOFE)",
+          "source_url": "https://www.mofe.gov.bn/",
+          "search_query_structure": {
+            "country": "Brunei Darussalam",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in BND"
+          },
+          "notes": "Brunei Darussalam does not levy personal income tax on individuals."
+        },
+        "UZ": {
+          "source_name": "State Tax Committee of the Republic of Uzbekistan",
+          "source_url": "https://soliq.uz/en/individuals/personal-income-tax",
+          "search_query_structure": {
+            "country": "Uzbekistan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Soliqqa tortiladigan daromad in UZS"
+          },
+          "notes": "Flat personal income tax rate (Jismoniy shaxslardan olinadigan daromad solig'i)."
+        },
+        "TH": {
+          "source_name": "The Revenue Department (กรมสรรพากร)",
+          "source_url": "https://www.rd.go.th/english/37.html",
+          "search_query_structure": {
+            "country": "Thailand",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Net taxable income in THB"
+          },
+          "notes": "Progressive personal income tax rates."
+        },
+        "MO": {
+          "source_name": "Direcção dos Serviços de Finanças (DSF) - Imposto Profissional",
+          "source_url": "https://www.dsf.gov.mo/tax/tax_professional.aspx",
+          "search_query_structure": {
+            "country": "Macau",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Rendimento colectável em MOP"
+          },
+          "notes": "Progressive tax rates on employment income (Professional Tax)."
+        },
+        "LA": {
+          "source_name": "Tax Department, Ministry of Finance",
+          "source_url": "http://www.tax.gov.la/",
+          "search_query_structure": {
+            "country": "Laos",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in LAK"
+          },
+          "notes": "Progressive tax rates on salaries. Official site may have limited information."
+        },
+        "LK": {
+          "source_name": "Inland Revenue Department",
+          "source_url": "http://www.ird.gov.lk/",
+          "search_query_structure": {
+            "country": "Sri Lanka",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in LKR"
+          },
+          "notes": "Pay As You Earn (PAYE) system with progressive tax rates."
+        },
+        "MY": {
+          "source_name": "Lembaga Hasil Dalam Negeri Malaysia (LHDNM)",
+          "source_url": "https://www.hasil.gov.my/en/individual/",
+          "search_query_structure": {
+            "country": "Malaysia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income (Pendapatan bercukai) in MYR"
+          },
+          "notes": "Progressive tax rates for resident individuals."
+        },
+        "MN": {
+          "source_name": "General Department of Taxation of Mongolia",
+          "source_url": "https://en.mta.mn/",
+          "search_query_structure": {
+            "country": "Mongolia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in MNT"
+          },
+          "notes": "Personal Income Tax (PIT) with progressive rates."
+        },
+        "MV": {
+          "source_name": "Maldives Inland Revenue Authority (MIRA)",
+          "source_url": "https://www.mira.gov.mv/",
+          "search_query_structure": {
+            "country": "Maldives",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in MVR"
+          },
+          "notes": "The Maldives does not currently levy a personal income tax on individuals."
+        },
+        "MM": {
+          "source_name": "Internal Revenue Department (IRD)",
+          "source_url": "https://www.ird.gov.mm/my/content/tax-rate",
+          "search_query_structure": {
+            "country": "Myanmar",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in MMK"
+          },
+          "notes": "Progressive tax rates on salaries."
+        },
+        "NP": {
+          "source_name": "Inland Revenue Department (IRD)",
+          "source_url": "https://www.ird.gov.np/en/page/individual-tax-rate",
+          "search_query_structure": {
+            "country": "Nepal",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in NPR"
+          },
+          "notes": "Progressive income tax rates for individuals."
+        },
+        "ID": {
+          "source_name": "Direktorat Jenderal Pajak (DJP) - PPh Orang Pribadi",
+          "source_url": "https://www.pajak.go.id/id/pajak-penghasilan-pasal-2126",
+          "search_query_structure": {
+            "country": "Indonesia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Penghasilan Kena Pajak in IDR"
+          },
+          "notes": "Progressive personal income tax rates (Pajak Penghasilan/PPh)."
+        },
+        "TL": {
+          "source_name": "Autoridade Tributária de Timor-Leste",
+          "source_url": "https://www.mof.gov.tl/budget-spending/tax-revenue/?lang=en",
+          "search_query_structure": {
+            "country": "Timor-Leste",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in USD"
+          },
+          "notes": "Progressive tax rates on wages."
+        },
+        "AF": {
+          "source_name": "Afghanistan Revenue Department (ARD)",
+          "source_url": "https://mof.gov.af/en/revenue-department",
+          "search_query_structure": {
+            "country": "Afghanistan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in AFN"
+          },
+          "notes": "Progressive income tax on wages and salaries. Official sources may be unstable."
+        },
+        "TW": {
+          "source_name": "Taxation Administration, Ministry of Finance (財政部賦稅署)",
+          "source_url": "https://www.dot.gov.tw/en/home.jsp?id=101&parentpath=0,4",
+          "search_query_structure": {
+            "country": "Taiwan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Consolidated income in TWD"
+          },
+          "notes": "Progressive tax rates for individual income tax."
+        },
+        "KR": {
+          "source_name": "National Tax Service (NTS) - 국세청",
+          "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2244&cntntsId=7679",
+          "search_query_structure": {
+            "country": "South Korea",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Tax base (과세표준) in KRW"
+          },
+          "notes": "Progressive global income tax rates."
+        },
+        "KP": {
+          "source_name": "Ministry of Finance (DPRK)",
+          "source_url": "N/A",
+          "search_query_structure": {
+            "country": "North Korea",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in KPW"
+          },
+          "notes": "Official information is not publicly available. Tax on salaries is believed to exist but details are scarce."
+        },
+        "PK": {
+          "source_name": "Federal Board of Revenue (FBR) - Income Tax",
+          "source_url": "https://www.fbr.gov.pk/income-tax",
+          "search_query_structure": {
+            "country": "Pakistan",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in PKR"
+          },
+          "notes": "Progressive tax rates on employment income."
+        },
+        "PH": {
+          "source_name": "Bureau of Internal Revenue (BIR)",
+          "source_url": "https://www.bir.gov.ph/index.php/tax-information/income-tax.html",
+          "search_query_structure": {
+            "country": "Philippines",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in PHP"
+          },
+          "notes": "Graduated income tax rates for individuals."
+        },
+        "SG": {
+          "source_name": "Inland Revenue Authority of Singapore (IRAS)",
+          "source_url": "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates",
+          "search_query_structure": {
+            "country": "Singapore",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in SGD"
+          },
+          "notes": "Progressive tax rates for resident individuals."
+        }
+      }
+    },
+    {
+      "_comment": "==== OCEANIA ====",
+      "name": "Oceania",
+      "code": "OC",
+      "countries": {
+        "AU": {
+          "source_name": "Australian Taxation Office (ATO) - Individual income tax rates",
+          "source_url": "https://www.ato.gov.au/rates/individual-income-tax-rates/",
+          "search_query_structure": {
+            "country": "Australia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in AUD"
+          },
+          "notes": "Progressive tax rates. Does not include the Medicare levy."
+        },
+        "FJ": {
+          "source_name": "Fiji Revenue and Customs Service (FRCS)",
+          "source_url": "https://www.frcs.org.fj/our-services/taxation/income-tax/",
+          "search_query_structure": {
+            "country": "Fiji",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in FJD"
+          },
+          "notes": "Pay As You Earn (PAYE) system with progressive tax rates."
+        },
+        "FM": {
+          "source_name": "Department of Finance and Administration - Division of Customs and Tax",
+          "source_url": "https://dofa.gov.fm/division-of-customs-and-tax/",
+          "search_query_structure": {
+            "country": "Micronesia",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable wages in USD"
+          },
+          "notes": "Tax on wages and salaries."
+        },
+        "MH": {
+          "source_name": "Ministry of Finance, Banking and Postal Services",
+          "source_url": "https://rmimof.com/",
+          "search_query_structure": {
+            "country": "Marshall Islands",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable wages in USD"
+          },
+          "notes": "Tax on wages and salaries."
+        },
+        "KI": {
+          "source_name": "Ministry of Finance & Economic Development - Taxation Division",
+          "source_url": "https://www.mfed.gov.ki/our-work/taxation-division",
+          "search_query_structure": {
+            "country": "Kiribati",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in AUD"
+          },
+          "notes": "Progressive income tax rates."
+        },
+        "NR": {
+          "source_name": "Nauru Revenue Office",
+          "source_url": "https://www.naurugov.nr/departments/ministry-of-finance/nauru-revenue-office",
+          "search_query_structure": {
+            "country": "Nauru",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Employment income in AUD"
+          },
+          "notes": "Employment and Services Tax (EST) is levied on wages."
+        },
+        "NZ": {
+          "source_name": "Inland Revenue (IRD) - Tax rates for individuals",
+          "source_url": "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals",
+          "search_query_structure": {
+            "country": "New Zealand",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in NZD"
+          },
+          "notes": "Progressive tax rates (tax brackets)."
+        },
+        "PG": {
+          "source_name": "Internal Revenue Commission (IRC)",
+          "source_url": "https://irc.gov.pg/pages/taxes-and-duties/individuals",
+          "search_query_structure": {
+            "country": "Papua New Guinea",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in PGK"
+          },
+          "notes": "Progressive tax rates on salary or wages."
+        },
+        "PW": {
+          "source_name": "Bureau of Revenue, Customs and Taxation",
+          "source_url": "https://www.palaugov.pw/bureau-of-revenue-customs-and-taxation",
+          "search_query_structure": {
+            "country": "Palau",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable wages in USD"
+          },
+          "notes": "Progressive tax on wages and salaries."
+        },
+        "SB": {
+          "source_name": "Inland Revenue Division (IRD)",
+          "source_url": "https://www.ird.gov.sb/",
+          "search_query_structure": {
+            "country": "Solomon Islands",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in SBD"
+          },
+          "notes": "Progressive tax rates on personal income."
+        },
+        "TO": {
+          "source_name": "Ministry of Revenue and Customs",
+          "source_url": "https://www.revenue.gov.to/individuals/",
+          "search_query_structure": {
+            "country": "Tonga",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in TOP"
+          },
+          "notes": "Progressive Pay-As-You-Earn (PAYE) income tax rates."
+        },
+        "TV": {
+          "source_name": "Ministry of Finance",
+          "source_url": "https://www.tuvalufinance.tv/",
+          "search_query_structure": {
+            "country": "Tuvalu",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Chargeable income in AUD"
+          },
+          "notes": "Progressive income tax rates."
+        },
+        "VU": {
+          "source_name": "Department of Customs and Inland Revenue",
+          "source_url": "https://customsinlandrevenue.gov.vu/",
+          "search_query_structure": {
+            "country": "Vanuatu",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Income in VUV"
+          },
+          "notes": "Vanuatu does not currently levy personal income tax."
+        },
+        "WS": {
+          "source_name": "Ministry for Customs and Revenue",
+          "source_url": "https://www.revenue.gov.ws/income-tax-salary-wage-earners/",
+          "search_query_structure": {
+            "country": "Samoa",
+            "region": "National",
+            "sector": "All",
+            "gross_taxable_income": "Taxable income in WST"
+          },
+          "notes": "Progressive tax rates for salary and wage earners."
+        }
+      }
+    }
+  ]
+}

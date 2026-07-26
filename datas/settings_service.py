@@ -14,6 +14,8 @@ DEFAULT_SETTINGS = [
     ('Company', 0, 'currency_main', 'EUR'),
     ('Company', 0, 'currency_secondary', 'ZAR'),
     ('Company', 0, 'status_reduced_logs', 'True'),
+    ('Company', 0, 'business_sector_list', '["Tourisme", "Événementiel", "Restauration"]'),
+    ('Company', 0, 'business_sector_active', 'Tourisme'),
     ('Editor', 0, 'status_full_journal', 'True'),
     ('Employee', 1, 'ui_language', 'Français'),
     ('Employee', 1, 'discreet_mode', 'False'),

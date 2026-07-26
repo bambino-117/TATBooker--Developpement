@@ -1,12 +1,13 @@
 # 📜 Historique des Modifications - TATBooker
 
-## [V3.0.14] - 2026-07-29 : Module RH - Données Employés
+## [V3.0.14] - 2026-07-29 : Module RH - Rémunération & Commissions
 
 ### ✨ Fonctionnalités
 - **Enrichissement Fiche Employé**: Ajout de champs RH critiques dans le formulaire de l'employé :
     - **Pays & Devise** : Le pays de l'employé détermine désormais les devises salariales possibles, rendant le formulaire plus intelligent.
     - **Date d'embauche** et **Date de naissance**.
     - **Numéro de Sécurité Sociale** avec chiffrement de bout en bout.
+    - **Commission de Vente (%)** : Ajout d'un champ dédié dans la section Rémunération, modifiable par les profils autorisés.
 - **Gestion des Données Sensibles**:
     - **Contrôle d'accès par rôle** : Seuls les profils `Company` et `Admin` peuvent voir et modifier les nouvelles données RH (pays, devise, dates). Les employés standards ne voient pas ces champs, même sur leur propre profil.
     - **Indicateur Visuel Interactif** : Le badge "Données sensibles" est désormais cliquable, permettant de révéler/masquer les informations RH à la demande pour une interface plus épurée.
@@ -17,7 +18,7 @@
 - **`core/encryption_service.py`**: Introduction d'un service dédié au chiffrement/déchiffrement des données sensibles (ex: N° de sécurité sociale) en utilisant `cryptography.fernet`.
 - **`core/user_management_service.py`**: La méthode `update_user` a été renforcée pour filtrer les champs sensibles et chiffrer le `national_number` avant de le sauvegarder.
 - **`infra/webapp/handlers/auth_handler.py`**: Ajout d'un endpoint `log_sensitive_data_view` pour la journalisation d'audit. Le handler gère aussi le déchiffrement des données pour l'affichage.
-- **`datas/database_manager.py`**: Le schéma de la table `users` a été mis à jour pour inclure les colonnes `country_code` et `hire_date`.
+- **`datas/database_manager.py`**: Le schéma de la table `users` a été mis à jour pour inclure les colonnes `country_code`, `hire_date`, `hourly_wage`, `is_wage_locked` et `sales_commission_pct`.
 - **`assets/config/legal_info_sources.json`**: Création et remplissage d'un référentiel structuré par continent pour les sources d'informations légales et fiscales des principaux pays (Europe, Amériques, Asie, Océanie).
 - **`core/legal_info_service.py`**: Création d'un service dédié pour lire le référentiel `legal_info_sources.json` et fournir les informations pour un pays donné.
 
@@ -26,10 +27,10 @@
     - La vue détaillée affiche désormais les informations RH conditionnellement au rôle de l'utilisateur.
     - Le badge "Données sensibles" est maintenant interactif, masque les informations par défaut, et déclenche un événement d'audit lors de la consultation.
 - **`webapp/js/services/TemplateService.js`**:
-    - Le formulaire `staffForm` génère dynamiquement les champs RH uniquement pour les utilisateurs autorisés, en se basant sur le `StateStore`.
+    - Le formulaire `staffForm` génère dynamiquement les champs RH (y compris la commission) uniquement pour les utilisateurs autorisés, en se basant sur le `StateStore`.
 - **`webapp/js/components/staffTab.js`**:
     - La liste du personnel (`_generateRow`) affiche le badge "Données sensibles" pour une identification rapide.
-    - La logique de sauvegarde (`editMember`, `showCreateUserModal`) a été mise à jour pour inclure les nouvelles données.
+    - La logique de sauvegarde (`editMember`) a été mise à jour pour inclure les nouvelles données de rémunération et de commission.
     - Le formulaire d'édition (`editMember`) appelle désormais le backend pour afficher le lien légal contextuel lors du changement de pays.
 
 ## [V3.0.13] - 2026-07-28 : Exports Flexibles & Robustesse

@@ -6,6 +6,7 @@ import csv
 import core.validation_service as validation_mgr
 import core.pricing_service as pricing_mgr
 import infra.permission_service as permission_service
+from core.encryption_service import EncryptionService
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
@@ -14,6 +15,7 @@ logger = logging.getLogger(__name__)
 _ui_delegate = None
 _notification_queue = []
 
+encryption_service = EncryptionService()
 def set_ui_delegate(delegate):
     """Définit le délégué pour les interactions UI (ex: confirmations)."""
     global _ui_delegate
@@ -417,6 +419,9 @@ def process_save_by_role(data, user_role, editing_name=None):
     # 2. Cas standard (Admin/Editor/Company) : Save complet
     try:
         # Normalisation de la localité (Data Quality)
+        # Chiffrement des données sensibles (UBO, bancaires)
+        data = encryption_service.secure_payload(data)
+
         data['localisation'] = validation_mgr.normalize_locality_name(data.get('localisation', ''))
 
         # Conversion dict -> tuple pour correspondre à la signature de save_partner_data
@@ -424,7 +429,8 @@ def process_save_by_role(data, user_role, editing_name=None):
         fields = [
             'nom', 'type', 'outil', 'localisation', 'adresse', 'quartier', 'map_link', 
             'description', 'note_moyenne', 'prix_public', 'prix_tat', 'hashtags', 
-            'registration_number', 'contact_nom', 'contact_statut', 'contact_email', 
+            'registration_number', 'contact_nom', 'contact_statut', 'contact_email',
+            'nom_gerant', 'numero_tva', 'iban', 'swift_bic', 'ubo_nom', 'ubo_dob', 'ubo_adresse', 'ubo_consent',
             'contact_phone', 'social_links', 'contrat_debut', 'contrat_fin',
             'api_google_maps', 'api_outlook_calendar', 
             'api_google_calendar'

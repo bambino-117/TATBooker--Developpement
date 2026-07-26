@@ -505,10 +505,12 @@ const StaffTab = {
             const date_of_birth = document.getElementById('form-staff-dob')?.value; // Utiliser ?.value car le champ peut ne pas exister
             const national_number = document.getElementById('form-staff-ssn')?.value;
             const currency = document.getElementById('employee-currency').value;
+            const hourly_wage = document.getElementById('form-staff-hourly-wage').value;
+            const sales_commission_pct = document.getElementById('form-staff-commission-pct').value;
 
             const success = await ApiService.call('auth', 'update_user', { 
                 user_id: id, role, email, fullname, phone, position, hire_date, date_of_birth, national_number,
-                country_code, currency // Ajout des nouvelles données
+                country_code, currency, hourly_wage, sales_commission_pct // Ajout des nouvelles données
             });
             if (success) {
                 UiService.showToast(`Utilisateur ${user.username} mis à jour.`, "success");
@@ -533,13 +535,44 @@ const StaffTab = {
             if (countrySelect) {
                 // Mettre à jour les devises une première fois au chargement
                 this.updateCurrencyOptions(countrySelect.value, user.currency);
+                this.updateWageCurrencySymbol(countrySelect.value);
                 // Mettre à jour les infos légales une première fois au chargement
                 this.updateLegalInfo(countrySelect.value);
 
                 // Ajouter l'écouteur pour les changements futurs
                 countrySelect.addEventListener('change', (e) => {
                     this.updateCurrencyOptions(e.target.value, null);
+                    this.updateWageCurrencySymbol(e.target.value);
                     this.updateLegalInfo(e.target.value);
+                });
+            }
+
+            // Lier l'événement au bouton d'aide sur la rémunération
+            const wageHelpBtn = document.getElementById('wage-help-btn');
+            if (wageHelpBtn) {
+                wageHelpBtn.addEventListener('click', async () => {
+                    const sector = await ApiService.call('settings', 'get_setting', { categorie: 'Company', cle: 'business_sector_active' });
+                    const countryName = StaffDetail.countryCurrencyMap[countrySelect.value]?.name || 'world';
+                    const query = encodeURIComponent(`${sector || 'tourism'} minimum wage per hour in ${countryName}`);
+                    const searchUrl = `https://www.google.com/search?q=${query}`;
+                    
+                    // Ouvre la recherche dans un nouvel onglet
+                    window.open(searchUrl, '_blank');
+                });
+            }
+
+            // Lier l'événement au bouton de déverrouillage du salaire
+            const wageUnlockBtn = document.getElementById('wage-unlock-btn');
+            if (wageUnlockBtn) {
+                wageUnlockBtn.addEventListener('click', async () => {
+                    const success = await ApiService.call('auth', 'unlock_wage', { user_id: id });
+                    if (success) {
+                        UiService.showToast("Champ de rémunération déverrouillé.", "success");
+                        document.getElementById('form-staff-hourly-wage').disabled = false;
+                        wageUnlockBtn.remove();
+                    } else {
+                        UiService.showToast("Action non autorisée.", "error");
+                    }
                 });
             }
         }, 100);
@@ -555,6 +588,16 @@ const StaffTab = {
         const currencies = StaffDetail.countryCurrencyMap[selectedCountry]?.currencies || [];
         currencySelect.innerHTML = currencies.map(c => `<option value="${c}" ${c === currentCurrency ? 'selected' : ''}>${c}</option>`).join('');
         currencySelect.disabled = currencies.length === 0;
+    },
+
+    /**
+     * Met à jour le symbole de la devise à côté du champ de rémunération.
+     */
+    updateWageCurrencySymbol(selectedCountry) {
+        const symbolSpan = document.getElementById('wage-currency-symbol');
+        if (!symbolSpan) return;
+        const defaultCurrency = StaffDetail.countryCurrencyMap[selectedCountry]?.currencies[0] || '€';
+        symbolSpan.textContent = defaultCurrency;
     },
 
     async updateLegalInfo(countryCode) {

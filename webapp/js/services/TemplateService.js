@@ -267,8 +267,44 @@ const TemplateService = {
                                     <!-- Options chargées dynamiquement -->
                                 </select>
                             </div>
+                            <div class="form-group span-2">
+                                <hr style="border-color: var(--glass-border); margin: 15px 0;">
+                            </div>
                         ` : ''}
-                        </div class="form-group">${createClearableHTML('form-staff-notes', "Notes internes", "Informations internes sur l'utilisateur", userData.notes)}</div>
+                        <div class="form-group span-2">${createClearableHTML('form-staff-notes', "Notes internes", "Informations internes sur l'utilisateur", userData.notes)}</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4 class="form-section-title">Rémunération</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="form-staff-commission-pct">Commission de vente (%)</label>
+                            <div class="input-group">
+                                <input type="number" id="form-staff-commission-pct" class="form-control" 
+                                       placeholder="Ex: 5" value="${userData.sales_commission_pct || ''}" 
+                                       ${!canEditSensitiveData ? 'disabled' : ''}
+                                       step="0.1">
+                            </div>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="form-staff-hourly-wage">Taux Horaire Brut</label>
+                            <div class="input-group">
+                                ${userData.is_wage_locked && canEditSensitiveData ? `
+                                    <button id="wage-unlock-btn" class="btn btn-outline-warning" type="button" title="Déverrouiller pour modifier">
+                                        <i class="fas fa-lock"></i>
+                                    </button>
+                                ` : ''}
+                                <input type="number" id="form-staff-hourly-wage" class="form-control" 
+                                       placeholder="Ex: 12.50" value="${userData.hourly_wage || ''}" 
+                                       ${!canEditSensitiveData || userData.is_wage_locked ? 'disabled' : ''}
+                                       step="0.01">
+                                <span id="wage-currency-symbol" class="input-group-text">--</span>
+                                <button id="wage-help-btn" class="btn btn-outline-info" type="button" title="Aide sur le salaire minimum légal">
+                                    <i class="fas fa-question-circle"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 ${isEditing ? `

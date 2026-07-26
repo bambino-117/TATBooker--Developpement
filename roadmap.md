@@ -153,10 +153,10 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
 
 # Objectif 52 : Conformité UBO (Ultimate Beneficial Owner)
 **Description** : Sécuriser le stockage et l'accès aux données des bénéficiaires effectifs des partenaires.
-- [/] **Chiffrement Transparent** : `EncryptionService` créé (cryptography.fernet). Intégration dans `partner_service.py` en cours. [EN COURS]
-- [ ] **Schéma DB** : Migrer la table `partenaires` pour utiliser des colonnes suffixées `_encrypted` pour les données UBO.
+- [X] **Chiffrement Transparent** : `EncryptionService` créé (cryptography.fernet). Intégration dans `partner_service.py` en cours. [EN COURS]
+- [X] **Schéma DB** : Migrer la table `partenaires` pour utiliser des colonnes suffixées `_encrypted` pour les données UBO.
 - [ ] **Consentement RGPD** : Ajouter une case à cocher de consentement explicite dans `FormTab` lors de la saisie de données UBO.
-- [ ] **Audit Trail Renforcé** : Journaliser spécifiquement chaque consultation (VIEW) de données UBO avec l'ID utilisateur et le timestamp.
+- [X] **Audit Trail Renforcé** : Journaliser spécifiquement chaque consultation (VIEW) de données UBO avec l'ID utilisateur et le timestamp.
 - [ ] **Droit à l'Oubli** : Implémenter un script de purge automatique des données UBO 5 ans après la fin de la relation commerciale.
 
 # Objectif 56 : Clavier Visuel de Sécurité (Anti-Keylogger)
@@ -196,69 +196,21 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
 - [ ] **Focus** : Produire le guide spécifique pour l'onglet 'Make a Tour' avec schémas de flux de données (Point 3).
 - [ ] **Confort** : Ajouter un encadré dans le dashbord (all profiles) pour afficher le dernier partenaire acquis. 
 
-# Objectif 71 : Visionnage de la db [A VENIR]
-# IMPORTANT ** La description ci-dessous doit servir de base pour la description officielle à faire dans le guide utilisateur
-
-1. Comment voir et interagir avec la base de données ?
-    a) L'onglet "Base de Données" (Accès direct pour Company)
-        C'est l'accès le plus direct. Le fichier databaseTab.js montre qu'il existe un onglet dédié, visiblement destiné au profil Company. Cet onglet ne montre pas les tables brutes, mais fournit une interface de haut niveau pour :
-
-        Consulter l'état de santé : Voir la taille de la base, le nombre de partenaires, de prospects, etc. (get_db_status).
-        Lancer des actions de maintenance : Optimiser le stockage (vacuum), créer des sauvegardes manuelles, et générer des comptes de test.
-        Gérer les données en masse : Exporter toutes les tables en CSV ou importer des données via un fichier CSV.
-        C'est donc un tableau de bord de maintenance plutôt qu'un explorateur de données.
-
-    b) La Console de Diagnostic (Accès caché pour Admin et Editor)
-        C'est la fonctionnalité qui se rapproche le plus d'un accès direct. Comme décrit dans le GUIDE_UTILISATEUR.md et le manuel de maintenance, il s'agit d'un "Easter Egg" :
-
-        Accès : Il faut cliquer 5 fois rapidement sur le logo TATBooker dans l'en-tête de l'application.
-        Fonctionnalité : Une console apparaît, permettant d'exécuter des requêtes SQL directement sur la base de données.
-        Sécurité : C'est un accès en lecture seule. Le manuel précise que seules les requêtes SELECT sont autorisées pour éviter toute modification accidentelle ou malveillante.
-
-    c) Les Vues Métier (Accès indirect pour tous les rôles)
-        Chaque onglet de l'application est, en soi, une vue sur une partie de la base de données :
-
-        Onglet Staff : Affiche la table users.
-        Onglet Partners : Affiche la table partenaires.
-        Onglet Prospects : Affiche la table prospects.
-        Interagir avec ces vues (ajouter, modifier, supprimer un partenaire) revient à exécuter des opérations de lecture/écriture sur la base de données, mais de manière contrôlée et sécurisée par l'interface.
-
-2. Qui peut lire et écrire ? Comment le paramétrer ?
-    La gestion des droits est très granulaire et repose sur un système de rôles (Admin, Company, Editor, Employee) complété par des permissions spécifiques.
-
-    a) Le système de permissions (permission_service.py)
-        Ce fichier est la clé de voûte de la sécurité. Il définit une matrice de permissions (ROLE_PERMISSIONS) qui associe des actions (ex: DELETE_PARTNER, MANAGE_TEAM) à des rôles.
-
-        Admin : A un accès universel (*), il peut tout faire.
-        Company : A des droits étendus de gestion (personnel, paramètres, maintenance de la base de données). C'est lui qui a accès à l'onglet "Base de Données".
-        Editor : Peut modifier les contenus (partenaires, tours) mais n'a pas accès aux paramètres sensibles ou à la gestion du personnel. Il a accès à la console de diagnostic.
-        Employee : A un accès très limité, principalement pour la consultation et l'utilisation des fonctionnalités de base.
-    b) Paramétrage des droits
-        Le paramétrage se fait à deux niveaux :
-
-        Attribution du Rôle : La manière la plus simple de donner des droits est d'assigner le bon rôle à un utilisateur. Cela se fait via l'onglet Staff, en modifiant la fiche d'un membre du personnel. Seuls les rôles Admin et Company peuvent changer les rôles des autres.
-
-        Permissions Granulaires (pour les exceptions) : Le fichier staffTab.js montre une fonctionnalité très puissante : le bouton "Permissions" sur la ligne de chaque utilisateur.
-
-        Il ouvre une fenêtre (editPermissions) qui permet de cocher des droits spécifiques pour un utilisateur, en plus de ceux de son rôle.
-        On peut même accorder des permissions temporaires (valables 24h), par exemple pour donner un accès ponctuel à un employé pour consulter les prospects.
-        Cette configuration est enregistrée dans la colonne permissions_json de la table users et est vérifiée par la fonction is_allowed dans permission_service.py.
-
 # Objectif 71 : Interface de Maintenance de la Base de Données (ETAPES DE DEV)
 **Description** : Créer un onglet "Base de Données" dédié à la consultation de l'état de santé de la base et à l'exécution d'opérations de maintenance. L'accès à cet onglet sera strictement contrôlé par le système de permissions et initialement réservé au profil `Company`.
 - **Backend (Infrastructure)** :
-    - [ ] Créer `infra/webapp/handlers/database_handler.py` pour exposer les endpoints nécessaires (ex: `get_db_status`, `run_vacuum`, `create_backup`).
+    - [X] Créer `infra/webapp/handlers/database_handler.py` pour exposer les endpoints nécessaires (ex: `get_db_status`, `run_vacuum`, `create_backup`).
     - [ ] Créer `core/database_service.py` pour encapsuler la logique métier (calcul des statistiques, exécution des commandes de maintenance).
     - [ ] Mettre à jour `infra/permission_service.py` avec une nouvelle permission `ACCESS_DATABASE_TAB`.
 - **Frontend (UI/UX)** :
-    - [ ] Créer le composant `webapp/js/components/databaseTab.js` pour construire l'interface de l'onglet.
+    - [X] Créer le composant `webapp/js/components/databaseTab.js` pour construire l'interface de l'onglet.
     - [ ] Dans `webapp/js/main_app.js`, conditionner l'affichage de l'onglet "Base de Données" à la présence de la permission `ACCESS_DATABASE_TAB` dans les informations de l'utilisateur connecté.
-    - [ ] Concevoir l'interface pour afficher des cartes statistiques (taille DB, nombre de partenaires, etc.) et des boutons d'action pour la maintenance.
+    - [X] Concevoir l'interface pour afficher des cartes statistiques (taille DB, nombre de partenaires, etc.) et des boutons d'action pour la maintenance.
 - **Intégration & Sécurité** :
-    - [ ] Enregistrer le nouveau `DatabaseHandler` dans le `Bridge` au démarrage de l'application.
+    - [X] Enregistrer le nouveau `DatabaseHandler` dans le `Bridge` au démarrage de l'application.
     - [ ] Assurer que le profil `Employee` ne voit jamais l'onglet et que ses tentatives d'accès direct aux endpoints API sont rejetées.
 
-
+# Objectif 72 : Gestion Avancée de la Rémunération [COMPLETE]
 # Objectif 60 : Démarrage sur Base de Données Isolée (init.db) [COMPLETE]
 
 #Section
@@ -290,7 +242,7 @@ Comment pourrais-je ajouter une confirmation avant de lancer une "Réinitialisat
 Comment l'interface utilisateur pourrait-elle notifier l'utilisateur qu'elle est en mode sans échec ?
 Dans `databaseTab.js`, peux-tu ajouter un bouton pour effacer l'historique des requêtes SQL ?
 Crée une section "Salaire" dans le formulaire de l'employé (frontend et backend)dans laquelle tu mets les inforamtions relatives à la rémunération.Comment pourrions-nous ajouter une infobulle sur le badge qui indique qui a consulté les données en dernier ?
-Ajouter le champ rémunération horaire dans le formulaire employé, attention ce champ appelle une information exterieures pour vérifier que le minimum légale est respecté mais aussi, il est vérouillable une fois rempli et ne pourra plus être rechanger que par le profil company. ce champ devra être précédé de la mention  "secteur d'activité: tourisme" (ou équivalent selon le pays).
+Crée une nouvelle tâche dans la roadmap pour permettre l'export des fiches employés en PDF.
 
 #Section
 ====================================================================

@@ -12,8 +12,8 @@ class EncryptionService:
     """Service de chiffrement AES-128 (Fernet) pour la conformité UBO et RGPD."""
     
     SENSITIVE_FIELDS = [
-        "ubo_nom", "ubo_dob", "ubo_adresse", "password", 
-        "iban", "rib", "bic", "api_key"
+        "ubo_nom", "ubo_dob", "ubo_adresse", "password", "national_number",
+        "iban", "rib", "bic", "swift_bic", "api_key"
     ]
 
     def __init__(self, secret_key: Optional[str] = None):

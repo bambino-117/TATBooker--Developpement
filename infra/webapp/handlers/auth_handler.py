@@ -9,6 +9,7 @@ from infra.webapp.window_manager import WindowManager
 from core.encryption_service import EncryptionService
 from infra.service_locator import ServiceLocator
 from core.legal_info_service import LegalInfoService
+import core.license_service as license_service
 
 
 
@@ -126,6 +127,13 @@ class AuthHandler:
         success, _ = self.service_locator.get('user_management_service').delete_user(user_id, operator_id)
         return success
 
+    def unlock_wage(self, payload: Dict[str, int]) -> bool:
+        """Déverrouille le champ de rémunération d'un utilisateur."""
+        user_id = payload.get('user_id')
+        operator_id = self.session.get_user_id() or 0
+        success = self.service_locator.get('user_management_service').unlock_wage(user_id, operator_id)
+        return success
+
     def reset_user_password(self, payload: Dict[str, int]) -> Optional[str]:
         """Réinitialise le mot de passe d'un utilisateur."""
         user_id = payload.get('user_id')
@@ -208,3 +216,18 @@ class AuthHandler:
             return {"success": True, "source_url": info.get("source_url"), "source_name": info.get("source_name")}
         else:
             return {"success": False, "error": "Aucune information trouvée pour ce pays."}
+
+    def get_license_info(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Récupère et formate les informations de la licence pour affichage.
+        """
+        success, data = license_service.load_license()
+        if not success:
+            return {"success": False, "error": "Licence invalide ou introuvable."}
+
+        return {
+            "success": True,
+            "licensee": data.get("licensee", "N/A"),
+            "expires_at": data.get("expires_at", "N/A"),
+            "seats": license_service.get_seat_info()
+        }

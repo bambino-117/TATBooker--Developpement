@@ -16,6 +16,8 @@ const SettingsTab = {
         const currencyMain = await ApiService.getSetting('currency_main');
         const currencySecondary = await ApiService.getSetting('currency_secondary');
         const exchangeRate = await ApiService.getSetting('currency_exchange_rate');
+        const businessSectorList = JSON.parse(await ApiService.getSetting('business_sector_list') || '["Tourisme"]');
+        const businessSectorActive = await ApiService.getSetting('business_sector_active');
         const pricingRoundTat = await ApiService.getSetting('pricing_round_tat');
         const pricingRoundPrecision = await ApiService.getSetting('pricing_round_precision');
         const persistActiveTheme = await ApiService.getSetting('persist_active_theme');
@@ -108,6 +110,14 @@ const SettingsTab = {
                         <div class="settings-item">
                             <span>Marge de l'agence (%)</span>
                             <input type="number" data-setting="agency_margin" value="${agencyMargin || '0'}">
+                        </div>
+                        <div class="settings-item">
+                            <span>Secteur d'activité</span>
+                            <select data-setting="business_sector_active" class="glass-aero">
+                                ${businessSectorList.map(sector => `
+                                    <option value="${sector}" ${businessSectorActive === sector ? 'selected' : ''}>${sector}</option>
+                                `).join('')}
+                            </select>
                         </div>
                         <div class="settings-item">
                             <span>Devise principale</span>
@@ -262,6 +272,16 @@ const SettingsTab = {
                     </div>
                 </div>
 
+                <div class="settings-section glass-aero" style="margin-top: 20px;" data-section-key="settings_section_license_folded">
+                    <div class="section-header">
+                        <h3>Licence & Facturation</h3>
+                        <i class="fas fa-chevron-down folding-icon"></i>
+                    </div>
+                    <div id="license-info-content" class="section-content">
+                        <p class="pulsing">Chargement des informations de licence...</p>
+                    </div>
+                </div>
+
                 <div class="settings-section glass-aero" style="margin-top: 20px; border-left: 4px solid var(--status-pending-color);" data-section-key="settings_section_maintenance_folded">
                     <div class="section-header">
                         <h3>Maintenance</h3>
@@ -282,6 +302,7 @@ const SettingsTab = {
         `;
         this.bindEvents(viewport);
         this.loadUserTemplates();
+        this.loadLicenseInfo();
         console.log("[SettingsTab] Rendu terminé.");
     },
 

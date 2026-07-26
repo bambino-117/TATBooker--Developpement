@@ -7,6 +7,7 @@
 3. Connexion et rôles utilisateur
 4. Structure de l'interface
    - 4.5 Onglet Base de Données
+   - 4.6 Onglet Personnel (Gestion des Employés)
 5. Gestion des disponibilités
 6. Gestion des données et Tarification
 7. Sécurité et Confidentialité
@@ -132,6 +133,37 @@ Une console interactive vous permet d'inspecter les données brutes de votre app
 - **Historique** : La console mémorise automatiquement les 5 dernières requêtes que vous avez exécutées. Cliquez sur un bouton de l'historique pour réutiliser une requête instantanément.
 
 Cet outil est particulièrement utile pour le diagnostic avancé ou pour extraire des informations très spécifiques qui ne sont pas disponibles via l'interface standard.
+
+### 4.6 Onglet Personnel (Gestion des Employés)
+
+Cet onglet vous permet de gérer les fiches de vos employés. En plus des informations de base, les profils `Company` et `Admin` ont accès à des fonctionnalités avancées pour la gestion des ressources humaines.
+
+#### Gestion des Données Sensibles (Profils `Company` & `Admin`)
+
+Pour des raisons de conformité et de sécurité, certaines informations personnelles des employés sont considérées comme sensibles.
+
+- **Champs Protégés** : Les champs tels que le **Pays de résidence**, la **Date d'embauche**, la **Date de naissance** et le **Numéro de Sécurité Sociale** ne sont visibles et modifiables que par les managers autorisés. Le numéro de sécurité sociale est stocké avec un chiffrement fort.
+
+- **Badge Interactif "Données sensibles"** :
+  - Dans la liste du personnel, un badge vous indique quels employés ont des données sensibles enregistrées.
+  - Sur la fiche détaillée d'un employé, ce badge est cliquable. Par défaut, les informations sont masquées. Cliquez sur le badge pour les **révéler**. Un nouveau clic les masquera à nouveau.
+
+- **Journalisation d'Audit** : Chaque fois qu'un manager clique sur le badge pour consulter les données sensibles d'un employé, une entrée est **automatiquement créée dans le journal d'audit**. Cela garantit une traçabilité complète de qui a accédé à quelle information et à quel moment.
+
+#### Gestion de la Rémunération (Profils `Company` & `Admin`)
+
+La section "Rémunération" de la fiche employé a été conçue pour offrir flexibilité et contrôle.
+
+- **Commission de Vente (%)** : Vous pouvez définir un pourcentage de commission sur les ventes pour chaque employé.
+
+- **Taux Horaire Brut & Verrouillage** :
+  - Le champ "Taux Horaire Brut" est accompagné de la devise correspondante au pays de l'employé.
+  - **Verrouillage automatique** : Une fois ce champ rempli et sauvegardé, il se verrouille automatiquement pour éviter les modifications accidentelles.
+  - **Déverrouillage** : Seuls les utilisateurs avec le profil `Company` peuvent déverrouiller ce champ en cliquant sur l'icône de cadenas <i class="fas fa-lock"></i>. Cette action est enregistrée dans le journal d'audit.
+
+- **Aide à la Décision** :
+  - **Bouton d'aide <i class="fas fa-question-circle"></i>** : À côté du taux horaire, ce bouton lance une recherche Google contextuelle pour "salaire minimum" en fonction du pays de l'employé et du secteur d'activité de votre entreprise (défini dans les Paramètres).
+  - **Lien vers la source légale** : Sous le champ "Pays", un bouton vous redirige vers le site de l'autorité fiscale locale pour des informations détaillées.
 
 
 ## 5. Gestion des disponibilités et synchronisation
@@ -310,4 +342,4 @@ Lorsque vous créez ou éditez un template, une fenêtre modale s'ouvre avec un 
 
 ---
 
-*Guide utilisateur mis à jour le 31 mai 2026 par Boris Vermaelen (TATDatas).*
+*Guide utilisateur mis à jour le 29 juillet 2026 par Boris Vermaelen (TATDatas).*

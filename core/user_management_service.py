@@ -144,7 +144,7 @@ class UserManagementService:
                 return False, "Impossible de modifier le rôle du compte admin."
 
             # Filtrer les champs autorisés
-            allowed_fields = ['role', 'email', 'fullname', 'phone', 'position']
+            allowed_fields = ['role', 'email', 'fullname', 'phone', 'position', 'hourly_wage', 'sales_commission_pct']
             sensitive_fields = ['country_code', 'currency', 'hire_date', 'date_of_birth', 'national_number']
 
             if operator_role in ['Admin', 'Company']:
@@ -158,6 +158,11 @@ class UserManagementService:
             if 'national_number' in updates and updates['national_number']:
                 logger.debug(f"Chiffrement du numéro national pour l'utilisateur ID {user_id}")
                 updates['national_number'] = EncryptionService.encrypt(updates['national_number'])
+            
+            # Verrouiller le salaire si une nouvelle valeur est fournie
+            if 'hourly_wage' in updates and updates['hourly_wage'] is not None:
+                logger.debug(f"Verrouillage du salaire pour l'utilisateur ID {user_id}")
+                updates['is_wage_locked'] = 1
 
             set_clause = ", ".join([f"{k} = ?" for k in updates.keys()])
             values = list(updates.values()) + [user_id]
@@ -176,6 +181,27 @@ class UserManagementService:
             print(f"[ERROR] user_management_service: Échec de la mise à jour : {e}")
             logger.error(f"Erreur lors de la mise à jour de l'utilisateur {user_id} : {e}")
             return False, str(e)
+
+    def unlock_wage(self, user_id: int, operator_id: int) -> bool:
+        """Déverrouille le champ de rémunération pour un utilisateur."""
+        from infra.permission_service import is_allowed, MANAGE_WAGES
+
+        operator_res = db_mgr.execute_query("SELECT role FROM users WHERE id = ?", (operator_id,), fetch=True)
+        operator_role = operator_res[0]['role'] if operator_res else None
+
+        if not is_allowed(operator_role, MANAGE_WAGES, operator_id):
+            logger.warning(f"Tentative non autorisée de déverrouillage de salaire par l'opérateur {operator_id}.")
+            return False
+
+        try:
+            query = "UPDATE users SET is_wage_locked = 0 WHERE id = ?"
+            db_mgr.execute_query(query, (user_id,))
+            activity_mgr.record_activity(operator_id, "WAGE_UNLOCKED", f"Déverrouillage du salaire pour l'utilisateur ID {user_id}", category="SECURITY")
+            logger.info(f"Champ de rémunération déverrouillé pour l'utilisateur {user_id} par l'opérateur {operator_id}.")
+            return True
+        except Exception as e:
+            logger.error(f"Erreur lors du déverrouillage du salaire pour {user_id}: {e}")
+            return False
 
     def reset_user_password(self, user_id: int, operator_id: int) -> Tuple[Optional[str], str]:
         """Génère un nouveau mot de passe temporaire pour un utilisateur."""
