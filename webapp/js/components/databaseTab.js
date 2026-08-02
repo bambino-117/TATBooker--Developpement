@@ -2,8 +2,37 @@
  * databaseTab.js
  * Interface de gestion de la base de données pour le profil Company.
  */
+
+// 1. Créer un objet global pour que Python puisse l'appeler
+window.LogViewer = {
+    addLog: (message, level) => {
+        const output = document.getElementById('log-console-output');
+        if (!output) return;
+
+        // Si c'est le message initial, on nettoie
+        if (output.textContent.includes('Cliquez sur "Démarrer"')) {
+            output.textContent = '';
+        }
+
+        const isScrolledToBottom = output.scrollHeight - output.clientHeight <= output.scrollTop + 1;
+
+        const colorMap = { 'INFO': '#87CEEB', 'WARNING': '#FFD700', 'ERROR': '#FF6347', 'CRITICAL': '#DC143C' };
+        const color = colorMap[level] || '#FFFFFF';
+
+        const logEntry = document.createElement('div');
+        logEntry.style.color = color;
+        logEntry.textContent = message;
+        output.appendChild(logEntry);
+
+        if (isScrolledToBottom) {
+            output.scrollTop = output.scrollHeight;
+        }
+    }
+};
+
 const DatabaseTab = {
     SQL_HISTORY_KEY: 'tat_sql_query_history',
+    lastResults: [],
 
     async render(container = null) {
         const targetContainer = container || document.getElementById('app-viewport');
@@ -33,6 +62,9 @@ const DatabaseTab = {
                 <div class="glass-aero card-stat" id="db-volume-card">
                     <p class="pulsing">Calcul des volumes...</p>
                 </div>
+                <div class="glass-aero card-stat" id="db-last-partner-card">
+                    <p class="pulsing">Recherche du dernier ajout...</p>
+                </div>
             </div>
             <div class="glass-aero fade-in" style="margin-top: 20px; padding: 20px;">
                 <h3>Actions de Maintenance</h3>
@@ -59,10 +91,29 @@ const DatabaseTab = {
                     <!-- Les résultats de la requête seront affichés ici -->
                 </div>
             </div>
+
+            <div class="settings-section glass-aero fade-in" style="margin-top: 20px;" data-section-key="db_section_logs_folded">
+                <div class="section-header">
+                    <h3>Console de Logs en Temps Réel</h3>
+                    <i class="fas fa-chevron-down folding-icon"></i>
+                </div>
+                <div class="section-content">
+                    <div class="log-console-controls" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                        <button class="btn-secondary" id="btn-log-stream-start">Démarrer</button>
+                        <button class="btn-secondary" id="btn-log-stream-stop" disabled>Arrêter</button>
+                        <button class="btn-secondary" id="btn-log-stream-clear">Nettoyer</button>
+                        <span id="log-stream-status" style="display: flex; align-items: center; gap: 5px; margin-left: auto;">
+                            <i class="fas fa-circle" style="color: grey;"></i> Inactif
+                        </span>
+                    </div>
+                    <div id="log-console-output" class="custom-scroll" style="height: 300px; background: #111; color: #eee; font-family: monospace; font-size: 0.85rem; padding: 10px; border-radius: 6px; overflow-y: auto; white-space: pre-wrap;">Cliquez sur "Démarrer" pour voir les logs du système...</div>
+                </div>
+            </div>
         `;
 
         this.loadStats(targetContainer);
         this.bindEvents(targetContainer);
+        this.bindLogConsoleEvents();
         this.renderHistory();
     },
 
@@ -93,6 +144,25 @@ const DatabaseTab = {
                 <div class="stat-row"><span>Tours créés :</span> <strong>${s.tours}</strong></div>
             </div>
         `;
+
+        // Update Last Partner Card
+        const lastPartnerCard = document.getElementById('db-last-partner-card');
+        if (response.last_partner && response.last_partner.nom) {
+            const lp = response.last_partner;
+            const addedDate = new Date(lp.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            lastPartnerCard.innerHTML = `
+                <h4 style="color: var(--primary);">Dernier Partenaire Ajouté</h4>
+                <div style="margin-top: 15px;">
+                    <div class="stat-row"><span>Nom :</span> <strong>${lp.nom}</strong></div>
+                    <div class="stat-row"><span>Ajouté le :</span> <strong>${addedDate}</strong></div>
+                </div>
+            `;
+        } else {
+            lastPartnerCard.innerHTML = `
+                <h4 style="color: var(--primary);">Dernier Partenaire Ajouté</h4>
+                <p style="margin-top: 15px;" class="text-dim">Aucun nouveau partenaire trouvé.</p>
+            `;
+        }
     },
 
     async handleAction(action) {
@@ -148,6 +218,41 @@ const DatabaseTab = {
         }
     },
 
+    bindLogConsoleEvents() {
+        const startBtn = document.getElementById('btn-log-stream-start');
+        const stopBtn = document.getElementById('btn-log-stream-stop');
+        const clearBtn = document.getElementById('btn-log-stream-clear');
+        const statusEl = document.getElementById('log-stream-status');
+        const outputEl = document.getElementById('log-console-output');
+
+        if (!startBtn) return;
+
+        startBtn.addEventListener('click', async () => {
+            const result = await ApiService.call('database', 'start_log_streaming', {});
+            if (result.success) {
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                statusEl.innerHTML = '<i class="fas fa-circle" style="color: var(--status-success);"></i> Actif';
+                UiService.showToast("Streaming des logs activé.", "success");
+            } else {
+                UiService.showToast(result.message || "Erreur au démarrage du streaming.", "error");
+            }
+        });
+
+        stopBtn.addEventListener('click', async () => {
+            const result = await ApiService.call('database', 'stop_log_streaming', {});
+            if (result.success) {
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                statusEl.innerHTML = '<i class="fas fa-circle" style="color: grey;"></i> Inactif';
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            outputEl.textContent = '';
+        });
+    },
+
     async runQuery() {
         const query = document.getElementById('sql-query-input').value;
         const resultsContainer = document.getElementById('sql-results-container');
@@ -164,12 +269,14 @@ const DatabaseTab = {
         this.updateHistory(query);
 
         const res = await ApiService.call('database', 'execute_sql', { query });
-
+        
         if (res && res.success) {
             statusMessage.textContent = `${res.data.length} ligne(s) retournée(s).`;
+            this.lastResults = res.data;
             this.renderResultsTable(res.data);
         } else {
             statusMessage.textContent = "Erreur.";
+            this.lastResults = [];
             resultsContainer.innerHTML = `<div class="error-box">${res.error || "Une erreur est survenue."}</div>`;
         }
     },
@@ -206,7 +313,16 @@ const DatabaseTab = {
             });
         });
 
-        resultsContainer.innerHTML = '';
+        const resultsHeader = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="margin: 0;">Résultats</h4>
+                <button class="btn-secondary" onclick="DatabaseTab.copyResultsToCSV()">
+                    <i class="far fa-copy" style="margin-right: 5px;"></i>Copier en CSV
+                </button>
+            </div>
+        `;
+
+        resultsContainer.innerHTML = resultsHeader;
         resultsContainer.appendChild(table);
 
         // Ajout d'un style minimal pour la table de résultats
@@ -254,13 +370,67 @@ const DatabaseTab = {
         ).join('');
 
         historyContainer.innerHTML = `
-            <span class="text-dim" style="font-size: 0.8em; margin-right: 5px;">Historique:</span>
-            ${historyHtml}
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+                <span class="text-dim" style="font-size: 0.8em; margin-right: 5px;">Historique:</span>
+                ${historyHtml}
+                <button class="btn-icon-inline" title="Effacer l'historique" onclick="DatabaseTab.clearHistory()" style="margin-left: 5px;">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
         `;
     },
 
     useHistoryItem(query) {
         document.getElementById('sql-query-input').value = query;
+    },
+
+    clearHistory() {
+        TemplateService.showConfirm(
+            "Effacer l'historique",
+            "Voulez-vous vraiment effacer l'historique des requêtes SQL ?",
+            () => {
+                localStorage.removeItem(this.SQL_HISTORY_KEY);
+                this.renderHistory();
+                UiService.showToast("Historique des requêtes effacé.", "success");
+            },
+            "Effacer"
+        );
+    },
+
+    copyResultsToCSV() {
+        const data = this.lastResults;
+        if (!data || data.length === 0) {
+            UiService.showToast("Aucune donnée à copier.", "info");
+            return;
+        }
+
+        const headers = Object.keys(data[0]);
+        
+        const escapeCSV = (field) => {
+            if (field === null || field === undefined) return '';
+            let str = String(field);
+            // Si le champ contient une virgule, un guillemet ou un retour à la ligne, on l'encadre de guillemets.
+            if (str.search(/("|,|\n)/g) >= 0) {
+                str = '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        };
+
+        const csvRows = [
+            headers.join(','), // Ligne d'en-tête
+            ...data.map(row => 
+                headers.map(header => escapeCSV(row[header])).join(',')
+            )
+        ];
+
+        const csvString = csvRows.join('\n');
+
+        navigator.clipboard.writeText(csvString).then(() => {
+            UiService.showToast("Résultats copiés dans le presse-papiers (CSV).", "success");
+        }).catch(err => {
+            console.error("Erreur de copie CSV :", err);
+            UiService.showToast("Échec de la copie.", "error");
+        });
     }
 };
 

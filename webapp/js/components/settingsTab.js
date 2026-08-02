@@ -28,6 +28,7 @@ const SettingsTab = {
         const sessionRestoreEnabled = await ApiService.getSetting('session_restore_enabled', 'Session');
         const autoBackupEnabled = await ApiService.getSetting('session_auto_backup_enabled', 'Session', null, 'True');
         const autoBackupInterval = await ApiService.getSetting('session_auto_backup_interval', 'Session', null, '5');
+        const p2pReceivePath = await ApiService.getSetting('p2p_file_receive_path', 'P2P', null, 'data/received_files');
 
         // Récupération du nombre de membres du staff
         const staffList = await ApiService.call('auth', 'get_staff_list', {}) || [];
@@ -196,6 +197,26 @@ const SettingsTab = {
                     </div>
                 </div>
 
+                <div class="settings-section glass-aero" style="margin-bottom: 20px;" data-section-key="settings_section_p2p_folded">
+                    <div class="section-header">
+                        <h3>Transferts de Fichiers (P2P)</h3>
+                        <i class="fas fa-chevron-down folding-icon"></i>
+                    </div>
+                    <div class="section-content">
+                        <div class="settings-item">
+                            <span>Dossier de réception</span>
+                            <div style="display: flex; align-items: center; gap: 10px; width: 50%;">
+                                <input type="text" id="p2p-receive-path-input" 
+                                       data-setting="p2p_file_receive_path" 
+                                       data-category="P2P" 
+                                       value="${p2pReceivePath}" 
+                                       readonly style="flex-grow: 1;">
+                                <button class="btn-secondary" data-action="select-p2p-receive-path">Modifier</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="settings-section glass-aero" style="margin-bottom: 20px;" data-section-key="settings_section_staff_folded">
                     <div class="section-header">
                         <h3>Staff</h3>
@@ -311,7 +332,7 @@ const SettingsTab = {
         container.querySelectorAll('[data-setting]').forEach(el => {
             el.addEventListener('change', (e) => {
                 const key = e.target.dataset.setting;
-                // Les paramètres personnels sont sous la catégorie 'Employee'
+                // Les paramètres personnels sont sous la catégorie 'Employee' ou 'P2P'
                 const personalSettings = ['discreet_mode', 'ui_language', 'log_to_local_file'];
                 const category = personalSettings.includes(key) 
                     ? 'Employee' 
@@ -345,10 +366,25 @@ const SettingsTab = {
                 case 'export-guide-pdf': this.exportUserGuideAsPdf(); break;
                 case 'import-template': this.importTemplate(); break;
                 case 'create-template': this.showTemplateEditor(); break;
+                case 'select-p2p-receive-path': this.selectP2PReceivePath(); break;
             }
         });
     },
-    
+                const clearSessionsBtn = container.querySelector('#btn-clear-tour-sessions');
+            if (clearSessionsBtn) {
+                clearSessionsBtn.addEventListener('click', () => {
+                    TemplateService.showConfirm(
+                        "Nettoyer les sessions ?",
+                        "Toutes les sessions de création de tour non finalisées seront perdues. Cette action est irréversible. Continuer ?",
+                        async () => {
+                            await TourManager.clearAllTourSessions();
+                        },
+                        "Nettoyer",
+                        "btn-danger" // Style du bouton de confirmation
+                    );
+                });
+            }
+
     /**
      * Affiche l'historique des sessions de l'utilisateur dans une modale.
      */
@@ -656,6 +692,27 @@ const SettingsTab = {
                 }
             }
         );
+    },
+
+    async selectP2PReceivePath() {
+        try {
+            // Cet appel suppose une nouvelle méthode backend pour ouvrir un dialogue de sélection de dossier.
+            const result = await ApiService.call('system', 'select_directory', { title: "Sélectionner le dossier de réception des fichiers" });
+            
+            if (result.success && result.path) {
+                const pathInput = document.getElementById('p2p-receive-path-input');
+                pathInput.value = result.path;
+                // Sauvegarder le nouveau chemin dans les paramètres de catégorie 'P2P'
+                await ApiService.saveSetting('p2p_file_receive_path', result.path, 'P2P');
+                UiService.showToast("Dossier de réception mis à jour.", "success");
+            } else if (result.error) {
+                UiService.showToast(result.error, "error");
+            }
+            // Si l'utilisateur annule, ne rien faire.
+        } catch (error) {
+            console.error("Erreur lors de la sélection du dossier:", error);
+            UiService.showToast("Impossible d'ouvrir le dialogue de sélection.", "error");
+        }
     },
 
     /**

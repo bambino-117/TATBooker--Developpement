@@ -20,7 +20,7 @@ from infra.webapp.controllers.maintenance_controller import MaintenanceControlle
 logger = logging.getLogger(__name__)
 
 class AppController:
-    # ... (autres attributs)
+    # ... (autres attributs) c
     """
     Contrôleur d'orchestration pour TATBooker.
     Centralise l'initialisation des services, le cycle de vie de l'application
@@ -76,6 +76,7 @@ class AppController:
         from infra.ui_service import UIService
         from core.tour_service import TourManager
         from datas.calendar_service import CalendarManager
+        from core.tour_service import TourService
         from datas.partner_action_service import PartnerActionService
         from datas.data_management_service import DataManagementService
         from core.user_management_service import UserManagementService
@@ -98,6 +99,8 @@ class AppController:
         self.service_locator.register('analytics_service', AnalyticsService())
         self.service_locator.register('tour', TourManager())
         self.service_locator.register('calendar', CalendarManager())
+        self.service_locator.register('tour_manager_legacy', TourManager()) # Ancien service
+        self.service_locator.register('tour_service', TourService()) # Nouveau service
         self.service_locator.register('partner_action_service', PartnerActionService())
         self.service_locator.register('user_management_service', UserManagementService(self.service_locator))
         self.service_locator.register('contract', ContractService())
@@ -131,8 +134,18 @@ class AppController:
     def get_tour_preview(self, tour_state_from_js: Dict[str, Any]) -> Dict[str, Any]:
         return self.tour_ctrl.get_preview(tour_state_from_js)
 
-    def finalize_tour_and_invoice(self, tour_state_from_js: Dict[str, Any], pdf_output_path: str) -> Tuple[bool, Optional[str]]:
-        return self.tour_ctrl.finalize_and_invoice(tour_state_from_js, pdf_output_path)
+    def finalize_tour_and_invoice(self, tour_data: Dict[str, Any], pdf_output_path: str, html_content: Optional[str] = None) -> Tuple[bool, Optional[str]]:
+        # 1. Calculer le prix total via le BillingService
+        billing_service = self.service_locator.get('billing_service')
+        total_price = billing_service.calculate_tour_price(tour_data)
+        tour_data['total_price'] = total_price
+
+        # 1. Sauvegarder le tour en base de données via le TourService
+        tour_service = self.service_locator.get('tour_service')
+        tour_data['html_content'] = html_content # S'assurer que le contenu HTML est dans les données
+        success_db, tour_id = tour_service.save_finalized_tour(tour_data)
+        # 3. Générer la facture PDF
+        return self.tour_ctrl.finalize_and_invoice(tour_data, pdf_output_path, html_content)
 
     def get_connection_status(self) -> bool:
         return self.maintenance.get_connection_status()

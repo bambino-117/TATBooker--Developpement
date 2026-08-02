@@ -1,6 +1,7 @@
 import logging
 from typing import List, Dict, Any, Optional, Tuple
 
+import core.pricing_service as pricing_service
 logger = logging.getLogger(__name__)
 
 class TourHandler:
@@ -37,20 +38,43 @@ class TourHandler:
         logger.warning("[TourHandler] Contrôleur absent pour get_preview.")
         return {"success": False, "message": "Contrôleur non initialisé"}
 
+    def get_quote_preview(self, tour_data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Appelée depuis JS pour prévisualiser les calculs d'un devis.
+        Ne génère pas de document, retourne juste les chiffres.
+        """
+        try:
+            # Validation simple des données d'entrée
+            if not isinstance(tour_data, dict) or int(tour_data.get('pax', 0)) <= 0:
+                return {'success': False, 'error': 'Données du tour invalides ou nombre de participants manquant.'}
+
+            logger.info(f"[TourHandler] Calcul de la prévisualisation du devis pour {tour_data.get('pax')} personnes.")
+            print(f"[TourHandler] get_quote_preview appelé avec: {tour_data}")
+
+            # Appel de la logique de calcul pure dans le core
+            calculation_details = pricing_service.calculate_quote_details(tour_data)
+
+            return {'success': True, 'data': calculation_details}
+
+        except Exception as e:
+            logger.error(f"Erreur durant le calcul de la prévisualisation : {e}", exc_info=True)
+            return {'success': False, 'error': f'Une erreur interne est survenue lors du calcul : {e}'}
+
     def finalize(self, data: Dict[str, Any], file_path: str) -> Tuple[bool, str]:
         """Finalise le tour et génère la facture finale."""
         print(f"[TourHandler] finalize appelé. Cible : {file_path}")
         logger.info(f"[TourHandler] Finalisation du tour et sauvegarde facture : {file_path}")
         
+        # Le contenu HTML modifié est dans le dictionnaire 'data'
+        html_content = data.get('html_content')
+
         if self._controller:
             # Délégation au BillingService via AppController
-            success, msg = self._controller.finalize_tour_and_invoice(data, file_path)
-            if success:
+            success, msg = self._controller.finalize_tour_and_invoice(data, file_path, html_content=html_content)
+            if success: # La notification est maintenant gérée par le TourManager.js
                 print(f"[TourHandler] Tour finalisé avec succès.")
-                self._ui.show_toast("Tour et facture générés avec succès.", "success")
             else:
                 print(f"[TourHandler] ÉCHEC finalisation : {msg}")
-                self._ui.show_toast(f"Erreur de finalisation : {msg}", "error")
             return success, msg
             
         return False, "Contrôleur non disponible."

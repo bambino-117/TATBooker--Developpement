@@ -18,12 +18,13 @@ logger = logging.getLogger(__name__)
 class AuthHandler:
     """Gère l'authentification, la session et les transitions de fenêtres."""
 
-    def __init__(self, session_manager: SessionManager, ui_delegate: WebUIDelegate, window_manager: WindowManager, service_locator: ServiceLocator, controller: Any):
+    def __init__(self, session_manager: SessionManager, ui_delegate: WebUIDelegate, window_manager: WindowManager, service_locator: ServiceLocator, controller: Any, safe_mode=False):
         self.session = session_manager
         self.ui = ui_delegate
         self.windows = window_manager
         self.service_locator = service_locator
         self.controller = controller
+        self.safe_mode = safe_mode
 
     def login(self, *args, **kwargs) -> Optional[Dict[str, Any]]:
         """
@@ -57,6 +58,9 @@ class AuthHandler:
         user_session = login_svc.authenticate(identifier, password)
 
         if user_session:
+            # Ajouter l'état du mode sans échec à la réponse de session
+            user_session['is_safe_mode'] = self.safe_mode
+
             self.session.start_session(user_session)
             activity_svc.record_activity(user_session['user_id'], "LOGIN", "Connexion réussie via WebApp")
             

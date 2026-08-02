@@ -5,6 +5,9 @@
 console.log("[Component] mapTab.js: Chargement du composant Carte...");
 
 const MapTab = {
+    map: null, // Instance de la carte Leaflet
+    markers: {}, // Dictionnaire des marqueurs par ID de partenaire
+
     async render() {
         const viewport = document.getElementById('app-viewport');
         if (!viewport) return;
@@ -21,6 +24,12 @@ const MapTab = {
         StateStore.state.allPartners = partners;
 
         viewport.innerHTML = `
+            <style>
+                .discovery-item.selected {
+                    background-color: var(--primary-alpha);
+                    border-left: 4px solid var(--primary);
+                }
+            </style>
             <div class="map-view fade-in">
                 <div class="map-container glass-aero">
                     <div id="leaflet-map" style="height: 100%;"></div>
@@ -46,6 +55,7 @@ const MapTab = {
         `;
 
         this._initializeMap(partners, isDiscreetMode, viewport);
+        this.bindEvents(viewport);
         console.log("[MapTab] Rendu terminé.");
     },
 
@@ -75,7 +85,10 @@ const MapTab = {
 
             const action = actionEl.dataset.action;
             const id = parseInt(actionEl.dataset.id);
-            if (action === 'show-detail') PartnerManager.showPartnerDetail(id);
+            if (action === 'show-detail') {
+                this.selectPartner(id);
+                PartnerManager.showPartnerDetail(id); // Comportement original conservé
+            }
             if (action === 'add-to-tour') TourManager.addPartnerToTour(id);
         });
     },
@@ -85,17 +98,24 @@ const MapTab = {
         if (!mapElement) return;
 
         console.log("[MapTab-Leaflet] Initialisation du conteneur Leaflet...");
-        const map = L.map('leaflet-map').setView(this._getCoords("Johannesburg"), 6);
+
+        // Vider les références précédentes pour éviter les doublons
+        this.markers = {};
+        if (this.map) {
+            this.map.remove();
+        }
+
+        this.map = L.map('leaflet-map').setView(this._getCoords("Johannesburg"), 6);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }).addTo(map);
+        }).addTo(this.map);
 
         partners.forEach(p => {
             if (p.localite) {
                 const coords = this._getCoords(p.localite);
                 if (coords) {
-                    const marker = L.marker(coords).addTo(map);
+                    const marker = L.marker(coords).addTo(this.map);
                     const nameDisplay = isDiscreetMode ? '*** (Confidentiel)' : (p.nom || 'N/A');
                     const priceDisplay = isDiscreetMode ? '***' : `${p.prix_public || 'N/A'} EUR`;
                     const popupContent = `
@@ -110,6 +130,9 @@ const MapTab = {
                     `;
                     marker.bindPopup(popupContent);
 
+                    // Stocker la référence du marqueur
+                    this.markers[p.id] = marker;
+
                     // Délégation d'événements pour les popups
                     marker.on('popupopen', (e) => {
                         const popup = e.popup.getElement();
@@ -119,6 +142,33 @@ const MapTab = {
             }
         });
         console.log("[MapTab-Leaflet] Marqueurs placés sur la carte.");
+    },
+
+    selectPartner(partnerId) {
+        if (!this.map || !this.markers[partnerId]) {
+            console.warn(`[MapTab] Impossible de sélectionner le partenaire ${partnerId}: carte ou marqueur non initialisé.`);
+            return;
+        }
+
+        const partner = StateStore.state.allPartners.find(p => p.id === partnerId);
+        if (!partner) return;
+
+        const coords = this._getCoords(partner.localite);
+        const marker = this.markers[partnerId];
+
+        // Centrer la carte avec un effet de survol
+        this.map.flyTo(coords, 13); // Zoom 13 pour une vue de ville
+
+        // Ouvrir la popup du marqueur
+        marker.openPopup();
+
+        // Mettre en évidence l'élément dans la liste latérale
+        document.querySelectorAll('.discovery-item.selected').forEach(el => el.classList.remove('selected'));
+        const listItem = document.querySelector(`.discovery-item[data-id="${partnerId}"]`);
+        if (listItem) {
+            listItem.classList.add('selected');
+            listItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     },
 
     _getCoords(locality) {

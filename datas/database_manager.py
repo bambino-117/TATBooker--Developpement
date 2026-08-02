@@ -17,7 +17,7 @@ class DatabaseType(Enum):
 class DbConfig:
     """Classe de configuration pour la base de données."""
     def __init__(self, db_path=None, db_type=None):
-        # Déterminer le chemin racine du projet de manière fiable
+        # Déterminer le chemin racine du projet de manière fiable 
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
         self.db_type = db_type or (DatabaseType.SQLITE if not os.getenv("DB_HOST") else DatabaseType.POSTGRESQL)
@@ -354,6 +354,27 @@ def initialize_db():
                 level TEXT DEFAULT 'INFO'
             )
         ''')
+        
+        # Table des tours validés
+        if not table_exists('tours_valides'):
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS tours_valides (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    locality TEXT,
+                    housing_name TEXT,
+                    housing_start TEXT,
+                    housing_end TEXT,
+                    activity_name TEXT,
+                    activity_date TEXT,
+                    is_booked INTEGER DEFAULT 0,
+                    is_done INTEGER DEFAULT 0,
+                    user_id INTEGER,
+                    client_name TEXT,
+                    final_html_content TEXT, -- Contenu HTML édité
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id)
+                )
+            ''')
 
         result = execute_query("SELECT id FROM users WHERE username = ?", ("admin",), fetch=True)
         if not result:
@@ -408,3 +429,48 @@ def get_database_info() -> Dict[str, str]:
         "postgresql_port": str(db_config.postgresql_port) if db_config.db_type == DatabaseType.POSTGRESQL else "N/A",
         "postgresql_database": db_config.postgresql_database if db_config.db_type == DatabaseType.POSTGRESQL else "N/A"
     }
+def get_last_sensitive_data_viewer(target_user_id: int) -> dict | None:
+    """
+    Récupère le dernier utilisateur ayant consulté les données sensibles d'un employé cible.
+
+    Args:
+        target_user_id: L'ID de l'employé dont les données ont été consultées.
+
+    Returns:
+        Un dictionnaire avec 'username' et 'timestamp' ou None si aucune consultation n'a été trouvée.
+    """
+    # L'action 'sensitive_data_view' est enregistrée avec des détails JSON.
+    # La structure attendue dans 'details' est: {'target_user_id': <id>}
+    # SQLite supporte json_extract depuis la version 3.9.0 (2015).
+    query = """
+        SELECT u.username, a.timestamp
+        FROM audit_trail a
+        JOIN users u ON a.user_id = u.id
+        WHERE a.action = 'sensitive_data_view'
+          AND CAST(json_extract(a.details, '$.target_user_id') AS INTEGER) = ?
+        ORDER BY a.timestamp DESC
+        LIMIT 1
+    """
+    try:
+        # Note: La syntaxe json_extract est pour SQLite. Pour PostgreSQL, ce serait
+        # (a.details->>'target_user_id')::int
+        result = execute_query(query, (target_user_id,), fetch='one')
+        if result:
+            return {"username": result[0], "timestamp": result[1]}
+    except Exception as e:
+        # En cas d'erreur (ex: vieille version de SQLite), on utilise un fallback moins performant.
+        print(f"Erreur avec json_extract, utilisation du fallback LIKE: {e}")
+        query_fallback = """
+            SELECT u.username, a.timestamp
+            FROM audit_trail a
+            JOIN users u ON a.user_id = u.id
+            WHERE a.action = 'sensitive_data_view' AND a.details LIKE ?
+            ORDER BY a.timestamp DESC
+            LIMIT 1
+        """
+        like_pattern = f'%"target_user_id": {target_user_id}%'
+        result = execute_query(query_fallback, (like_pattern,), fetch='one')
+        if result:
+            return {"username": result[0], "timestamp": result[1]}
+
+    return None

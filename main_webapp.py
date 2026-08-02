@@ -18,6 +18,10 @@ from infra.webapp.handlers.partner_handler import PartnerHandler
 from infra.webapp.handlers.prospect_handler import ProspectHandler
 from infra.webapp.handlers.tour_handler import TourHandler
 from infra.webapp.handlers.database_handler import DatabaseHandler
+from infra.webapp.handlers.calendar_handler import CalendarHandler
+from infra.webapp.handlers.geo_handler import GeoHandler
+from infra.webapp.handlers.p2p_handler import P2PHandler
+from core.p2p_discovery_service import P2PDiscoveryService
 from core.availability_service import AvailabilityService
 
 warnings.filterwarnings('ignore', message='.*AccessibilityObject.*')
@@ -69,19 +73,22 @@ def start_webapp():
         # 3. Initialisation du Bridge API et de l'UI
         session = SessionManager()
         window_manager = WindowManager()
-        # Enregistrement du session manager dans le locator pour un accès global
+        # Enregistrement du session manager dans le locator pour un accès global 
         controller.service_locator.register('session_manager', session)
 
         availability_svc = AvailabilityService()
         api_bridge = Bridge(controller.service_locator, ui_delegate)
-        api_bridge.register_handler('auth', AuthHandler(session, ui_delegate, window_manager, controller.service_locator, controller))
+        api_bridge.register_handler('auth', AuthHandler(session, ui_delegate, window_manager, controller.service_locator, controller, safe_mode=safe_mode))
         api_bridge.register_handler('settings', SettingsHandler(session, ui_delegate)) # Garder pour les actions de maintenance
         api_bridge.register_handler('dashboard', DashboardHandler(controller.service_locator, ui_delegate))
         file_svc = controller.service_locator.get('file_service') if controller.service_locator.has('file_service') else None
         api_bridge.register_handler('partners', PartnerHandler(session, ui_delegate, availability_svc, file_svc))
         api_bridge.register_handler('prospects', ProspectHandler(controller.service_locator, ui_delegate))
         api_bridge.register_handler('tour', TourHandler(session, ui_delegate, availability_svc, controller))
-        api_bridge.register_handler('database', DatabaseHandler()) # Garder pour les actions de maintenance
+        api_bridge.register_handler('database', DatabaseHandler(ui_delegate)) # Passer le délégué pour le streaming de logs
+        api_bridge.register_handler('calendar', CalendarHandler(controller.service_locator))
+        api_bridge.register_handler('geo', GeoHandler())
+        api_bridge.register_handler('p2p', P2PHandler(controller.service_locator))
         api_bridge.exit_app = lambda: sys.exit(0)
 
         if hasattr(ps_mgr, 'set_ui_delegate'): ps_mgr.set_ui_delegate(ui_delegate)
@@ -91,17 +98,37 @@ def start_webapp():
         storage_path = os.path.join(os.environ.get('LOCALAPPDATA', root_path), 'TATBooker', 'webview_cache')
         os.makedirs(storage_path, exist_ok=True)
 
+        # Définir le chemin de l'icône de manière robuste et multi-plateforme
+        if sys.platform == 'darwin': # macOS
+            icon_filename = 'logo_tat_coloured.icns'
+        elif sys.platform.startswith('linux'): # Linux
+            icon_filename = 'logo_tat_coloured.png'
+        else: # Windows (win32) et autres
+            icon_filename = 'logo tat coloured.ico'
+
+        icon_path = os.path.join(webapp_dir, 'assets', icon_filename)
+
         main_window = webview.create_window(
             'TATBooker' + (' (Mode Sans Échec)' if safe_mode else ''),
             url=os.path.join(webapp_dir, 'index.html'),
             js_api=api_bridge,
-            width=1200, height=800, min_size=(1000, 700), hidden=True, background_color='#1E2837'
+            width=1200, height=800, min_size=(1000, 700), hidden=True, background_color='#1E2837',
+            icon=icon_path
         )
+
+        # Fonction de nettoyage à la fermeture de l'application
+        def on_closing():
+            logger.info("[APP] Fenêtre principale en cours de fermeture. Arrêt des services...")
+            if controller.service_locator.has('p2p_service'):
+                p2p_service = controller.service_locator.get('p2p_service')
+                p2p_service.stop()
+            return True # Autorise la fermeture de la fenêtre
+        main_window.events.closing += on_closing
 
         login_window = webview.create_window(
             'TATBooker Connexion', url=os.path.join(webapp_dir, 'splash.html'),
             js_api=api_bridge, fullscreen=True, frameless=True,
-            transparent=True, on_top=True
+            transparent=True, on_top=True, icon=icon_path
         )
 
         window_manager.set_windows(login_window, main_window)

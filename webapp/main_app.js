@@ -9,8 +9,9 @@ const MainApp = {
 
             await ThemeManager.init();
             await SessionManager.init();
+            SessionWidget.render('session-widget-container'); // Initialisation globale du widget
 
-            // Utilisation de l'ApiService plutôt que pywebview direct pour plus de robustesse
+            // Utilisation de l'ApiService plutôt que pywebview direct pour plus de robustesse 
             if (window.ApiService) {
                 const user = await ApiService.getCurrentUser();
                 console.log('[MainApp] Utilisateur courant récupéré:', user);
@@ -112,6 +113,11 @@ window.MainApp = MainApp;
 window.onLoginSuccess = (user) => {
     console.log('[MainApp] onLoginSuccess() appelé par Python avec les données de session:', user);
 
+    // AFFICHER LE BANDEAU SI NÉCESSAIRE
+    if (user.is_safe_mode) {
+        UiService.showSafeModeBanner();
+    }
+
     const previousState = user.previous_state;
 
     if (previousState) {
@@ -132,6 +138,9 @@ window.onLoginSuccess = (user) => {
                 Router.navigateTo(previousState.activeTab);
             }
             DashboardTab.startSessionTimer();
+            if (window.SessionManager) {
+                SessionManager.startSessionTimer();
+            }
         }, 100);
 
     } else {

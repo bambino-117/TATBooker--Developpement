@@ -14,10 +14,12 @@ const SessionWidget = {
         }
 
         container.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <button id="session-btn" class="btn-primary" onclick="SessionWidget.startWorkSession()">🚀 Démarrer la session</button>
-                <div id="session-timer" style="font-weight: bold; color: var(--primary); font-size: 1.2em;">00:00:00</div>
-            </div>
+            <button id="session-btn" class="btn-primary" onclick="SessionWidget.startWorkSession()" style="padding: 4px 10px; font-size: 0.75rem;">
+                Démarrer
+            </button>
+            <span id="session-timer" style="font-weight: bold; color: var(--text-main); font-size: 0.85rem; min-width: 60px; text-align: center;">
+                --:--:--
+            </span>
         `;
     },
 
@@ -30,7 +32,7 @@ const SessionWidget = {
 
         if (res && res.success) {
             UiService.showToast("Session de travail démarrée. Base de données chargée.", "success");
-            sessionBtn.textContent = '✅ Session Active';
+            sessionBtn.textContent = '✅ Actif';
             
             // Démarrer le minuteur
             this.sessionStartTime = Date.now();
@@ -43,7 +45,7 @@ const SessionWidget = {
             }
         } else {
             UiService.showToast(res.error || "Erreur lors du démarrage de la session.", "error");
-            sessionBtn.textContent = '🚀 Démarrer la session';
+            sessionBtn.textContent = 'Démarrer';
             sessionBtn.disabled = false;
         }
     },

@@ -25,18 +25,16 @@ Au démarrage, le système vérifie la présence de fichiers clés :
 - `service_account.json` : Accès aux services Google.
 En cas d'absence du log d'audit, une alerte `INTEGRITY_ALERT` est levée.
 
-## 4. Console de Diagnostic (Easter Egg)
-**Rôles autorisés :** Admin, Editor.
-**Accès** : 5 clics rapides sur le logo TATBooker (Header).
+## 4. Outils de Diagnostic et d'Inspection
 
-### Fonctionnalités (Accès via un trigger à définir) :
-- **Logs Temps Réel** : Visualisation du flux système pour identifier les erreurs SQL ou réseau.
-- **Moteur Safe SQL** : Exécution de requêtes directes sur la base de données.
+### Onglet "Base de Données" (Outil Central)
+**Rôles autorisés :** `Company`.
+**Accès** : Onglet **Base de Données**.
 
-### Sécurité & Restrictions :
-- **Lecture Seule** : Seules les requêtes `SELECT` sont autorisées. `DROP`, `DELETE`, `UPDATE` sont bloqués.
-- **Auto-Limit** : Les résultats sont limités à 1000 lignes pour éviter les gels UI.
-- **Timeout** : La session de diagnostic expire après 30 minutes d'inactivité (Configuré pour le confort de test).
+Cet onglet centralise les outils de maintenance et de diagnostic :
+- **Console SQL** : Pour inspecter les données en lecture seule, avec un historique des requêtes.
+- **Console de Logs en Temps Réel** : Pour visualiser le flux d'activité du système, identifier les erreurs et suivre les opérations en direct.
+- **Actions de Maintenance** : Pour optimiser la base, exporter/importer des données et générer des comptes de test.
 
 ---
 *Document mis à jour le 31 mai 2026 - Version V2.93.*

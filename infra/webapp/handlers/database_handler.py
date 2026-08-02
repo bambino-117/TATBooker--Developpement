@@ -10,21 +10,48 @@ from infra.dev_tools_service import DevToolsService
 
 logger = logging.getLogger(__name__)
 
+class WebviewLogHandler(logging.Handler):
+    """
+    Un handler de log qui envoie les enregistrements au frontend via pywebview.
+    """
+    def __init__(self, window):
+        super().__init__()
+        self.window = window
+        # Définir un format simple pour les logs
+        self.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s', '%H:%M:%S'))
+
+    def emit(self, record):
+        if not self.window:
+            return
+        try:
+            # Formatter le message et l'échapper pour JavaScript
+            msg = self.format(record).replace('\\', '\\\\').replace("'", "\\'").replace('"', '\\"').replace('\n', '\\n')
+            # Appeler la fonction JS globale pour ajouter le log
+            self.window.evaluate_js(f"window.LogViewer.addLog('{msg}', '{record.levelname}');")
+        except Exception as e:
+            # Éviter les boucles infinies si le logging lui-même échoue
+            print(f"Erreur dans WebviewLogHandler: {e}")
+
 class DatabaseHandler:
     """
     Gère les opérations de maintenance et de statistiques de la base de données 
     pour l'interface utilisateur (Profil Company).
     """
+    _log_handler_instance = None
 
-    def __init__(self):
+    def __init__(self, ui_delegate=None):
         self._dev_tools = DevToolsService()
+        self._ui = ui_delegate
 
     def get_db_status(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """Récupère les statistiques globales de la base."""
         try:
             def get_count(table_name):
                 try:
-                    return db_mgr.execute_query(f"SELECT COUNT(*) as c FROM {table_name}", fetch=True)[0]['c']
+                    result = db_mgr.execute_query(f"SELECT COUNT(*) as c FROM {table_name}", fetch=True)
+                    if result:
+                        return result[0]['c']
+                    return 0
                 except sqlite3.OperationalError:
                     logger.warning(f"La table '{table_name}' n'existe pas, retour de 0.")
                     return 0
@@ -188,3 +215,45 @@ class DatabaseHandler:
         except Exception as e:
             logger.error(f"Erreur d'exécution SQL : {e}")
             return {"success": False, "error": str(e)}
+
+    def start_log_streaming(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Ajoute le handler de logs pour commencer à streamer vers le frontend.
+        """
+        if self._log_handler_instance or not self._ui:
+            return {"success": False, "message": "Le streaming est déjà actif ou l'UI n'est pas prête."}
+
+        try:
+            root_logger = logging.getLogger()
+            # Assurez-vous que le logger capture les messages de niveau INFO et plus
+            if root_logger.level > logging.INFO:
+                 root_logger.setLevel(logging.INFO)
+
+            main_window = self._ui.get_window()
+            if not main_window:
+                 return {"success": False, "message": "Fenêtre principale non trouvée."}
+
+            self._log_handler_instance = WebviewLogHandler(main_window)
+            root_logger.addHandler(self._log_handler_instance)
+            logging.info("Log streaming vers le frontend activé.")
+            return {"success": True}
+        except Exception as e:
+            logging.error(f"Erreur au démarrage du streaming de logs: {e}")
+            return {"success": False, "message": str(e)}
+
+    def stop_log_streaming(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Retire le handler de logs pour arrêter le streaming.
+        """
+        if not self._log_handler_instance:
+            return {"success": False, "message": "Le streaming n'était pas actif."}
+        
+        try:
+            logging.info("Log streaming vers le frontend désactivé.")
+            root_logger = logging.getLogger()
+            root_logger.removeHandler(self._log_handler_instance)
+            self._log_handler_instance = None
+            return {"success": True}
+        except Exception as e:
+            logging.error(f"Erreur à l'arrêt du streaming de logs: {e}")
+            return {"success": False, "message": str(e)}

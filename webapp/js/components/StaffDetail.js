@@ -30,9 +30,17 @@ const StaffDetail = {
 
         // Logique pour le badge "Données sensibles"
         const hasSensitiveData = user.country_code || user.currency || user.hire_date || user.date_of_birth;
+        
+        let badgeTitle = "Cliquer pour afficher/masquer les données RH";
+        if (user.last_sensitive_data_viewer) {
+            const viewer = user.last_sensitive_data_viewer;
+            const viewDate = new Date(viewer.timestamp).toLocaleString('fr-FR');
+            badgeTitle += `\nDernière consultation par ${viewer.username} le ${viewDate}`;
+        }
+
         // On génère le badge manuellement pour y ajouter un data-action et un style
         const sensitiveDataBadge = canViewSensitiveData && hasSensitiveData
-            ? `<span class="status-badge status-contacted interactive-badge" data-action="toggle-sensitive-data" title="Cliquer pour afficher/masquer les données RH">
+            ? `<span class="status-badge status-contacted interactive-badge" data-action="toggle-sensitive-data" title="${badgeTitle}">
                  Données sensibles <i class="fas fa-eye-slash" style="margin-left: 5px;"></i></span>`
             : '';
 

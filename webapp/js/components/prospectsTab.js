@@ -78,18 +78,61 @@ const ProspectsTab = {
         // 3. Actions du tableau (Délégation d'événements sur le tbody)
         const tbody = container.querySelector('#prospects-tbody');
         if (tbody) {
-            tbody.addEventListener('click', (e) => {
+            tbody.addEventListener('click', async (e) => {
+                const target = e.target;
                 const actionEl = e.target.closest('[data-action="convert"]');
                 if (actionEl) {
                     const id = parseInt(actionEl.dataset.id);
                     ProspectManager.convertProspect(id);
+                    return;
+                }
+
+                const exportAction = target.closest('[data-action="export-to-tour"]');
+                if (exportAction) {
+                    const prospectId = exportAction.dataset.id;
+                    const prospectData = StateStore.state.allProspects.find(p => p.id == prospectId);
+                    
+                    if (prospectData) {
+                        await TourManager.startTourFromProspect(prospectData);
+                    }
                 }
             });
         }
     },
 
     _renderRows(prospects, isDiscreetMode) {
-        return prospects.map(p => TemplateService.prospectRow(p, isDiscreetMode)).join('');
+        if (!prospects) return '';
+
+        const statusStyles = {
+            'Nouveau': { color: '#3498db', icon: 'fa-star' },
+            'Contacté': { color: '#f1c40f', icon: 'fa-phone' },
+            'En négociation': { color: '#e67e22', icon: 'fa-comments' },
+            'Converti': { color: '#2ecc71', icon: 'fa-check-circle' },
+            'Abandonné': { color: '#95a5a6', icon: 'fa-times-circle' }
+        };
+
+        return prospects.map(p => {
+            const statusInfo = statusStyles[p.statut] || { color: '#bdc3c7', icon: 'fa-question-circle' };
+            return `
+                <tr data-prospect-id="${p.id}">
+                    <td>${p.nom || 'N/A'}</td>
+                    <td>${p.localite || 'N/A'}</td>
+                    <td>
+                        <span class="badge" style="background-color: ${statusInfo.color}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8em;">
+                            <i class="fas ${statusInfo.icon}" style="margin-right: 5px;"></i>${p.statut}
+                        </span>
+                    </td>
+                    <td class="actions" style="text-align: right;">
+                        <button class="btn-secondary btn-sm" data-action="convert" data-id="${p.id}" title="Convertir en partenaire">
+                            <i class="fas fa-sync-alt"></i> Convertir
+                        </button>
+                        <button class="btn-info btn-sm" data-action="export-to-tour" data-id="${p.id}" title="Créer un tour pour ce prospect">
+                            <i class="fas fa-route"></i> Export to Tour
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
     },
 
     /**

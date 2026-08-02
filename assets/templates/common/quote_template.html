@@ -2,71 +2,97 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Prévisualisation du Devis</title>
-    <!-- C'est ici qu'on lie ton fichier CSS centralisé -->
-    <link rel="stylesheet" href="templatedoc.css">
-    <style>
-        .export-button {
-            position: fixed; /* Pour qu'il reste visible en bas à droite */
-            bottom: 20px;
-            right: 20px;
-            padding: 12px 24px;
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
-            z-index: 100; /* Pour être sûr qu'il est au-dessus des autres éléments */
-        }
-    </style>
+    <title>Devis - {{ quote.client_name }}</title>
+    <!-- Ce CSS est chargé par WeasyPrint via le BillingService -->
+    <link rel="stylesheet" href="common/templatedoc.css">
 </head>
 <body>
 
-    <!-- Ces divs utilisent les classes que tu as définies.
-         Le navigateur les affichera exactement comme spécifié dans le CSS. -->
+    <header>
+        <div class="header-left">
+            {% if company.company_logo and logo_path %}
+                <img src="{{ logo_path }}" class="logo" alt="Logo de l'entreprise">
+            {% endif %}
+        </div>
+        <div class="header-right">
+            <h1>DEVIS</h1>
+            <p>
+                <strong>Numéro :</strong> DEV-{{ quote.id or 'XXXX' }}<br>
+                <strong>Date :</strong> {{ generation_date }}
+            </p>
+        </div>
+    </header>
 
-    <div class="Titre">
-        <h1>Devis pour votre projet</h1>
-        <p>Numéro de référence : DEV-2024-00123</p>
-        <p>Date : 24/07/2024</p>
+    <div class="company-info">
+        <strong>{{ company.company_full_name or 'Votre Agence' }}</strong><br>
+        {{ company.company_address | replace('\n', '<br>') | safe if company.company_address else 'Adresse non configurée' }}<br>
+        N° TVA: {{ company.company_vat_number or 'Non spécifié' }}
     </div>
 
-    <div class="texte">
-        <h2>Détail des prestations</h2>
-        <p>Lorem ipsum dolor sit amet, consectetur ma teub adipiscing elit. Sed non risus. Suspendisse lectus tortor, dignissim sit amet, adipiscing nec, ultricies sed, dolor. Cras elementum ultrices diam.</p>
-        
-        <!-- Tableau 3 colonnes / 3 lignes -->
-        <table border="1" style="width:100%; border-collapse: collapse; margin-top: 20px;">
-            <thead>
-                <tr>
-                    <th>Description de l'article</th>
-                    <th>Quantité</th>
-                    <th>Prix Unitaire</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</td>
-                    <td>2</td>
-                    <td>150.00 €</td>
-                </tr>
-                <tr>
-                    <td>Phasellus enim erat, vestibulum vel, aliquam a, posuere eu, velit.</td>
-                    <td>1</td>
-                    <td>300.00 €</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <main>
+        <section class="client-info">
+            <h2>Adressé à :</h2>
+            <p>{{ quote.client_name }}</p>
+        </section>
 
-    <div class="signature">
-        <h3>Conditions et signature</h3>
-        <p>Duis semper. Duis arcu massa, scelerisque vitae, consequat in, pretium a, enim. Pellentesque congue. Ut in risus volutpat libero pharetra tempor. Cras vestibulum bibendum augue. Praesent egestas leo in pede.</p>
-    </div>
+        <section class="services-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Description de la prestation</th>
+                        <th class="text-right">Prix (HT)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Itération sur les services pour afficher le détail -->
+                    {% for service in quote.services %}
+                    <tr>
+                        <td>{{ service.name }}</td>
+                        <td class="text-right">{{ "%.2f"|format(service.cost) }} {{ pricing.currency }}</td>
+                    </tr>
+                    {% else %}
+                    <!-- Fallback si la liste de services n'est pas fournie -->
+                    <tr>
+                        <td>Prestations selon programme</td>
+                        <td class="text-right">{{ "%.2f"|format(pricing.base_cost) }} {{ pricing.currency }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
 
-    <!-- Le bouton d'export pour le test -->
-    <button class="export-button" onclick="alert('Lancement de la génération du PDF simulée !')">Générer l'Export PDF</button>
+        <section class="summary-table">
+            <table>
+                <tr>
+                    <td>Coût de base total (HT)</td>
+                    <td class="text-right">{{ "%.2f"|format(pricing.base_cost) }} {{ pricing.currency }}</td>
+                </tr>
+                <tr>
+                    <td>Marge Agence ({{ pricing.margin_percentage }}%)</td>
+                    <td class="text-right">+ {{ "%.2f"|format(pricing.margin_amount) }} {{ pricing.currency }}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td><strong>Sous-total (HT)</strong></td>
+                    <td class="text-right"><strong>{{ "%.2f"|format(pricing.subtotal_ht) }} {{ pricing.currency }}</strong></td>
+                </tr>
+                <tr>
+                    <td>TVA ({{ pricing.vat_rate_pct }}%)</td>
+                    <td class="text-right">{{ "%.2f"|format(pricing.vat_amount) }} {{ pricing.currency }}</td>
+                </tr>
+                <tr class="total">
+                    <td>Total à payer (TTC)</td>
+                    <td class="text-right">{{ "%.2f"|format(pricing.final_price) }} {{ pricing.currency }}</td>
+                </tr>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>Ce devis est valable 30 jours. Pour toute question, veuillez nous contacter.</p>
+        <p class="bank-details">
+            <strong>Coordonnées bancaires :</strong> Banque: {{ company.bank_name or 'N/A' }} | Compte: {{ company.bank_account or 'N/A' }} | Code: {{ company.bank_code or 'N/A' }}
+        </p>
+    </footer>
 
 </body>
 </html>

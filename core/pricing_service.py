@@ -1,13 +1,14 @@
 import logging
 import math
+from datetime import datetime
 import datas.database_manager as db_mgr
 import datas.settings_service as settings_mgr
-from typing import Union, Dict, Final
+from typing import Union, Dict, Final, Any
 import infra.activity_service as activity_service
 
 logger = logging.getLogger(__name__)
 
-# Mapping des symboles monétaires (Objectif 34)
+# Mapping des symboles monétaires (Objectif 34) 
 CURRENCY_SYMBOLS = {
     "EUR": "€",
     "ZAR": "R",
@@ -19,6 +20,43 @@ CURRENCY_SYMBOLS = {
 def get_currency_symbol(code: str) -> str:
     """Retourne le symbole associé au code ISO de la devise."""
     return CURRENCY_SYMBOLS.get(code, code)
+
+def is_high_season(target_date: Any) -> bool:
+    """
+    Vérifie si une date donnée tombe pendant la haute saison.
+    """
+    if not target_date:
+        return False
+    
+    if isinstance(target_date, str):
+        try:
+            target_date = datetime.fromisoformat(target_date.split('T')[0])
+        except ValueError:
+            logger.error(f"[PRICING] Format de date ISO invalide : {target_date}")
+            return False
+
+    try:
+        start_str = settings_mgr.get_setting("Editor", "high_season_start") or "12-01"
+        end_str = settings_mgr.get_setting("Editor", "high_season_end") or "01-31"
+        
+        m_s, d_s = map(int, start_str.split('-'))
+        m_e, d_e = map(int, end_str.split('-'))
+        start_day = (m_s, d_s)
+        end_day = (m_e, d_e)
+    except (ValueError, AttributeError) as e:
+        logger.warning(f"[PRICING] Paramètres de saison mal formés ({e}). Fallback Dec-Jan.")
+        start_day = (12, 1)
+        end_day = (1, 31)
+    
+    current_day = (target_date.month, target_date.day)
+
+    # Gestion du passage à la nouvelle année (ex: Décembre à Janvier)
+    if start_day <= end_day:
+        # Saison sur la même année civile
+        return start_day <= current_day <= end_day
+    else:
+        # Saison à cheval sur deux années
+        return current_day >= start_day or current_day <= end_day
 
 def calculate_tat_price(public_price: Union[float, str, None]) -> float:
     """
@@ -71,6 +109,68 @@ def calculate_tat_price(public_price: Union[float, str, None]) -> float:
         print(f"[ERROR] pricing_service: Erreur de calcul pricing pour '{public_price}' : {e}")
         logger.error(f"[PRICING] Erreur de calcul pricing pour le prix '{public_price}' : {e}")
         return 0.0
+
+def calculate_quote_details(tour_data: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Effectue tous les calculs financiers pour un devis.
+    C'est le moteur de calcul unique pour la prévisualisation et le PDF.
+    """
+    # 1. Extraire les données et calculer le coût de base
+    services = tour_data.get('services', [])
+    base_cost = sum(float(s.get('cost', 0)) for s in services)
+    pax = int(tour_data.get('pax', 1))
+    tour_date = tour_data.get('start_date')
+
+    # 1.1. Ajustement saisonnier sur le coût de base si applicable
+    if is_high_season(tour_date):
+        increase_pct = float(settings_mgr.get_setting("Company", "high_season_increase") or "25")
+        seasonal_increase = base_cost * (increase_pct / 100)
+        base_cost += seasonal_increase
+        logger.info(f"Coût de base ajusté pour la haute saison : +{seasonal_increase:.2f}")
+    
+    # 2. Récupération de la marge
+    margin_percentage = float(settings_mgr.get_setting("Company", "agency_margin") or "20")
+    if 'margin_percentage' in tour_data and tour_data['margin_percentage'] is not None:
+        margin_percentage = float(tour_data['margin_percentage'])
+
+    # 3. Logique de calcul
+    margin_amount = base_cost * (margin_percentage / 100.0)
+    subtotal_ht = base_cost + margin_amount
+    
+    # 4. Récupération de la TVA
+    vat_rate_pct = float(settings_mgr.get_setting("Company", "company_vat_rate") or "20")
+    vat_rate = vat_rate_pct / 100
+    vat_amount = subtotal_ht * vat_rate
+    total_ttc = subtotal_ht + vat_amount
+    
+    # 5. Arrondi intelligent sur le prix final
+    final_price = total_ttc
+    precision = str(settings_mgr.get_setting("Company", "pricing_round_precision") or "10")
+    if precision == "1":
+        final_price = float(math.ceil(total_ttc))
+    elif precision == "10":
+        final_price = float(math.ceil(total_ttc / 10) * 10)
+    elif precision == "100":
+        final_price = float(math.ceil(total_ttc / 100) * 100)
+
+    price_per_pax = final_price / pax if pax > 0 else 0
+    
+    currency_code = settings_mgr.get_setting("Company", "currency_main") or "EUR"
+
+    # 6. Retourner un dictionnaire structuré
+    return {
+        "base_cost": base_cost,
+        "margin_percentage": margin_percentage,
+        "margin_amount": margin_amount,
+        "subtotal_ht": subtotal_ht,
+        "vat_rate_pct": vat_rate_pct,
+        "vat_amount": vat_amount,
+        "total_ttc_before_rounding": total_ttc,
+        "final_price": final_price,
+        "price_per_pax": price_per_pax,
+        "currency": get_currency_symbol(currency_code),
+        "pax": pax
+    }
 
 def convert_price(amount: Union[float, str, None], to_secondary: bool = True) -> float:
     """

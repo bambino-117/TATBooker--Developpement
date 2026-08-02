@@ -1,5 +1,99 @@
 # 📜 Historique des Modifications - TATBooker
 
+## [V3.1.0] - 2026-08-04 : Géocodage Dynamique & Améliorations UX
+
+### ✨ Fonctionnalités
+- **Carte Interactive Améliorée (Point 51)**: Un clic sur un partenaire dans la liste latérale de l'onglet "Carte" centre désormais la vue sur le marqueur correspondant avec une animation de survol et ouvre sa bulle d'information, améliorant considérablement l'exploration.
+- **Géocodage Dynamique des Partenaires**: La carte n'utilise plus une liste statique de coordonnées. Elle interroge désormais le backend pour géocoder les localités des partenaires en temps réel via l'API Nominatim, avec un système de cache pour optimiser les performances et la précision.
+
+### 🏗️ Architecture & Backend
+- **`core/geocoding_service.py`**: Création d'un nouveau service dédié au géocodage. Il centralise la logique d'appel à l'API externe (Nominatim) et intègre un cache en mémoire pour éviter les requêtes redondantes durant une session.
+- **`infra/webapp/handlers/geo_handler.py`**: Création d'un nouveau handler pour exposer le service de géocodage de manière sécurisée au frontend.
+- **`main_webapp.py`**: Le nouveau `GeoHandler` est enregistré dans le bridge de l'application, le rendant accessible via `ApiService`.
+- **Infrastructure P2P (`core/p2p_discovery_service.py`)**: Création du service de découverte de pairs. Ce service, fonctionnant en arrière-plan, est conçu pour annoncer la présence d'un utilisateur sur le réseau local et écouter les autres, posant la première pierre de l'écosystème P2P.
+- **Cycle de vie P2P (`main_webapp.py`)**: Le cycle de vie du `P2PDiscoveryService` est maintenant géré par l'application. Le service est démarré après une connexion réussie et proprement arrêté à la fermeture de la fenêtre, garantissant une gestion propre des threads.
+- **Messagerie P2P (`core/p2p_discovery_service.py`)**: Le service de découverte a été étendu pour inclure un serveur TCP d'écoute des messages, permettant une communication P2P fiable.
+- **Service de Transfert de Fichiers P2P (`core/p2p_file_transfer_service.py`)**: Création d'un service dédié à l'envoi et la réception de fichiers en P2P via TCP, incluant un serveur d'écoute multithread.
+- **Handler P2P (`infra/webapp/handlers/p2p_handler.py`)**: Création du handler pour exposer les données du service de découverte (liste des utilisateurs en ligne) au frontend via le bridge de l'application.
+- **Sécurité P2P**: Implémentation d'une règle de sécurité qui empêche les utilisateurs avec le rôle `Employee` d'initier des conversations entre eux. La règle est appliquée à la fois sur le frontend (désactivation visuelle) et sur le backend (blocage de l'envoi de message).
+
+### 🎨 Frontend
+- **`webapp/js/managers/P2PManager.js`**: Création du manager P2P pour orchestrer la logique de messagerie, l'ouverture des fenêtres de chat et la communication avec le backend.
+- **`webapp/js/components/ChatWindow.js`**: Création du composant pour une fenêtre de chat flottante, draggable et stylisée, posant les bases de l'interface de messagerie P2P.
+- **`webapp/js/components/dashboardTab.js`**: Le widget "Utilisateurs en Ligne" est maintenant entièrement interactif. Il se connecte au backend pour afficher les pairs, et un clic sur un utilisateur appelle le `P2PManager` pour ouvrir la fenêtre de chat correspondante (`ChatWindow`).
+- **Médiation de Groupe P2P**: Les managers peuvent désormais sélectionner plusieurs utilisateurs en ligne pour créer un groupe de discussion. L'action est journalisée et les invitations sont envoyées aux participants.
+- **Menu Contextuel P2P**: Un clic droit sur un utilisateur en ligne ouvre désormais un menu "Envoyer un fichier à...", initiant le processus de transfert de fichier P2P. La logique est centralisée dans `P2PManager.js`.
+- **`webapp/js/components/settingsTab.js`**: Ajout d'une section "Transferts de Fichiers (P2P)" permettant à l'utilisateur de visualiser et de modifier le dossier de réception des fichiers.
+- **`webapp/js/components/mapTab.js`**: Refactorisation majeure du composant de la carte :
+    - La méthode `_getCoords` est maintenant asynchrone et appelle le `GeoHandler` du backend au lieu de lire un dictionnaire statique.
+    - Implémentation de la méthode `selectPartner` qui orchestre le centrage de la carte (`flyTo`), l'ouverture de la popup du marqueur et la mise en évidence de l'élément dans la liste.
+    - L'initialisation de la carte (`_initializeMap`) gère désormais les appels asynchrones pour le géocodage de tous les partenaires, garantissant que tous les marqueurs sont placés correctement.
+
+### 📚 Documentation
+- **`docs/GUIDE_UTILISATEUR.md`**: Ajout d'une section complète dédiée aux fonctionnalités Peer-to-Peer (messagerie, transfert de fichiers, permissions).
+
+### 🧹 Nettoyage
+- **Dépréciation des coordonnées statiques**: La liste de coordonnées en dur a été supprimée du fichier `mapTab.js`, au profit du nouveau service dynamique.
+
+---
+
+## [V3.0.15] - 2026-07-30 : Intégrations, Améliorations & Outils
+
+### ✨ Fonctionnalités
+- **Nettoyage des Sessions de Tour**: Ajout d'un bouton "Nettoyer les sessions de tour" dans l'onglet "Paramètres". Cette action permet de supprimer toutes les sessions de création de tour sauvegardées dans le navigateur, utile pour repartir sur une base saine ou libérer de l'espace.
+- **Sauvegarde des Sessions de Tour**: L'état de l'assistant "Make a Tour" (tous les onglets ouverts, leur contenu, l'étape en cours) est désormais sauvegardé automatiquement dans le `localStorage` du navigateur.
+- **Restauration au Démarrage**: Au rechargement de l'application, les sessions de création de tour sont restaurées, permettant de reprendre le travail exactement là où il a été laissé.
+- **Assistant Multi-Tours**: L'onglet "Make a Tour" a été entièrement repensé pour gérer plusieurs créations de tours simultanément. Chaque tour (qu'il soit vierge ou issu d'un prospect) s'ouvre dans un onglet vertical dédié, permettant de passer facilement d'un devis à l'autre.
+- **Création d'Onglets**: Un bouton "+" permet de créer un nouvel onglet de tour vierge. L'export depuis l'onglet "Prospects" crée également un nouvel onglet sans écraser le travail en cours.
+- **Ancrage CRM**: Ajout d'un bouton "Export to Tour" sur la fiche des prospects. Un clic sur ce bouton bascule l'utilisateur vers l'onglet "Make a Tour" et pré-remplit les informations du client (nom, contact), accélérant ainsi la création de devis pour les leads qualifiés.
+- **Icône d'Application Native**: L'application affiche désormais une icône personnalisée (`logo tat coloured`) dans la barre des tâches, le dock et le menu Démarrer, améliorant la reconnaissance de la marque.
+- **Compatibilité Multi-Plateforme**: Le système détecte automatiquement le système d'exploitation (Windows, macOS, Linux) pour charger le format d'icône approprié (`.ico`, `.icns`, `.png`).
+- **Édition de Devis en Direct (WYSIWYG)**: Intégration de l'éditeur TinyMCE pour permettre la modification du contenu des devis (formatage, images, tableaux) avant l'export PDF.
+- **Sauvegarde des Devis Modifiés**: Le contenu HTML édité des devis est désormais sauvegardé de manière persistante dans la base de données (`tours_valides.final_html_content`), assurant la traçabilité et la possibilité de ré-édition.
+- **Calendrier des Tours Interactif**:
+    - **Nouvel Onglet "Calendrier"**: Ajout d'un onglet dédié pour une visualisation centralisée des tours réservés, utilisant la bibliothèque FullCalendar.
+    - **Gestion des Statuts**: Ajout d'une colonne `status` ('Confirmé', 'Annulé', 'Provisoire') dans la base de données. Le statut est modifiable depuis l'interface et change la couleur des événements dans le calendrier.
+    - **Filtrage Avancé**: Implémentation de filtres côté client par nom de client, par statut et par plage de dates.
+    - **Persistance des Filtres**: L'état des filtres est sauvegardé dans le `localStorage` du navigateur pour être restauré lors des visites ultérieures.
+    - **Actions Rapides**:
+        - **Création de Tour**: Un clic sur une date vide du calendrier lance la création d'un nouveau tour avec la date pré-remplie.
+        - **Consultation & Modification**: Un clic sur un événement ouvre une modale avec les détails du tour, permettant de modifier son statut ou de le charger dans l'onglet "Make a Tour" pour une édition complète.
+    - **Pagination & Impression**: La vue "Liste" du calendrier inclut désormais une pagination pour gérer un grand nombre de tours et un bouton pour imprimer la liste filtrée.
+
+### 🏗️ Architecture & Backend
+- **`main_webapp.py`**: La logique de création de fenêtre a été mise à jour pour utiliser `sys.platform` afin de déterminer dynamiquement le chemin vers le bon fichier d'icône.
+- **`core/billing_service.py`**: La méthode `generate_invoice` a été rendue plus flexible. Elle peut maintenant accepter un contenu HTML brut (`html_content`) fourni par le frontend, court-circuitant le moteur de template Jinja2 pour générer un PDF à partir du contenu modifié.
+- **`infra/webapp/handlers/tour_handler.py`**: Le handler a été mis à jour pour extraire le `html_content` optionnel des données de la requête et le passer au `BillingService`.
+- **`core/tour_service.py`**: Le service gère la logique de sauvegarde du tour finalisé, y compris le contenu HTML personnalisé, dans la table `tours_valides`.
+- **`infra/app_controller.py`**: La méthode `finalize_tour_and_invoice` orchestre désormais la sauvegarde en base de données via le `TourService` avant de lancer la génération du PDF, assurant que les données sont persistées avant d'être exportées.
+- **`infra/webapp/handlers/calendar_handler.py`**: Création d'un nouveau handler pour exposer les données des tours au frontend et permettre la mise à jour des statuts.
+- **`core/tour_service.py`**: La méthode `get_all_finalized_tours` a été mise à jour pour inclure le nouveau champ `status`.
+- **`webapp/js/managers/TourManager.js`**: Ajout d'une méthode `clearAllTourSessions` qui gère la suppression des données du `localStorage`, la réinitialisation de l'état et la redirection de l'utilisateur si nécessaire.
+- **`webapp/js/components/SettingsTab.js`**: Intégration du bouton de nettoyage et de l'événement de clic associé qui appelle la nouvelle méthode du `TourManager`.
+
+- **`webapp/js/managers/TourManager.js`**: Le manager intègre désormais des méthodes `saveSessions` et `loadSessions` pour gérer la persistance dans le `localStorage`. Les objets partenaires sont stockés par ID pour alléger la sauvegarde et "réhydratés" au chargement.
+
+- **`webapp/js/managers/TourManager.js`**: Refactorisation majeure pour gérer un état de sessions de tours multiples (`StateStore.state.tours`) au lieu d'un seul. Toutes les méthodes opèrent désormais sur la session active.
+- **`webapp/js/components/TourTab.js`**: Création d'un nouveau composant qui gère l'interface à onglets verticaux. Il est responsable du rendu des onglets, du contenu de la session active et de la gestion des événements de navigation entre les onglets.
+
+- **`webapp/js/components/ProspectsTab.js`**: Le composant gérant l'onglet des prospects intègre désormais un bouton d'action "Export to Tour" et la logique événementielle associée pour initier le transfert.
+- **`webapp/js/managers/TourManager.js`**: Enrichissement du manager avec une nouvelle méthode `startTourFromProspect` qui orchestre la réinitialisation de la session de tour, le pré-remplissage des données et l'activation de l'onglet de création de tour.
+
+### 🎨 Frontend
+- **`webapp/assets/`**: Ajout des différents formats d'icônes (`logo tat coloured.ico`, `logo_tat_coloured.icns`, `logo_tat_coloured.png`).
+- **`webapp/js/services/DocumentEditorService.js`**: Création d'un nouveau service dédié qui encapsule toute la logique d'initialisation, d'affichage et de destruction de l'éditeur TinyMCE, le rendant réutilisable.
+- **`webapp/js/managers/TourManager.js`**: La modale d'aperçu (`_showPreviewModal`) a été enrichie avec un bouton "Éditer le devis". Ce bouton appelle le `DocumentEditorService` avec le HTML du devis et définit une fonction de rappel (`onSave`) pour envoyer le contenu modifié au backend.
+- **`webapp/js/managers/TourManager.js`**: La méthode `_executeFinalSave` a été mise à jour pour envoyer l'objet de données complet du tour (`fullTourData`) au backend, garantissant que toutes les informations nécessaires à la sauvegarde en base de données sont transmises.
+- **`webapp/index.html`**: Ajout de la bibliothèque TinyMCE via CDN et inclusion du nouveau `DocumentEditorService.js`.
+- **`webapp/js/components/calendarTab.js`**: Création et enrichissement progressif du composant gérant l'onglet calendrier, incluant l'intégration de FullCalendar, la logique de filtrage, les modales et les actions utilisateur.
+- **`webapp/index.html`**: Ajout de la bibliothèque FullCalendar via CDN et du nouvel onglet "Calendrier" dans la barre de navigation.
+
+### 🛠️ Outils & Développement
+- **Guide de Style Visuel**: Création d'un script de référence (`scripts/visual_redesign_reference.py`) pour les futurs standards UI/UX.
+- **Référence "Glassmorphism"**: Le script lance une page HTML (`visual_reference.html`) qui sert de guide de style interactif, illustrant les principes du design "Glassmorphism" qui sera adopté dans les prochaines versions.
+
+---
+
 ## [V3.0.14] - 2026-07-29 : Module RH - Rémunération & Commissions
 
 ### ✨ Fonctionnalités
@@ -381,7 +475,16 @@
 
 ### 🏗️ Architecture & Core
 - **Optimisation Architecture API (Obj 60)** : Extraction des mocks vers `api/mocks.js` et suppression de la logique pywebview obsolète dans `api.js` pour alléger le bridge.
-- **Sécurisation Console Diagnostic (Obj 61)** : Remplacement du mécanisme "Easter Egg" par un déclencheur plus formel et sécurisé pour la production.
+- **Gestion de la Licence (Obj 61)** : Mise en place d'un système de gestion de licence pour contrôler l'accès aux fonctionnalités et le nombre d'utilisateurs (sièges).
+    - **Backend**:
+        - Création de `core/license_service.py` pour charger, valider (HMAC-SHA256) et interpréter le fichier `licence.txt`.
+        - Création d'un endpoint `get_license_info` dans `auth_handler.py` pour exposer les détails de la licence.
+        - Intégration de la vérification des quotas de sièges (`can_add_user`) dans `user_management_service.py`.
+    - **Frontend (UI/UX)**:
+        - Dans `webapp/js/components/settingsTab.js`, ajout d'une section "Licence & Facturation" qui affiche les informations de la licence.
+    - **Outils & Scripts**:
+        - Création d'un script `scripts/generate_license.py` pour générer de nouveaux fichiers `licence.txt` signés, avec des quotas et une date d'expiration personnalisables.
+- **Sécurisation Console Diagnostic (Obj 61.1)** : Remplacement du mécanisme "Easter Egg" par un déclencheur plus formel et sécurisé pour la production.
 - **Cleanup Login Service (Obj 62)** : Suppression définitive de `datas/login_service.py` pour éliminer toute confusion architecturale avec la couche infrastructure.
 - **Unification Permission Services (Obj 63)** : Centralisation de la logique de permission vers `infra/permission_service.py` et suppression des matrices divergentes dans `core/`.
 - **Validation Sécurité & Privacy (Obj 42)** : Finalisation du géo-gating RGPD (Europe/ZA), unification des tables utilisateurs et gestion de l'expiration des accès temporaires.

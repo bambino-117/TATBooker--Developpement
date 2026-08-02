@@ -8,6 +8,8 @@
 4. Structure de l'interface
    - 4.5 Onglet Base de Données
    - 4.6 Onglet Personnel (Gestion des Employés)
+   - 4.7 Onglet Calendrier (Planification Visuelle)
+   - 4.9 Onglet Maintenance (Mises à jour & Diagnostic)
 5. Gestion des disponibilités
 6. Gestion des données et Tarification
 7. Sécurité et Confidentialité
@@ -24,12 +26,14 @@ L'interface utilisateur est désormais une application web moderne (HTML/CSS/JS)
 - Gestion des partenaires et du catalogue de disponibilités.
 - Assistant "Make a Tour" pour construire des parcours cohérents.
 - Détection des conflits de disponibilité.
+- Interface multi-sessions pour la création de tours.
 - Authentification multi-rôles (`Admin`, `Company`, `Editor`, `Employee`).
 - Calcul de prix dynamique avec marge agence et arrondi intelligent.
 - Gestion multi-devises (EUR, ZAR, etc.).
 - Journal d'audit des actions utilisateur.
 - Mode discret pour masquer les informations sensibles.
 - Moteur de recommandation intelligent (UCB1).
+- Calendrier visuel des réservations avec gestion des statuts.
 
 ## 2. Installation et lancement
 
@@ -65,11 +69,29 @@ Lancer l'application principale (ceci ouvrira la fenêtre de l'interface web) :
 python main_webapp.py
 ```
 
+L'application s'identifie par une icône personnalisée dans votre barre des tâches ou votre dock, facilitant sa reconnaissance.
+
 ### Initialisation automatique
 - Au premier lancement, l'application crée automatiquement la base de données SQLite `tatbooker.db` et les tables nécessaires.
 - Si aucun compte `admin` n'existe encore, un compte administrateur par défaut est initialisé avec :
   - `username` : `admin`
   - `password` : `root`
+
+### Mode de Démarrage Sécurisé (Safe Mode)
+
+Pour garantir la robustesse de l'application, TATBooker inclut un **mode sans échec**.
+
+**Quand s'active-t-il ?**
+- **Automatiquement** : Si l'application échoue à démarrer plusieurs fois de suite (par exemple, à cause d'un fichier de base de données corrompu ou d'une erreur de configuration critique).
+- **Manuellement** : Pour des besoins de diagnostic, en lançant l'application avec l'argument `--safe-mode`.
+
+**Comment le reconnaître ?**
+- Le titre de la fenêtre affichera **"(Mode Sans Échec)"**.
+- Un **bandeau d'avertissement jaune** apparaîtra en haut de l'application.
+
+**Qu'est-ce que ça implique ?**
+- Seuls les services essentiels sont chargés. Les fonctionnalités qui dépendent d'une connexion réseau, comme la synchronisation des calendriers ou la recherche de localités, peuvent être désactivées.
+- Ce mode vous permet d'accéder à l'application pour corriger un problème (par exemple, restaurer une sauvegarde de base de données) sans être bloqué par une erreur.
 
 ## 3. Connexion et rôles utilisateur
 
@@ -95,23 +117,57 @@ L'interface est organisée autour de plusieurs onglets principaux.
 - **Gestion Documentaire** : Possibilité d'attacher le scan du contrat signé (PDF/Image). L'accès au document est restreint selon le rôle et la zone géographique.
 - **Open Data** : Possibilité d'importer des datasets externes (Kaggle) via le service dédié.
 
-### 4.2 Tour
-- Assistant de création de parcours étape par étape.
-- Sélectionne les logements, activités et dates.
-- Vérifie la cohérence des plannings et des disponibilités.
-- **Smart Ranking** : Les partenaires sont triés par un algorithme IA (UCB1) qui alterne entre les succès passés et les nouveaux prestataires (Badges "Nouveau" ou "Suggéré").
+### 4.2 Onglet Prospects
 
-### 4.3 Paramètres
+Cet onglet est le cœur de votre activité CRM (Customer Relationship Management). Il vous permet de suivre les clients potentiels, de leur création jusqu'à leur conversion en partenaire ou en client pour un tour.
+
+#### Suivi des Leads
+- La liste affiche tous vos prospects avec leur statut actuel (Nouveau, Contacté, En négociation, Converti, Abandonné).
+- Vous pouvez filtrer et rechercher des prospects pour retrouver rapidement une information.
+
+#### Actions sur un Prospect
+Plusieurs actions sont disponibles pour chaque prospect :
+- **Modifier** : Mettre à jour les informations du prospect.
+- **Changer le statut** : Faire avancer le prospect dans votre pipeline de vente.
+- **Convertir en partenaire** : Si le prospect est une entreprise (ex: un hôtel), vous pouvez le convertir en partenaire, ce qui créera une fiche dans l'onglet "Partenaires".
+- **Exporter vers un Tour (Ancrage CRM)** : C'est la passerelle directe entre le CRM et la création de voyage. En cliquant sur le bouton **"Export to Tour"**, vous êtes immédiatement redirigé vers l'onglet "Make a Tour" avec les informations du prospect (nom, contact) déjà remplies. Cela vous fait gagner un temps précieux pour créer un devis.
+
+### 4.3 Tour
+
+L'assistant "Make a Tour" est un outil puissant et flexible conçu pour vous permettre de travailler sur plusieurs devis simultanément sans perdre votre travail.
+
+#### Gestion Multi-Sessions
+- **Interface à Onglets Verticaux** : Chaque devis, qu'il soit initié depuis un prospect ou créé manuellement, s'ouvre dans son propre onglet sur le côté gauche de l'écran. Vous pouvez facilement basculer d'un projet à l'autre.
+- **Création à la Volée** : Un bouton `+ Nouveau Tour` est toujours disponible pour démarrer une nouvelle session de création.
+- **Sauvegarde & Restauration Automatique** : Votre travail sur chaque onglet est sauvegardé en temps réel. Si vous fermez ou rechargez l'application, toutes vos sessions de création de tour sont restaurées, vous permettant de reprendre exactement là où vous vous étiez arrêté.
+
+#### Assistant Guidé et Intelligent
+- **Processus en 3 Étapes** : Pour chaque tour, un assistant vous guide pour sélectionner la destination, les dates, les partenaires (hébergement, activités) et finaliser le devis.
+- **Smart Ranking** : Lors de la sélection des partenaires, l'application utilise un algorithme IA (UCB1) pour classer les options, en alternant intelligemment entre les partenaires populaires et les nouveaux prestataires pour encourager la découverte.
+
+#### Édition de Devis en Direct (WYSIWYG)
+Avant de générer le PDF final, vous pouvez personnaliser entièrement le contenu du devis :
+- **Bouton "Éditer le devis"** : Dans la fenêtre d'aperçu, ce bouton ouvre un éditeur de texte riche (WYSIWYG).
+- **Personnalisation Complète** : Vous pouvez modifier le texte, ajouter des images, créer des tableaux et ajuster la mise en forme.
+- **Sauvegarde des Modifications** : Le contenu HTML que vous avez modifié est sauvegardé avec le tour, garantissant que vos personnalisations sont conservées pour toute consultation ou modification future.
+
+### 4.4 Paramètres
 - Configure les paramètres de l'application et de l'entreprise.
 - Gère les devises, profils utilisateur, thèmes, templates et préférences.
 - Active le mode discret pour masquer les colonnes sensibles.
 - **Accès à l'aide** : C'est également ici que vous trouverez les boutons pour consulter ce guide ou l'exporter en PDF.
+- **Maintenance des données locales** : Un bouton **"Nettoyer les sessions de tour"** vous permet de supprimer toutes les sessions de création de tour sauvegardées dans votre navigateur. C'est utile si vous souhaitez repartir de zéro ou si vous rencontrez un problème avec une session corrompue.
 
-### 4.4 Dashboard
+### 4.5 Dashboard
 - Affiche les statistiques et les éléments de suivi métier.
 - Regroupe les informations administratives et les alertes.
 
-### 4.5 Onglet Base de Données (Profil `Company`)
+#### Widget "Utilisateurs en Ligne" (P2P)
+- **Où ?** Sur le tableau de bord, dans une carte dédiée.
+- **Quoi ?** Affiche la liste des autres utilisateurs de TATBooker connectés sur le même réseau local.
+- **Utilité ?** C'est la porte d'entrée vers les fonctionnalités de communication Peer-to-Peer (P2P). Pour plus de détails, consultez la section **5. Communications Peer-to-Peer (P2P)**.
+
+### 4.6 Onglet Base de Données (Profil `Company`)
 
 Cet onglet, réservé aux profils `Company`, offre des outils puissants pour superviser l'état de la base de données et effectuer des opérations de maintenance.
 
@@ -134,7 +190,7 @@ Une console interactive vous permet d'inspecter les données brutes de votre app
 
 Cet outil est particulièrement utile pour le diagnostic avancé ou pour extraire des informations très spécifiques qui ne sont pas disponibles via l'interface standard.
 
-### 4.6 Onglet Personnel (Gestion des Employés)
+### 4.7 Onglet Personnel (Gestion des Employés)
 
 Cet onglet vous permet de gérer les fiches de vos employés. En plus des informations de base, les profils `Company` et `Admin` ont accès à des fonctionnalités avancées pour la gestion des ressources humaines.
 
@@ -166,7 +222,80 @@ La section "Rémunération" de la fiche employé a été conçue pour offrir fle
   - **Lien vers la source légale** : Sous le champ "Pays", un bouton vous redirige vers le site de l'autorité fiscale locale pour des informations détaillées.
 
 
-## 5. Gestion des disponibilités et synchronisation
+### 4.8 Onglet Calendrier (Planification Visuelle)
+
+L'onglet "Calendrier" offre une vue d'ensemble visuelle et interactive de toutes les réservations (tours) finalisées. C'est un outil central pour la planification et le suivi des opérations.
+
+#### Visualisation des Tours
+- **Vue Calendrier** : Les séjours et activités sont affichés directement sur un calendrier mensuel, hebdomadaire ou sous forme de liste.
+- **Codes Couleur par Statut** : Chaque événement est coloré en fonction de son statut pour une identification rapide :
+  - **Bleu** : Confirmé
+  - **Orange** : Provisoire
+  - **Gris** : Annulé (le texte est également barré)
+
+#### Filtrage et Recherche
+Une barre de filtres puissante vous permet d'affiner la vue :
+- **Filtrer par client** : Recherchez un tour par le nom du client.
+- **Filtrer par statut** : N'affichez que les tours "Confirmés", "Annulés" ou "Provisoires".
+- **Filtrer par date** : Sélectionnez une plage de dates pour voir les séjours qui commencent dans cette période.
+- **Persistance des filtres** : Vos critères de recherche sont automatiquement sauvegardés et restaurés lorsque vous revenez sur l'onglet.
+
+#### Actions Rapides
+Le calendrier est entièrement interactif :
+- **Créer un Tour** : Cliquez sur une date vide du calendrier pour lancer l'assistant de création de tour. Une fenêtre vous demandera de choisir une localité, puis vous serez redirigé vers l'onglet "Make a Tour" avec la date et la localité pré-remplies.
+- **Consulter les Détails** : Cliquez sur un événement (un tour) pour ouvrir une fenêtre modale affichant tous les détails : client, dates, hébergement, activité et statut.
+- **Modifier le Statut** : Dans la fenêtre de détails, vous pouvez changer le statut d'un tour (par exemple, de "Provisoire" à "Confirmé") via un menu déroulant. La modification est instantanée.
+- **Modifier le Tour** : La fenêtre de détails contient un bouton **"Modifier ce Tour"**. Cliquer dessus vous redirige vers l'onglet "Make a Tour" avec toutes les informations du tour pré-remplies, prêt à être modifié.
+
+#### Vue Liste et Exports
+- **Pagination** : Lorsque vous passez en vue "Liste" et que le nombre de résultats est important, des contrôles de pagination ("Précédent" / "Suivant") apparaissent automatiquement pour faciliter la navigation.
+- **Impression** : En vue "Liste", un bouton **"Imprimer"** vous permet de générer une version papier de la liste des tours actuellement affichée (en tenant compte de vos filtres).
+
+### 4.9 Onglet Maintenance (Mises à jour & Diagnostic)
+...
+
+## 5. Communications Peer-to-Peer (P2P)
+
+TATBooker intègre un écosystème de communication directe (Peer-to-Peer) qui permet aux utilisateurs connectés sur le même réseau local de collaborer en temps réel.
+
+### 5.1 Le Widget "Utilisateurs en Ligne"
+
+Situé sur le **Tableau de Bord**, ce widget est votre centre de contrôle P2P. Il affiche la liste de tous les autres employés actuellement connectés à TATBooker sur votre réseau.
+
+### 5.2 Messagerie Instantanée
+
+#### Démarrer une conversation (1-to-1)
+- **Comment ?** Cliquez simplement sur le nom d'un utilisateur dans le widget "Utilisateurs en Ligne".
+- **Résultat** : Une fenêtre de chat flottante et déplaçable apparaît, vous permettant de discuter en direct.
+
+#### Règle de sécurité
+Pour maintenir une structure de communication claire, une règle de sécurité est appliquée :
+- Un utilisateur avec le rôle `Employee` **ne peut pas** initier une conversation avec un autre `Employee`. L'option sera visuellement désactivée.
+- Un `Employee` peut uniquement démarrer une conversation avec un profil `Company` ou `Admin`.
+- Les profils `Company` et `Admin` peuvent communiquer avec tout le monde.
+
+#### Création de groupes (Médiation par un Manager)
+Les profils `Company` et `Admin` ont la capacité de créer des groupes de discussion.
+- **Comment ?**
+  1. Dans le widget "Utilisateurs en Ligne", des cases à cocher apparaissent à côté de chaque nom.
+  2. Cochez les employés que vous souhaitez réunir.
+  3. Un bouton **"Créer un Groupe"** apparaît. Cliquez dessus.
+- **Résultat** : Chaque participant reçoit une invitation et une fenêtre de discussion s'ouvre. Cette action de médiation est enregistrée dans le journal d'audit.
+
+### 5.3 Échange de Fichiers
+
+Vous pouvez envoyer des fichiers directement à un autre utilisateur en ligne.
+
+#### Envoyer un fichier
+- **Comment ?** Faites un **clic droit** sur le nom d'un utilisateur dans le widget "Utilisateurs en Ligne".
+- **Résultat** : Un menu contextuel "Envoyer un fichier à..." apparaît. Sélectionnez un utilisateur, une boîte de dialogue s'ouvrira pour vous permettre de choisir le fichier à envoyer depuis votre ordinateur.
+
+#### Configuration du dossier de réception
+Par défaut, les fichiers reçus sont sauvegardés dans le dossier `data/received_files/` de l'application. Vous pouvez personnaliser ce chemin :
+- **Où ?** Allez dans **Paramètres > Transferts de Fichiers (P2P)**.
+- **Comment ?** Cliquez sur le bouton "Modifier" pour sélectionner un nouveau dossier sur votre ordinateur où tous les futurs fichiers seront enregistrés.
+
+## 6. Gestion des disponibilités et synchronisation
 
 ### Synchronisation des calendriers
 - L'application peut connecter des services de calendrier externes.
@@ -177,7 +306,7 @@ La section "Rémunération" de la fiche employé a été conçue pour offrir fle
 - Le système analyse les plages horaires et signale les chevauchements.
 - Les conflits sont affichés visuellement pour aider à la décision.
 
-## 6. Gestion des données
+## 7. Gestion des données
 
 ### Ajouter ou modifier un partenaire
 - Utiliser le formulaire dédié pour renseigner les informations du partenaire.
@@ -192,7 +321,7 @@ La section "Rémunération" de la fiche employé a été conçue pour offrir fle
 - `scripts/setup_prospects_db.py` : crée la table `prospects` pour le suivi commercial.
 - `scripts/setup_tours_db.py` : crée la table `tours_valides` pour persister les parcours.
 
-## 7. Sécurité et confidentialité
+## 8. Sécurité et confidentialité
 
 ### Mode discret
 - Permet de masquer les colonnes financières en présentation.
@@ -252,7 +381,7 @@ Pour garantir la traçabilité, la sécurité et faciliter le débogage, TATBook
 - **Pour un audit métier rapide via l'interface** : utilisez la fonction "Consulter l'historique des sessions".
 - **Pour un diagnostic technique ou une archive complète** : consultez le fichier `logs/session.log`.
 
-#### Comment consulter le Journal d'Audit ?
+#### Consulter le Journal d'Audit
 
 Il existe deux manières de consulter le journal d'audit (`audit_trail`) depuis l'interface :
 
@@ -266,21 +395,9 @@ Il existe deux manières de consulter le journal d'audit (`audit_trail`) depuis 
 - **Où ?** Dans l'onglet **Personnel**, via le bouton <i class="fas fa-file-alt"></i> sur la ligne d'un employé.
 - **Comment ?** Affiche l'historique d'un employé spécifique, avec les mêmes options d'export multi-format.
 
-**2. Console de Diagnostic (Méthode Avancée)**
-- **Pour qui ?** `Admin`, `Editor`.
-- **Où ?** C'est un accès caché ("Easter Egg").
-- **Comment ?**
-  1. Cliquez **5 fois rapidement** sur le logo TATBooker dans l'en-tête.
-  2. Dans la console qui apparaît, tapez une requête SQL comme :
-     ```sql
-     SELECT * FROM audit_trail ORDER BY timestamp DESC LIMIT 100;
-     ```
-  3. Cliquez sur "Exécuter" pour voir les résultats bruts.
+> **Note pour les diagnostics avancés** : Pour toute inspection de données, il est **fortement recommandé** d'utiliser la **Console SQL** moderne et complète disponible dans l'onglet **Base de Données** (accessible au profil `Company`).
 
-> **Note** : Cette console de diagnostic est un outil de bas niveau. Pour une consultation simple et sécurisée des données, il est désormais recommandé d'utiliser la **Console SQL** de l'onglet **Base de Données**.
-
-
-## 8. Personnalisation Avancée : Gestion des Templates
+## 9. Personnalisation Avancée : Gestion des Templates
 
 TATBooker vous permet de personnaliser entièrement l'apparence des documents que vous générez (devis, factures, etc.) grâce à un puissant système de templates.
 
@@ -342,4 +459,4 @@ Lorsque vous créez ou éditez un template, une fenêtre modale s'ouvre avec un 
 
 ---
 
-*Guide utilisateur mis à jour le 29 juillet 2026 par Boris Vermaelen (TATDatas).*
+*Guide utilisateur mis à jour le 3 août 2026 par Boris Vermaelen (TATDatas).*
