@@ -10,7 +10,8 @@ const TourTab = {
         if (!viewport) return;
 
         console.log("[TourTab] Initialisation du rendu...");
-        if (StateStore.state.allPartners.length === 0) {
+        const allPartners = Array.isArray(StateStore.state.allPartners) ? StateStore.state.allPartners : [];
+        if (allPartners.length === 0) {
             console.log("[TourTab] Chargement des partenaires depuis l'API (cache vide)...");
             try {
                 await PartnerManager.fetchPartners();
@@ -26,7 +27,7 @@ const TourTab = {
 
     renderTourUI() {
         const viewport = document.getElementById('app-viewport');
-        const t = StateStore.state.tour;
+        const t = StateStore.state.tour || { step: 0, locality: '', housing: null, activity: null, startDate: '', endDate: '', activityDate: '', clientName: '' };
         console.log(`[TourTab-UI] Rendu de l'étape ${t.step}.`);
         if (!viewport) return;
 
@@ -49,7 +50,7 @@ const TourTab = {
     },
 
     _getTourStepHTML() {
-        const t = StateStore.state.tour;
+        const t = StateStore.state.tour || { step: 0, locality: '', housing: null, activity: null, startDate: '', endDate: '', activityDate: '', clientName: '' };
         console.log(`[TourTab-HTML] Génération HTML pour l'étape ${t.step}.`);
         switch (t.step) {
             case 0:

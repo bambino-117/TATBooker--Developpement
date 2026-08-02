@@ -17,11 +17,12 @@ const MapTab = {
         const discreetModeSetting = await ApiService.getSetting('discreet_mode', 'Employee', StateStore.state.currentUser?.id || 0);
         const isDiscreetMode = discreetModeSetting === 'True';
 
-        const partners = StateStore.state.allPartners.length > 0 
-            ? StateStore.state.allPartners
+        const partners = Array.isArray(StateStore.state.allPartners) && StateStore.state.allPartners.length > 0
+            ? [...StateStore.state.allPartners]
             : await PartnerManager.fetchPartners();
-        
-        StateStore.state.allPartners = partners;
+        const safePartners = Array.isArray(partners) ? partners : [];
+
+        StateStore.state.allPartners = safePartners;
 
         viewport.innerHTML = `
             <style>
@@ -45,23 +46,24 @@ const MapTab = {
                 <aside class="discovery-panel glass-aero">
                     <div class="discovery-header">
                         <h3>Discovery</h3>
-                        <span class="badge">${partners.length} lieux</span>
+                        <span class="badge">${safePartners.length} lieux</span>
                     </div>
                     <div class="discovery-list" id="map-partners-list">
-                        ${this._renderPartners(partners, isDiscreetMode)}
+                        ${this._renderPartners(safePartners, isDiscreetMode)}
                     </div>
                 </aside>
             </div>
         `;
 
-        this._initializeMap(partners, isDiscreetMode, viewport);
+        this._initializeMap(safePartners, isDiscreetMode, viewport);
         this.bindEvents(viewport);
         console.log("[MapTab] Rendu terminé.");
     },
 
     _renderPartners(partners, isDiscreetMode) {
-        console.log(`[MapTab] Rendu de la liste latérale (${partners.length} éléments)`);
-        return partners.map(p => {
+        const safePartners = Array.isArray(partners) ? partners : [];
+        console.log(`[MapTab] Rendu de la liste latérale (${safePartners.length} éléments)`);
+        return safePartners.map(p => {
             const nameDisplay = isDiscreetMode ? '*** (Confidentiel)' : (p.nom || 'N/A');
             const priceDisplay = isDiscreetMode ? '***' : `${p.prix_public || 'N/A'} EUR`;
             return `
@@ -97,6 +99,7 @@ const MapTab = {
         const mapElement = document.getElementById('leaflet-map');
         if (!mapElement) return;
 
+        const safePartners = Array.isArray(partners) ? partners : [];
         console.log("[MapTab-Leaflet] Initialisation du conteneur Leaflet...");
 
         // Vider les références précédentes pour éviter les doublons
@@ -111,7 +114,7 @@ const MapTab = {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(this.map);
 
-        partners.forEach(p => {
+        safePartners.forEach(p => {
             if (p.localite) {
                 const coords = this._getCoords(p.localite);
                 if (coords) {
@@ -150,7 +153,8 @@ const MapTab = {
             return;
         }
 
-        const partner = StateStore.state.allPartners.find(p => p.id === partnerId);
+        const allPartners = Array.isArray(StateStore.state.allPartners) ? StateStore.state.allPartners : [];
+        const partner = allPartners.find(p => p.id === partnerId);
         if (!partner) return;
 
         const coords = this._getCoords(partner.localite);

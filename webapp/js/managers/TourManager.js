@@ -556,7 +556,7 @@ const TourManager = {
         if (!t) return;
 
         const clientName = document.getElementById('tour-client-name')?.value.trim() || '';
-        
+
         if (!clientName) {
             UiService.showToast('Veuillez saisir le nom du client pour la facture.', 'warning');
             return;
@@ -565,6 +565,7 @@ const TourManager = {
         this.saveSessions();
 
         App.setStatus('Préparation de la facture...', 'info');
+
         try {
             const previewData = await ApiService.getTourPreview({
                 client_name: clientName,
@@ -574,13 +575,25 @@ const TourManager = {
                 start_date: t.startDate,
                 end_date: t.endDate
             });
-            
-            if (!previewData || !previewData.pdf_base64) throw new Error(previewData.error || 'Échec de la génération de l\'aperçu.');
-            
-            this._showPreviewModal(previewData.pdf_base64, async () => {
-                await this._executeFinalSave(clientName);
+
+            if (!previewData || !previewData.pdf_base64) {
+                throw new Error(previewData?.error || 'Échec de la génération de l\'aperçu.');
+            }
+
+            this._showPreviewModal(previewData, async () => {
+                const fullTourData = {
+                    locality: t.locality,
+                    housing: t.housing,
+                    activity: t.activity,
+                    start_date: t.startDate,
+                    end_date: t.endDate,
+                    activity_date: t.activityDate,
+                    user_id: StateStore.state.currentUser?.id || 0,
+                    client_name: clientName,
+                    html_content: previewData.html_content || null
+                };
+                await this._executeFinalSave(fullTourData);
             });
-            }, previewData);
         } catch (e) {
             console.error('[TourManager] finalizeTour error:', e);
             UiService.showToast(e.message || 'Erreur lors de la préparation de la facture.', 'error');
@@ -593,8 +606,8 @@ const TourManager = {
      * Affiche la modale d'aperçu PDF.
      */
     _showPreviewModal(previewData, onConfirm) {
-    _showPreviewModal(pdf_base64, onConfirm, previewData) {
         const { pdf_base64, html_content, tour_data } = previewData;
+        const clientLabel = (tour_data && tour_data.clientName) || this.activeTourState?.clientName || 'devis';
 
         const modal = document.createElement('div');
         modal.className = 'preview-modal-overlay glass-aero fade-in';
@@ -617,17 +630,14 @@ const TourManager = {
             await onConfirm();
         };
         document.getElementById('btn-edit-document').onclick = () => {
-            // Ferme la modale d'aperçu et ouvre l'éditeur
-            modal.remove(); 
+            modal.remove();
             DocumentEditorService.open(
-                `Édition du devis : ${tour_data.clientName}`,
+                `Édition du devis : ${clientLabel}`,
                 html_content,
                 async (modifiedHtml) => {
                     UiService.showToast("Génération du PDF personnalisé...", "info");
-                    // Appelle la sauvegarde finale avec le HTML modifié et les données complètes du tour
-                    const fullTourData = this._prepareFullTourData(tour_data.clientName, modifiedHtml);
+                    const fullTourData = this._prepareFullTourData(clientLabel, modifiedHtml);
                     await this._executeFinalSave(fullTourData);
-                    // Ferme la modale de l'éditeur
                     const editorModal = document.getElementById('document-editor-modal');
                     if (editorModal) editorModal.closest('.modal-overlay').remove();
                 }

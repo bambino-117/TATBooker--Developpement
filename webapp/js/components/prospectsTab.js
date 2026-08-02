@@ -15,7 +15,10 @@ const ProspectsTab = {
             const discreetModeSetting = await ApiService.getSetting('discreet_mode', 'Employee', StateStore.state.currentUser?.id || 0);
             const isDiscreetMode = discreetModeSetting === 'True';
 
-            const prospects = await ProspectManager.fetchProspects();
+            const prospects = Array.isArray(StateStore.state.allProspects) && StateStore.state.allProspects.length > 0
+                ? [...StateStore.state.allProspects]
+                : await ProspectManager.fetchProspects();
+            StateStore.state.allProspects = Array.isArray(prospects) ? prospects : [];
 
             viewport.innerHTML = `
                 <div class="prospects-view fade-in">
@@ -65,9 +68,10 @@ const ProspectsTab = {
         if (searchInput) {
             searchInput.addEventListener('input', (e) => {
                 const query = e.target.value.toLowerCase();
+                const allProspects = Array.isArray(StateStore.state.allProspects) ? StateStore.state.allProspects : [];
                 const filtered = Utils.filterCollection(
-                    StateStore.state.allProspects, 
-                    query, 
+                    allProspects,
+                    query,
                     ['nom', 'localite', 'statut']
                 );
                 const tbody = container.querySelector('#prospects-tbody');
@@ -101,7 +105,7 @@ const ProspectsTab = {
     },
 
     _renderRows(prospects, isDiscreetMode) {
-        if (!prospects) return '';
+        if (!Array.isArray(prospects)) return '';
 
         const statusStyles = {
             'Nouveau': { color: '#3498db', icon: 'fa-star' },
@@ -147,7 +151,7 @@ const ProspectsTab = {
         const isDiscreetMode = discreetModeSetting === 'True';
 
         // On utilise les données du cache Store rafraîchies par le manager
-        const prospects = StateStore.state.allProspects;
+        const prospects = Array.isArray(StateStore.state.allProspects) ? StateStore.state.allProspects : [];
         tbody.innerHTML = this._renderRows(prospects, isDiscreetMode);
         console.log("[ProspectsTab] Vue des données rafraîchie.");
     }

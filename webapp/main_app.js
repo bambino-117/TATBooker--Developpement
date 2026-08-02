@@ -9,7 +9,11 @@ const MainApp = {
 
             await ThemeManager.init();
             await SessionManager.init();
-            SessionWidget.render('session-widget-container'); // Initialisation globale du widget
+            if (window.SessionWidget && typeof window.SessionWidget.render === 'function') {
+                window.SessionWidget.render('session-widget-container');
+            } else {
+                console.warn('[MainApp] SessionWidget non chargé ou non initialisé.');
+            }
 
             // Utilisation de l'ApiService plutôt que pywebview direct pour plus de robustesse 
             if (window.ApiService) {

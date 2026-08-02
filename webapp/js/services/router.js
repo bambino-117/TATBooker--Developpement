@@ -37,33 +37,59 @@ const Router = {
             console.log(`[Router] Exécution du rendu pour : ${tabId}`);
             switch(tabId) {
                 case 'dashboard':
-                    await DashboardTab.render(options);
+                    if (window.DashboardTab && typeof window.DashboardTab.render === 'function') {
+                        await DashboardTab.render(options);
+                    }
                     break;
                 case 'partners':
-                    await PartnersTab.render(options);
+                    if (window.PartnersTab && typeof window.PartnersTab.render === 'function') {
+                        await PartnersTab.render(options);
+                    }
                     break;
                 case 'prospects':
-                    await ProspectsTab.render(options);
+                    if (window.ProspectsTab && typeof window.ProspectsTab.render === 'function') {
+                        await ProspectsTab.render(options);
+                    }
                     break;
                 case 'staff':
-                    await StaffTab.render(options);
+                    if (window.StaffTab && typeof window.StaffTab.render === 'function') {
+                        await StaffTab.render(options);
+                    }
                     break;
                 case 'database':
-                    await DatabaseTab.render();
+                    if (window.DatabaseTab && typeof window.DatabaseTab.render === 'function') {
+                        await DatabaseTab.render();
+                    }
                     break;
                 case 'tour':
-                    await TourTab.render(options);
+                    if (window.TourTab && typeof window.TourTab.render === 'function') {
+                        await TourTab.render(options);
+                    }
+                    break;
+                case 'calendar':
+                    if (window.CalendarTab && typeof window.CalendarTab.render === 'function') {
+                        await CalendarTab.render(options);
+                    } else {
+                        console.warn('[Router] CalendarTab non disponible.');
+                    }
                     break;
                 case 'map':
-                    await MapTab.render(options);
+                    if (window.MapTab && typeof window.MapTab.render === 'function') {
+                        await MapTab.render(options);
+                    }
                     break;
                 case 'maintenance':
-                    await MaintenanceTab.render(options);
+                    if (window.MaintenanceTab && typeof window.MaintenanceTab.render === 'function') {
+                        await MaintenanceTab.render(options);
+                    }
                     break;
                 case 'settings':
-                    await SettingsTab.render(options);
-                    // Initialisation du gestionnaire de repliement (folding) des sections
-                    if (window.SettingsFoldingManager) await window.SettingsFoldingManager.init(); // Utilisation de window.SettingsFoldingManager
+                    if (window.SettingsTab && typeof window.SettingsTab.render === 'function') {
+                        await SettingsTab.render(options);
+                        if (window.SettingsFoldingManager) await window.SettingsFoldingManager.init();
+                    } else {
+                        console.warn('[Router] SettingsTab non disponible.');
+                    }
                     break;
                 default:
                     console.error(`[Router] Onglet inconnu: ${tabId}`);

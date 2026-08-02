@@ -156,6 +156,116 @@ const UiService = {
         `;
         document.head.appendChild(style);
         document.body.prepend(banner);
+    },
+
+    /**
+     * Affiche un panneau flottant et déplaçable.
+     * @param {string} title - Titre du panneau.
+     * @param {string} content - Contenu HTML du panneau.
+     * @param {function} onDisplay - Callback exécuté après l'affichage.
+     */
+    showDraggablePanel(title, content, onDisplay) {
+        const panelId = 'draggable-panel-' + Date.now();
+        const panelHtml = `
+            <div id="${panelId}" class="draggable-panel" style="
+                position: fixed;
+                top: 50px;
+                right: 50px;
+                width: 500px;
+                max-height: 80vh;
+                background: var(--glass-bg);
+                backdrop-filter: blur(10px);
+                border: 1px solid var(--glass-border);
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 1000;
+                overflow: hidden;
+                cursor: move;
+            ">
+                <div class="panel-header" style="
+                    padding: 15px 20px;
+                    background: rgba(0,0,0,0.1);
+                    border-bottom: 1px solid var(--glass-border);
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    cursor: move;
+                ">
+                    <h3 style="margin: 0; font-size: 1.1em;">${title}</h3>
+                    <button class="btn-close" data-action="close" style="
+                        background: none;
+                        border: none;
+                        font-size: 1.5em;
+                        cursor: pointer;
+                        color: var(--text-dim);
+                        padding: 0 5px;
+                        line-height: 1;
+                    ">&times;</button>
+                </div>
+                <div class="panel-body" style="
+                    padding: 20px;
+                    max-height: calc(80vh - 60px);
+                    overflow-y: auto;
+                ">
+                    ${content}
+                </div>
+            </div>
+        `;
+        
+        const container = document.createElement('div');
+        container.innerHTML = panelHtml;
+        const panelEl = container.firstElementChild;
+        document.body.appendChild(panelEl);
+
+        // Ajouter la fonctionnalité de déplacement
+        this._makeDraggable(panelEl);
+
+        if (onDisplay) {
+            onDisplay(panelEl);
+        }
+    },
+
+    /**
+     * Rend un élément déplaçable.
+     * @param {HTMLElement} element - L'élément à rendre déplaçable.
+     */
+    _makeDraggable(element) {
+        let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+        
+        const dragMouseDown = (e) => {
+            e = e || window.event;
+            e.preventDefault();
+            // Obtenir la position de la souris au démarrage
+            pos3 = e.clientX;
+            pos4 = e.clientY;
+            document.onmouseup = closeDragElement;
+            document.onmousemove = elementDrag;
+        };
+
+        const elementDrag = (e) => {
+            e = e || window.event;
+            e.preventDefault();
+            // Calculer la nouvelle position
+            pos1 = pos3 - e.clientX;
+            pos2 = pos4 - e.clientY;
+            pos3 = e.clientX;
+            pos4 = e.clientY;
+            // Définir la nouvelle position de l'élément
+            element.style.top = (element.offsetTop - pos2) + "px";
+            element.style.left = (element.offsetLeft - pos1) + "px";
+        };
+
+        const closeDragElement = () => {
+            // Arrêter le déplacement lorsque le bouton de la souris est relâché
+            document.onmouseup = null;
+            document.onmousemove = null;
+        };
+
+        // Ajouter les écouteurs d'événements sur l'en-tête
+        const header = element.querySelector('.panel-header');
+        if (header) {
+            header.onmousedown = dragMouseDown;
+        }
     }
 };
 

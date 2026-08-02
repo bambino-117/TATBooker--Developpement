@@ -99,7 +99,7 @@ const ModalService = {
 
         const container = document.createElement('div');
         container.innerHTML = html.trim();
-        const modalEl = container.firstChild;
+        const modalEl = container.querySelector('.modal-overlay') || container.firstElementChild;
         if (modalEl) {
             document.body.appendChild(modalEl);
             this._bindEvents(modalEl, id);

@@ -12,12 +12,13 @@ const ProspectManager = {
             UiService.updateNetworkActivity(1);
             const prospects = await ApiService.getProspects();
             UiService.updateNetworkActivity(-1);
-            
+
+            const safeProspects = Array.isArray(prospects) ? prospects : [];
             if (window.StateStore) {
-                StateStore.state.allProspects = prospects;
+                StateStore.state.allProspects = safeProspects;
             }
-            console.log(`[ProspectManager] ${prospects.length} prospects récupérés.`);
-            return prospects;
+            console.log(`[ProspectManager] ${safeProspects.length} prospects récupérés.`);
+            return safeProspects;
         } catch (e) {
             UiService.updateNetworkActivity(-1);
             console.error("[ProspectManager] Erreur lors de la récupération des prospects:", e);

@@ -328,61 +328,82 @@ const StaffTab = {
      * Affiche une modale pour créer un nouvel utilisateur.
      */
     showCreateUserModal() {
-        console.log("[StaffTab] Affichage de la modale de création d'utilisateur.");
+        console.log("[StaffTab] Affichage de la fenêtre flottante de création d'utilisateur.");
         const bodyHtml = TemplateService.staffForm();
-
-        TemplateService.showFormModal("Nouvel Utilisateur", bodyHtml, async () => {
-            console.log("[StaffTab] Tentative de création d'utilisateur...");
-            const username = document.getElementById('form-staff-username').value.trim();
-            const fullname = document.getElementById('form-staff-fullname').value.trim();
-            const password = document.getElementById('form-staff-password').value;
-            const email = document.getElementById('form-staff-email').value.trim();
-            const role = document.getElementById('form-staff-role').value;
-            const phone = document.getElementById('form-staff-phone').value.trim();
-            const hire_date = document.getElementById('form-staff-hire-date').value;
-
-            if (!username || !password) {
-                console.warn("[StaffTab] Nom d'utilisateur ou mot de passe manquant.");
-                UiService.showToast("Le nom d'utilisateur et le mot de passe sont obligatoires.", "warning");
-                return false;
-            }
-
-            // Validation de la complexité du mot de passe (Objectif 35)
-            if (password.length < 8) {
-                console.warn("[StaffTab] Mot de passe trop court.");
-                UiService.showToast("Le mot de passe doit contenir au moins 8 caractères.", "warning");
-                return false;
-            }
-            if (!/\d/.test(password)) {
-                console.warn("[StaffTab] Mot de passe sans chiffre.");
-                UiService.showToast("Le mot de passe doit contenir au moins un chiffre.", "warning");
-                return false;
-            }
-
-            const success = await ApiService.call('auth', 'add_user', { username, password, role, email, fullname, phone, hire_date });
-            if (success) {
-                console.log(`[StaffTab] Utilisateur ${username} créé avec succès.`);
-                UiService.showToast(`Utilisateur ${username} créé avec succès.`, "success");
-                // Rafraîchissement intelligent selon l'onglet actif
-                if (StateStore.state.activeTab === 'staff') StaffTab.render();
-                else if (StateStore.state.activeTab === 'settings') SettingsTab.render();
-                return true;
-            }
-
-            UiService.showToast("Erreur lors de la création (l'utilisateur existe peut-être déjà).", "error");
-            console.error(`[StaffTab] Échec de la création de l'utilisateur ${username}.`);
-            return false;
-        }, "Créer", "Annuler", () => {
-            // Callback pour lier l'événement du toggle mot de passe
-            const toggle = document.getElementById('toggle-new-password');
-            const passInput = document.getElementById('form-staff-password');
+        
+        // Créer le contenu HTML complet avec les boutons
+        const panelContent = `
+            ${bodyHtml}
+            <div class="modal-actions" style="margin-top: 20px; text-align: right;">
+                <button class="btn-secondary" data-action="close">Annuler</button>
+                <button class="btn-primary" data-action="confirm">Créer</button>
+            </div>
+        `;
+        
+        // Utiliser UiService.showDraggablePanel pour une fenêtre flottante
+        UiService.showDraggablePanel('Nouvel Utilisateur', panelContent, (panelEl) => {
+            // Lier l'événement du toggle mot de passe
+            const toggle = panelEl.querySelector('#toggle-new-password');
+            const passInput = panelEl.querySelector('#form-staff-password');
             if (toggle && passInput) {
                 toggle.addEventListener('click', () => {
                     const isPassword = passInput.type === 'password';
                     passInput.type = isPassword ? 'text' : 'password';
                 });
             }
-        }, "Créer");
+            
+            // Lier le bouton de fermeture
+            const closeBtn = panelEl.querySelector('[data-action="close"]');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => panelEl.remove());
+            }
+            
+            // Lier le bouton de confirmation
+            const confirmBtn = panelEl.querySelector('[data-action="confirm"]');
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', async () => {
+                    console.log("[StaffTab] Tentative de création d'utilisateur...");
+                    const username = panelEl.querySelector('#form-staff-username').value.trim();
+                    const fullname = panelEl.querySelector('#form-staff-fullname').value.trim();
+                    const password = panelEl.querySelector('#form-staff-password').value;
+                    const email = panelEl.querySelector('#form-staff-email').value.trim();
+                    const role = panelEl.querySelector('#form-staff-role').value;
+                    const phone = panelEl.querySelector('#form-staff-phone').value.trim();
+                    const hire_date = panelEl.querySelector('#form-staff-hire-date').value;
+
+                    if (!username || !password) {
+                        console.warn("[StaffTab] Nom d'utilisateur ou mot de passe manquant.");
+                        UiService.showToast("Le nom d'utilisateur et le mot de passe sont obligatoires.", "warning");
+                        return;
+                    }
+
+                    // Validation de la complexité du mot de passe (Objectif 35)
+                    if (password.length < 8) {
+                        console.warn("[StaffTab] Mot de passe trop court.");
+                        UiService.showToast("Le mot de passe doit contenir au moins 8 caractères.", "warning");
+                        return;
+                    }
+                    if (!/\d/.test(password)) {
+                        console.warn("[StaffTab] Mot de passe sans chiffre.");
+                        UiService.showToast("Le mot de passe doit contenir au moins un chiffre.", "warning");
+                        return;
+                    }
+
+                    const success = await ApiService.call('auth', 'add_user', { username, password, role, email, fullname, phone, hire_date });
+                    if (success) {
+                        console.log(`[StaffTab] Utilisateur ${username} créé avec succès.`);
+                        UiService.showToast(`Utilisateur ${username} créé avec succès.`, "success");
+                        // Rafraîchissement intelligent selon l'onglet actif
+                        if (StateStore.state.activeTab === 'staff') StaffTab.render();
+                        else if (StateStore.state.activeTab === 'settings') SettingsTab.render();
+                        panelEl.remove();
+                    } else {
+                        UiService.showToast("Erreur lors de la création (l'utilisateur existe peut-être déjà).", "error");
+                        console.error(`[StaffTab] Échec de la création de l'utilisateur ${username}.`);
+                    }
+                });
+            }
+        });
     },
 
     /**

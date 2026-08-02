@@ -206,7 +206,7 @@ class AuthHandler:
         )
         return True
     
-     def get_legal_info(self, country_code: str):
+    def get_legal_info(self, country_code: str):
         """
         Récupère les informations légales (URL source) pour un code pays donné.
         """

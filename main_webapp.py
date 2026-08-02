@@ -1,6 +1,7 @@
 import os
 import sys
 import warnings
+import inspect
 import webview
 import logging
 from infra.crash_manager import CrashManager
@@ -108,13 +109,19 @@ def start_webapp():
 
         icon_path = os.path.join(webapp_dir, 'assets', icon_filename)
 
-        main_window = webview.create_window(
-            'TATBooker' + (' (Mode Sans Échec)' if safe_mode else ''),
-            url=os.path.join(webapp_dir, 'index.html'),
-            js_api=api_bridge,
-            width=1200, height=800, min_size=(1000, 700), hidden=True, background_color='#1E2837',
-            icon=icon_path
-        )
+        create_window_args = {
+            'title': 'TATBooker' + (' (Mode Sans Échec)' if safe_mode else ''),
+            'url': os.path.join(webapp_dir, 'index.html'),
+            'js_api': api_bridge,
+            'width': 1200,
+            'height': 800,
+            'min_size': (1000, 700),
+            'hidden': True,
+            'background_color': '#1E2837',
+        }
+        if 'icon' in inspect.signature(webview.create_window).parameters:
+            create_window_args['icon'] = icon_path
+        main_window = webview.create_window(**create_window_args)
 
         # Fonction de nettoyage à la fermeture de l'application
         def on_closing():
@@ -125,11 +132,18 @@ def start_webapp():
             return True # Autorise la fermeture de la fenêtre
         main_window.events.closing += on_closing
 
-        login_window = webview.create_window(
-            'TATBooker Connexion', url=os.path.join(webapp_dir, 'splash.html'),
-            js_api=api_bridge, fullscreen=True, frameless=True,
-            transparent=True, on_top=True, icon=icon_path
-        )
+        login_window_args = {
+            'title': 'TATBooker Connexion',
+            'url': os.path.join(webapp_dir, 'splash.html'),
+            'js_api': api_bridge,
+            'fullscreen': True,
+            'frameless': True,
+            'transparent': True,
+            'on_top': True,
+        }
+        if 'icon' in inspect.signature(webview.create_window).parameters:
+            login_window_args['icon'] = icon_path
+        login_window = webview.create_window(**login_window_args)
 
         window_manager.set_windows(login_window, main_window)
         ui_delegate.set_window(main_window)

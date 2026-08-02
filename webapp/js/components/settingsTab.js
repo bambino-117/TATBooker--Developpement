@@ -327,6 +327,40 @@ const SettingsTab = {
         console.log("[SettingsTab] Rendu terminé.");
     },
 
+    async loadLicenseInfo() {
+        const container = document.getElementById('license-info-content');
+        if (!container) return;
+
+        try {
+            const result = await ApiService.call('auth', 'get_license_info', {});
+            if (!result || result.success === false) {
+                container.innerHTML = '<p class="text-dim">Aucune information de licence disponible.</p>';
+                return;
+            }
+
+            const licensee = result.licensee || 'N/A';
+            const expiresAt = result.expires_at || 'N/A';
+            const seats = result.seats || { total: 0, used: 0, remaining: 0 };
+            container.innerHTML = `
+                <div class="settings-item">
+                    <span>Licence</span>
+                    <strong>${licensee}</strong>
+                </div>
+                <div class="settings-item">
+                    <span>Expiration</span>
+                    <strong>${expiresAt}</strong>
+                </div>
+                <div class="settings-item">
+                    <span>Utilisation des sièges</span>
+                    <strong>${seats.used ?? 0} / ${seats.total ?? 0}</strong>
+                </div>
+            `;
+        } catch (error) {
+            console.error('[SettingsTab] Erreur lors du chargement de la licence:', error);
+            container.innerHTML = '<p class="text-dim">Impossible de charger les informations de licence.</p>';
+        }
+    },
+
     bindEvents(container) {
         // 1. Écouteurs pour les changements de paramètres
         container.querySelectorAll('[data-setting]').forEach(el => {
@@ -350,12 +384,12 @@ const SettingsTab = {
             if (!actionEl) return;
 
             const action = actionEl.dataset.action;
-            
+
             switch (action) {
                 case 'toggle-theme': ThemeManager.toggleTheme(); break;
-                case 'reset-section': 
+                case 'reset-section':
                     e.stopPropagation();
-                    SettingsManager.resetCategory(actionEl.dataset.category); 
+                    SettingsManager.resetCategory(actionEl.dataset.category);
                     break;
                 case 'create-user': StaffTab.showCreateUserModal(); break;
                 case 'nav-staff': Router.navigateTo('staff'); break;
@@ -369,21 +403,22 @@ const SettingsTab = {
                 case 'select-p2p-receive-path': this.selectP2PReceivePath(); break;
             }
         });
+
+        const clearSessionsBtn = container.querySelector('#btn-clear-tour-sessions');
+        if (clearSessionsBtn) {
+            clearSessionsBtn.addEventListener('click', () => {
+                TemplateService.showConfirm(
+                    "Nettoyer les sessions ?",
+                    "Toutes les sessions de création de tour non finalisées seront perdues. Cette action est irréversible. Continuer ?",
+                    async () => {
+                        await TourManager.clearAllTourSessions();
+                    },
+                    "Nettoyer",
+                    "btn-danger"
+                );
+            });
+        }
     },
-                const clearSessionsBtn = container.querySelector('#btn-clear-tour-sessions');
-            if (clearSessionsBtn) {
-                clearSessionsBtn.addEventListener('click', () => {
-                    TemplateService.showConfirm(
-                        "Nettoyer les sessions ?",
-                        "Toutes les sessions de création de tour non finalisées seront perdues. Cette action est irréversible. Continuer ?",
-                        async () => {
-                            await TourManager.clearAllTourSessions();
-                        },
-                        "Nettoyer",
-                        "btn-danger" // Style du bouton de confirmation
-                    );
-                });
-            }
 
     /**
      * Affiche l'historique des sessions de l'utilisateur dans une modale.
@@ -556,7 +591,8 @@ const SettingsTab = {
         if (!listContainer) return;
 
         try {
-            const templates = await ApiService.call('system', 'get_user_templates');
+            const response = await ApiService.call('system', 'get_user_templates');
+            const templates = Array.isArray(response) ? response : [];
             if (templates.length === 0) {
                 listContainer.innerHTML = '<p class="text-dim" style="text-align: center;">Aucun template personnalisé importé.</p>';
                 return;

@@ -17,7 +17,11 @@ const PartnersTab = {
         const discreetModeSetting = await ApiService.getSetting('discreet_mode', 'Employee', StateStore.state.currentUser?.id || 0);
         const isDiscreetMode = discreetModeSetting === 'True';
 
-        let partners = await PartnerManager.fetchPartners();
+        let partners = Array.isArray(StateStore.state.allPartners) && StateStore.state.allPartners.length > 0
+            ? [...StateStore.state.allPartners]
+            : await PartnerManager.fetchPartners();
+        partners = Array.isArray(partners) ? partners : [];
+        StateStore.state.allPartners = partners;
         let restoredFilterValue = StateStore.state.restoredPartnerFilter || '';
 
         // Si un filtre a été restauré, on l'applique
@@ -98,9 +102,10 @@ const PartnersTab = {
         if (searchInput) {
             searchInput.addEventListener('input', (e) => {
                 const query = e.target.value.toLowerCase();
+                const allPartners = Array.isArray(StateStore.state.allPartners) ? StateStore.state.allPartners : [];
                 const filtered = Utils.filterCollection(
-                    StateStore.state.allPartners, 
-                    query, 
+                    allPartners,
+                    query,
                     ['nom', 'localite', 'type']
                 );
                 const tbody = container.querySelector('#partners-tbody');
@@ -128,8 +133,9 @@ const PartnersTab = {
     _renderRows(partners, isDiscreetMode) {
         const userRole = StateStore.state.currentUser?.role;
         const canManageUbo = ['Admin', 'Company'].includes(userRole);
+        const safePartners = Array.isArray(partners) ? partners : [];
 
-        return partners.map(p => {
+        return safePartners.map(p => {
             // Calcul de l'alerte d'expiration UBO (Seuil de 5 ans RGPD)
             let uboAlertHtml = '';
             if (canManageUbo && p.ubo_nom && p.updated_at) {
@@ -187,7 +193,7 @@ const PartnersTab = {
         const discreetModeSetting = await ApiService.getSetting('discreet_mode', 'Employee', StateStore.state.currentUser?.id || 0);
         const isDiscreetMode = discreetModeSetting === 'True';
 
-        const partners = StateStore.state.allPartners;
+        const partners = Array.isArray(StateStore.state.allPartners) ? StateStore.state.allPartners : [];
         tbody.innerHTML = this._renderRows(partners, isDiscreetMode);
         console.log("[PartnersTab] Vue des données rafraîchie.");
     }

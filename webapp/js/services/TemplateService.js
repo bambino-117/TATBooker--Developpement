@@ -205,7 +205,7 @@ const TemplateService = {
         };
 
         return `
-            <div class="staff-form-container">
+            <form id="staff-form" class="staff-form-container" onsubmit="return false;">
                 <style>.form-grid { grid-template-columns: 1fr 1fr !important; }</style>
                 <div class="form-section">
                     <h4 class="form-section-title">Identifiants</h4>
@@ -213,16 +213,14 @@ const TemplateService = {
                         <div class="form-group">${createClearableHTML('form-staff-username', "Nom d'utilisateur", "Identifiant unique", userData.username, 'text', isEditing)}</div>
                         <div class="form-group">${createClearableHTML('form-staff-fullname', "Nom complet", "Prénom Nom", userData.fullname)}</div>
                         ${!isEditing ? `
-                        <div class="form-group">
-                            <div class="form-group span-2">
+                        <div class="form-group span-2">
                             <label for="form-staff-password">Mot de passe</label>
                             <div class="clearable-input-container" style="position:relative;">
-                                <input type="password" id="form-staff-password" placeholder="•••••••• (min. 8 car., 1 chiffre)" value="">
+                                <input type="password" id="form-staff-password" name="password" placeholder="•••••••• (min. 8 car., 1 chiffre)" value="">
                                 <span id="toggle-new-password" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer; color:var(--text-dim);">👁</span>
                             </div>
                         </div>
                         ` : ''}
-                        </div>
                     </div>
                 </div>
 
@@ -257,24 +255,25 @@ const TemplateService = {
                             <div class="form-group">
                                 <label for="employee-country">Pays</label>
                                 <select id="employee-country" class="form-control">
-                                    <!-- Options chargées dynamiquement -->
+                                    <option value="">-- Sélectionner un pays --</option>
+                                    <option value="ZA" ${userData.country_code === 'ZA' ? 'selected' : ''}>Afrique du Sud</option>
+                                    <option value="FR" ${userData.country_code === 'FR' ? 'selected' : ''}>France</option>
+                                    <option value="US" ${userData.country_code === 'US' ? 'selected' : ''}>États-Unis</option>
                                 </select>
                                 <div id="legal-info-container" class="mt-1"></div>
                             </div>
                             <div class="form-group">
                                 <label for="employee-currency">Devise du Salaire</label>
-                                <select id="employee-currency" class="form-control" disabled>
+                                <select id="employee-currency" class="form-control" ${!userData.country_code ? 'disabled' : ''}>
                                     <!-- Options chargées dynamiquement -->
                                 </select>
-                            </div>
-                            <div class="form-group span-2">
-                                <hr style="border-color: var(--glass-border); margin: 15px 0;">
                             </div>
                         ` : ''}
                         <div class="form-group span-2">${createClearableHTML('form-staff-notes', "Notes internes", "Informations internes sur l'utilisateur", userData.notes)}</div>
                     </div>
                 </div>
 
+                ${canEditSensitiveData ? `
                 <div class="form-section">
                     <h4 class="form-section-title">Rémunération</h4>
                     <div class="form-grid">
@@ -283,21 +282,20 @@ const TemplateService = {
                             <div class="input-group">
                                 <input type="number" id="form-staff-commission-pct" class="form-control" 
                                        placeholder="Ex: 5" value="${userData.sales_commission_pct || ''}" 
-                                       ${!canEditSensitiveData ? 'disabled' : ''}
                                        step="0.1">
                             </div>
                         </div>
                         <div class="form-group span-2">
                             <label for="form-staff-hourly-wage">Taux Horaire Brut</label>
                             <div class="input-group">
-                                ${userData.is_wage_locked && canEditSensitiveData ? `
+                                ${userData.is_wage_locked ? `
                                     <button id="wage-unlock-btn" class="btn btn-outline-warning" type="button" title="Déverrouiller pour modifier">
                                         <i class="fas fa-lock"></i>
                                     </button>
                                 ` : ''}
                                 <input type="number" id="form-staff-hourly-wage" class="form-control" 
                                        placeholder="Ex: 12.50" value="${userData.hourly_wage || ''}" 
-                                       ${!canEditSensitiveData || userData.is_wage_locked ? 'disabled' : ''}
+                                       ${userData.is_wage_locked ? 'disabled' : ''}
                                        step="0.01">
                                 <span id="wage-currency-symbol" class="input-group-text">--</span>
                                 <button id="wage-help-btn" class="btn btn-outline-info" type="button" title="Aide sur le salaire minimum légal">
@@ -307,13 +305,14 @@ const TemplateService = {
                         </div>
                     </div>
                 </div>
+                ` : ''}
                 ${isEditing ? `
                 <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--glass-border);">
                     <button type="button" class="btn-secondary" style="width: 100%; background: rgba(251, 191, 36, 0.1); color: var(--status-warning);" data-action="reset-password" data-id="${userData.id}">
                         ⟲ Réinitialiser le mot de passe
                     </button>
                 </div>` : ''}
-            </div>`;
+            </form>`;
     },
 
     /**
@@ -380,16 +379,25 @@ const TemplateService = {
         
         const container = document.createElement('div');
         container.innerHTML = modalHtml;
-        const modalEl = container.firstChild;
+        const modalEl = container.querySelector('.modal-overlay.active.fade-in') || container.firstElementChild;
+        if (!modalEl) {
+            console.error('[TemplateService] Impossible de créer la modale de formulaire : élément modal introuvable.');
+            return;
+        }
         document.body.appendChild(modalEl);
 
-        modalEl.querySelector('[data-action="close"]').addEventListener('click', () => modalEl.remove());
-        modalEl.querySelector('[data-action="confirm"]').addEventListener('click', async () => {
-            const result = await onConfirm();
-            if (result !== false) { // La callback peut retourner false pour empêcher la fermeture
-                modalEl.remove();
-            }
-        });
+        const closeBtn = modalEl.querySelector('[data-action="close"]');
+        const confirmBtn = modalEl.querySelector('[data-action="confirm"]');
+
+        if (closeBtn) { closeBtn.addEventListener('click', () => modalEl.remove()); }
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', async () => {
+                const result = await onConfirm();
+                if (result !== false) {
+                    modalEl.remove();
+                }
+            });
+        }
 
         if (onDisplay) {
             onDisplay(modalEl);

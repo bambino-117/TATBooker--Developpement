@@ -67,8 +67,8 @@ const CalendarTab = {
 
         try {
             // Appel au nouveau handler backend
-            const tours = await ApiService.execute('calendar', 'get_booked_tours');
-            this.allTours = tours || [];
+            const tours = await ApiService.call('calendar', 'get_booked_tours');
+            this.allTours = Array.isArray(tours) ? tours : [];
 
             // Initialisation de FullCalendar
             this.calendarInstance = new FullCalendar.Calendar(calendarEl, {
@@ -290,8 +290,8 @@ const CalendarTab = {
                 // Gérer le changement de statut
                 document.getElementById('tour-status-select').onchange = async (e) => {
                     const newStatus = e.target.value;
-                    const result = await ApiService.execute('calendar', 'update_tour_status', { tour_id: tour.id, new_status: newStatus });
-                    if (result.success) {
+                    const result = await ApiService.call('calendar', 'update_tour_status', { tour_id: tour.id, new_status: newStatus });
+                    if (result?.success) {
                         UiService.showToast(`Statut du tour #${tour.id} mis à jour.`, 'success');
                         tour.status = newStatus; // Mettre à jour l'objet local
                         this.applyFiltersAndRender(); // Rafraîchir le calendrier

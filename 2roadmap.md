@@ -50,11 +50,7 @@ cd Documents/TATDatas/TATBooker/python scripts/setup_env.py
 
 # --- PHASE 2 : EXPANSION (BETA / POST-BETA) ---
 
-## Objectif 64 : Refactorisation de `main_webapp.py` – Élimination du God Object [TERMINÉ]
-**Description** : Découpler la classe monolithique `WebApi` en handlers spécialisés pour améliorer la sécurité (thread-safety), la testabilité et la maintenance. 
 
-## Objectif 68 : Refactorisation de `app_controller.py` – Contrôleurs Spécialisés [TERMINÉ]
-**Description** : Réduire la complexité de `AppController` en déléguant le routage métier à des sous-contrôleurs (Handlers de logique) pour supprimer l'effet "entonnoir".
 
 =========================================
 NOTE
@@ -82,7 +78,7 @@ NOTE
 - [ ] **Bouton d'Acquisition** : Intégrer un bouton dans les paramètres du profil "Company" (`SettingsTab`) pour initier le processus d'acquisition des données partenaires.
 - [ ] **Analyse et Reporting** : Mettre en place des outils d'analyse pour exploiter les données agrégées de TATData.
 
-# Objectif 34 : Options de négociations dans les segments de ventes "make a tour"
+# Objectif 34 : Options de négociations dans les segments de ventes "make a tour" [SUSPENDU]
 ***Description** : Implémenter une fonction de négociation de prix au profil "Employee" et "Company" sous la forme d'un bouton dans le processus de booking qui applique un tarifs recalculé par % diminutif ou par abaissement à la dizaine, centaine, miliers inférieur(e). La prémièr idée est une case à cocher dans la tuile étendue dans l'espace tarif ou dans les appels de bookings via l'app. Quoiqu'il en soit, le partenaire est averti qu'un prix veut être négocié et a un délai raisonnable pour réagir, sans quoi, la négociation est nulle et le prix ramené au prix normal. 
 - [ ] **Réflexion**: par quel canal le partenaire peut il être informé d'un prix à négocier?
 - [ ] **Template**: un template par cas de figure dans /assets/templates/templates/pricing/
@@ -96,21 +92,38 @@ NOTE
 ### Objectif 69 : Personnalisation des Templates de Documents
 **Description** : Permettre à l'utilisateur (profil `Company`) de spécifier son propre dossier de templates pour les devis, factures et autres documents PDF.
 - [X] **UI (SettingsTab)** : Ajouter un champ dans les paramètres pour sélectionner un dossier contenant les fichiers `quote_template.html`, `invoice_template.html` et `templatedoc.css`.
-- [ ] **Core (BillingService)** : Modifier le service pour qu'il utilise le chemin défini dans les paramètres, avec un fallback sur le dossier `assets/templates/` par défaut.
+- [X] **Core (BillingService)** : Modifier le service pour qu'il utilise le chemin défini dans les paramètres, avec un fallback sur le dossier `assets/templates/` par défaut.
 - [X] **Documentation** : Mettre à jour le `GUIDE_UTILISATEUR.md` pour expliquer comment créer et utiliser des templates personnalisés.
 - [ ] **Sécurité** : Valider que le dossier sélectionné contient bien les fichiers attendus avant de sauvegarder le paramètre.
 
-### Objectif 23 : Terminal Isolé & Maintenance Bas Niveau
-**Description** : Déploiement d'un outil CLI indépendant pour la maintenance lourde et la réparation de base de données.
-- [ ] **Terminal Dédié (CLI)** : Interface shell isolée (`admin-tatbooker.sh`) pour les interventions sans UI.
-- [ ] **Réparation DB** : Scripts de reconstruction et de migration de masse via le Terminal.
-- [ ] **Accès Bas Niveau** : Manipulation directe des fichiers de configuration et des secrets via shell sécurisé.
+### Objectif 75 : Écosystème Peer-to-Peer (P2P) via Employee ID
+**Description** : Développer un ensemble de fonctionnalités de collaboration directe entre utilisateurs, en utilisant l'Employee ID comme identifiant unique pour établir des connexions P2P.
+**Note de Versionning** : Cette fonctionnalité représente une avancée majeure et sera publiée sous la version `V3.1.x`.
+- [X] **Étape 1 : Infrastructure (Discovery Service)**
+    - [X] **Backend** : Créer `core/p2p_discovery_service.py` pour gérer la présence des utilisateurs sur le réseau. (Implémentation du broadcast UDP)
+    - [X] **Backend** : Créer `infra/webapp/handlers/p2p_handler.py` pour exposer la liste des utilisateurs en ligne.
+    - [X] **Backend** : Mettre à jour `main_webapp.py` pour lancer le service de découverte dans un thread séparé.
+    - [X] **Frontend** : Modifier `webapp/js/components/dashboardTab.js` pour ajouter un widget "Utilisateurs en Ligne" et appeler le nouveau handler.
 
-### Objectif 24 : Refonte Visuelle & Animations
-**Description** : Modernisation profonde de l'expérience utilisateur.
-- [ ] **Script de Référence** : Création d'un script `visual_redesign_reference.py` illustrant les nouveaux standards UI/UX.
-- [ ] **Workflow** : Ajouter un onglet "Calendrier des tours" pour la visualisation des réservations en cours.
-- [ ] **Map UX** : Centrer automatiquement la carte et afficher un marqueur lors de la sélection d'un partenaire (Point 51).
+- [X] **Étape 2 : Messagerie Instantanée Simplifiée**
+    - [X] **Backend** : Étendre `core/p2p_discovery_service.py` pour inclure une logique de communication par sockets pour les messages.
+    - [X] **Frontend** : Créer un nouveau composant `webapp/js/components/ChatWindow.js` pour l'interface de chat flottante.
+    - [X] **Frontend** : Créer un nouveau manager `webapp/js/managers/P2PManager.js` pour gérer l'état des conversations et la communication avec le backend.
+    - [X] **Frontend** : Mettre à jour `webapp/js/components/dashboardTab.js` pour que le clic sur un utilisateur ouvre une `ChatWindow`.
+
+- [X] **Étape 3 : Échange de Fichiers P2P**
+    - [X] **Backend** : Créer `core/p2p_file_transfer_service.py` pour gérer l'envoi et la réception de fichiers en P2P.
+    - [X] **Backend** : Mettre à jour `core/settings_service.py` pour gérer le chemin du dossier de réception.
+    - [X] **Frontend** : Ajouter une section dans `webapp/js/components/settingsTab.js` pour configurer le dossier de réception des fichiers.
+    - [X] **Frontend** : Ajouter un menu contextuel "Envoyer à..." dans les onglets pertinents (ex: `PartnersTab.js`) qui interagira avec le `P2PManager`.
+
+- [ ] **Étape 4 : Sécurité & Permissions**
+    - [X] **Backend** : Renforcer `infra/webapp/handlers/p2p_handler.py` et `core/p2p_discovery_service.py` pour appliquer les règles de communication (`Employee` -> `Company` uniquement).
+    - [X] **Backend** : Ajouter une méthode de médiation dans `p2p_handler.py` et journaliser l'action via `infra/activity_service.py`.
+    - [X] **Frontend (UX de Médiation)** : Implémenter la logique de "tirer un fil" dans `webapp/js/components/dashboardTab.js` pour permettre au manager de créer des groupes de discussion.
+
+- [ ] **Étape 5 : Documentation**
+    - [X] **Guide** : Mettre à jour `docs/GUIDE_UTILISATEUR.md` avec de nouvelles sections dédiées à la messagerie, à l'échange de fichiers et à la gestion des permissions P2P.
 
 ### Objectif 38 : Moteur de Géo-Données Hybride (Multi-Provider)
 **Description** : Implémenter un système d'auto-complétion résilient avec cascade de secours (Fallback).
@@ -137,7 +150,7 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
 
 # Objectif 50 : Optimisation Système & Privacy [Windows Only]
 **Description** : Intégrer au package d'installation un module de "Debloat" pour désactiver la télémétrie Windows et optimiser les performances de l'hôte.
-- [ ] **Développement du Script Shell** : Créer un script PowerShell (`assets/scripts/win_debloat.ps1`) ciblant les services de télémétrie, de diagnostic et les tâches planifiées intrusives.
+- [ ] **Développement du Script Shell** : Créer un script PowerShell (`assets/scripts/win_debloat.ps1`) ciblant les services de télémétrie, de diagnostic et les tâches planifiées intrusives. (pour profile Admin et Editor seulement - à renseigner dans le guide comme option pour optimisation de machine hôte)
 - [ ] **Intégration Installeur** : Configurer l'installeur (Inno Setup ou MSI) pour proposer l'exécution du script en fin d'installation.
 - [ ] **Sécurisation & Consentement** : Implémenter une case à cocher explicite "Optimiser Windows pour TATBooker (Privacy)" pour respecter le choix de l'utilisateur.
 - [ ] **Restauration** : Prévoir une fonction de rollback pour restaurer les services Windows en cas de besoin utilisateur.
@@ -173,45 +186,25 @@ Le serveur d'update sera en préparation prochainnement sur une machine dédiée
 **Statut** : Migration de l'interface et de l'infrastructure de base terminée (V2.86).
 
 
-# Objectif 55 : Orchestration Splashscreen & Chargement Différé [TERMINÉ]
-**Description** : Garantir une expérience de démarrage stable et sécurisée en contrôlant le flux temporel et l'accès aux données.
-- [x] **Étape 1 : Logique de Temporisation (6s)** :
-- [x] **Étape 1 : Logique de Temporisation (6s)** :
-    - Implémenter un timer de sécurité (Promise) de 6000ms dans `app.init()`.
-    - Créer un moteur de progression fluide qui interpole la barre de 0 à 100% sur cette durée, indépendamment de la vitesse du backend.
-- [x] **Étape 2 : Séquençage UI Splash** :
-    - Conditionner l'appel à `switchToSplashLogin()` à la double validation : `Timer 6s fini` ET `Initialisation Backend terminée`.
-    - Gérer la transition visuelle (fondu) entre les Logs et les champs d'authentification.
-- [x] **Étape 3 : Isolation du Dashboard** :
-    - Modifier `index.html` pour s'assurer que `.app-container` reste vide de données au démarrage.
-    - Retenir l'appel aux Managers (Partner, Prospect, etc.) tant que le signal `AUTH_SUCCESS` n'est pas émis.
-- [x] **Étape 4 : Révélation et Nettoyage** :
-    - Implémenter l'animation de retrait du Splashscreen (transition opacity).
-    - Détruire physiquement les éléments du Splashscreen du DOM après la transition pour libérer la mémoire.
-- [x] **Étape 5 : Gestion du "Remember Me"** :
-    - Intégration du toggle UI et transmission de l'état au backend via ApiService. Redirection directe si session active. [TERMINÉ]
 
 # Objectif 53 : Retouches de Polissage (Pré-Béta) [EN COURS]
-- [ ] **Branding** : Ajouter un favicon (.ico) à l'application Webview.
+- [X] **Branding** : Ajouter un favicon (.ico) à l'application Webview.
 - [ ] **Focus** : Produire le guide spécifique pour l'onglet 'Make a Tour' avec schémas de flux de données (Point 3).
-- [ ] **Confort** : Ajouter un encadré dans le dashbord (all profiles) pour afficher le dernier partenaire acquis. 
+- [x] **Confort** : Ajouter un encadré dans le dashbord (all profiles) pour afficher le dernier partenaire acquis. 
 
-# Objectif 71 : Interface de Maintenance de la Base de Données (ETAPES DE DEV)
-**Description** : Créer un onglet "Base de Données" dédié à la consultation de l'état de santé de la base et à l'exécution d'opérations de maintenance. L'accès à cet onglet sera strictement contrôlé par le système de permissions et initialement réservé au profil `Company`.
-- **Backend (Infrastructure)** :
-    - [X] Créer `infra/webapp/handlers/database_handler.py` pour exposer les endpoints nécessaires (ex: `get_db_status`, `run_vacuum`, `create_backup`).
-    - [ ] Créer `core/database_service.py` pour encapsuler la logique métier (calcul des statistiques, exécution des commandes de maintenance).
-    - [ ] Mettre à jour `infra/permission_service.py` avec une nouvelle permission `ACCESS_DATABASE_TAB`.
-- **Frontend (UI/UX)** :
-    - [X] Créer le composant `webapp/js/components/databaseTab.js` pour construire l'interface de l'onglet.
-    - [ ] Dans `webapp/js/main_app.js`, conditionner l'affichage de l'onglet "Base de Données" à la présence de la permission `ACCESS_DATABASE_TAB` dans les informations de l'utilisateur connecté.
-    - [X] Concevoir l'interface pour afficher des cartes statistiques (taille DB, nombre de partenaires, etc.) et des boutons d'action pour la maintenance.
-- **Intégration & Sécurité** :
-    - [X] Enregistrer le nouveau `DatabaseHandler` dans le `Bridge` au démarrage de l'application.
-    - [ ] Assurer que le profil `Employee` ne voit jamais l'onglet et que ses tentatives d'accès direct aux endpoints API sont rejetées.
 
-# Objectif 72 : Gestion Avancée de la Rémunération [COMPLETE]
+# Objectif 23 : Terminal Isolé & Maintenance Bas Niveau[ABANDONDRE]
+# Objectif 24 : Refonte Visuelle & Animations [COMPLETE]
+# Objectif 55 : Orchestration Splashscreen & Chargement Différé [TERMINÉ]
 # Objectif 60 : Démarrage sur Base de Données Isolée (init.db) [COMPLETE]
+# Objectif 64 : Refactorisation de `main_webapp.py` – Élimination du God Object [TERMINÉ]
+# Objectif 66 : Workflow "Make a Tour" Multi-Session [COMPLETE]
+# Objectif 68 : Refactorisation de `app_controller.py` – Contrôleurs Spécialisés [TERMINÉ]
+# Objectif 70 : Gestion de Session Utilisateur Persistante [Backend Terminé]
+# Objectif 71 : Interface de Maintenance de la Base de Données (ETAPES DE DEV) [COMPLETE]
+# Objectif 73 : Gestion de la Licence[COMPLETE]
+# Objectif 72 : Gestion Avancée de la Rémunération [COMPLETE]
+# Objectif 74 : Centralisation des Outils de Diagnostic [COMPLETE]
 
 #Section
 ====================================================================
@@ -240,33 +233,10 @@ Montre-moi comment le `user_handler` pourrait implémenter la méthode `get_staf
 - Pour rendre la consultation du journal d'audit plus directe et intuitive, on pourrait créer un onglet ou une section dédiée "Audit & Gouvernance" pour les administrateurs. Cela permettrait de séparer clairement l'historique des sessions de travail de l'audit de sécurité complet, avec des filtres avancés (par utilisateur, par type d'action, par période).
 Comment pourrais-je ajouter une confirmation avant de lancer une "Réinitialisation d'usine" ?
 Comment l'interface utilisateur pourrait-elle notifier l'utilisateur qu'elle est en mode sans échec ?
-Dans `databaseTab.js`, peux-tu ajouter un bouton pour effacer l'historique des requêtes SQL ?
-Crée une section "Salaire" dans le formulaire de l'employé (frontend et backend)dans laquelle tu mets les inforamtions relatives à la rémunération.Comment pourrions-nous ajouter une infobulle sur le badge qui indique qui a consulté les données en dernier ?
 Crée une nouvelle tâche dans la roadmap pour permettre l'export des fiches employés en PDF.
+Comment pourrions-nous ajouter un champ "Coordonnées" dans le formulaire partenaire pour sauvegarder le résultat du géocodage et éviter les appels répétés ?
 
-#Section
-====================================================================
-=====================| STATUT MIGRATION 30-04-2026 |====================
-====================================================================
 
-## ✅ Vérifications Complétées (20-05-2026 @ 14:00)
-## Nouvelle programmation de vérification le 27-7-26
-
-| Élément | Statut | Détails |
-|---------|--------|---------|
-| Workspace dans /TATDatas | ✓ CONFIRMÉ | Tous les projets (TATBooker, tat.co.za, TATMetters) bien placés |
-| TATBooker enfant de TATDatas | ✓ CONFIRMÉ | Chemin: `c:\Users\boris\Desktop\partage_butt\TAMBO\TATDatas\TATBooker` |
-| .venv Actif | ✓ CONFIRMÉ | Environment complet (Lib, Scripts, Include, pyvenv.cfg) |
-| Branch Git | ✓ CONFIRMÉ | `main` actif, synchro avec `origin/main` |
-| Version Logicielle | V2.90 | Architecture Lean & Splash/Auth V2 terminée |
-| Architecture Core | ✓ STABLE | Migration SoC terminée |
-| `.env` et `.env.hash` | ✓ CRÉÉS | Reset intégrité executé avec succès |
-| Workspace multi-projet | ✓ CONFIGURÉ | 3 projets (TATBooker/Python, tat.co.za/Web, TATMetters/Services) |
-| `database_manager.py` | ✓ CORRIGÉ | Erreurs syntaxe try/except fixées, imports OK |
-| Compilation Python | ✓ OK | Tous les modules compilent et s'importent |
-| Splash & Auth Persistence| ✓ CONFIRMÉ | Timer 6s, Toggle "Remember Me" et bridge API validés |
-
-## ⚠️ Actions Prioritaires (En Attente)
 
 ### Objectif 65 : Pipeline d'Acquisition & Télémétrie (Écosystème)
 **Description** : Connecter le site vitrine `tat.co.za` au module CRM de TATBooker pour automatiser la capture de leads.
@@ -293,35 +263,14 @@ Crée une nouvelle tâche dans la roadmap pour permettre l'export des fiches emp
 - [x] **Qualification** : Switch "Partner/Customer" enrichi dans le formulaire et système de dictionnaire éditable (Points 29, 33).
 - [ ] **Collaboration** : Système de notes libres partagées sur les fiches prospects/partenaires (Point 38).
 - [ ] **UX Vitrine** : Inversion Switch/Reset dans le panneau "Devenir partenaire" (Point 17).
-- [ ] **Télémétrie** : Capturer le parcours utilisateur (User Walkthrough) du site vitrine vers le CRM (Points 22, 26).
-
-### Objectif 70 : Gestion de Session Utilisateur Persistante [Backend Terminé]
-**Description** : Implémenter un système de session qui sauvegarde l'état de l'application (onglet actif, données en cours) lorsque l'utilisateur termine son travail, et le restaure à la connexion suivante.
-**Priorité** : MOYENNE
-- [x] **Infrastructure Backend** : Mettre en place les services pour gérer l'état de la session.
-    - [x] **Sous-étape 70.1** : Création du `SessionStateService` pour lire/écrire l'état dans un fichier JSON dédié par utilisateur.
-    - [x] **Sous-étape 70.2** : Création du `SessionHandler` pour exposer les endpoints `save_state` et `clear_state` à l'interface web.
-    - [x] **Sous-étape 70.3** : Intégration dans `AuthHandler` pour charger l'état de la session précédente au login.
-    - [x] **Sous-étape 70.4** : Rendre le chemin de sauvegarde et l'activation de la restauration configurables via les paramètres.
-- [ ] **Interface Utilisateur (Frontend)** :
-    - [ ] **Sous-étape 70.5** : Ajouter un bouton "Fin de session" dans le Dashboard.
-    - [ ] **Sous-étape 70.6** : Implémenter un compteur de temps de session visible à côté du bouton.
-    - [ ] **Sous-étape 70.7** : Au clic sur "Fin de session", collecter l'état actuel de l'UI (onglet actif, données des formulaires, etc.) et l'envoyer au backend via `session_handler.save_state`.
-    - [ ] **Sous-étape 70.8** : Au login, si `previous_state` est reçu, l'utiliser pour restaurer l'interface à son état précédent.
-### Objectif 66 : Workflow "Make a Tour" Multi-Session
-**Description** : Faire évoluer l'assistant de création de tour pour gérer plusieurs clients simultanément et faciliter la conversion devis.
-**Priorité** : HAUTE
-- [ ] **Ancrage CRM** : Bouton "Export to Tour Tab" pour basculer une fiche prospect vers une session de création (Point 30).
-- [ ] **Multi-Tabs UI** : Implémenter des onglets verticaux dans l'assistant "Make a Tour" (un onglet par client/session) (Point 31).
-- [ ] **Preview Commerciale** : Bouton "Fabriquer un devis" pour prévisualiser les calculs et marges avant PDF (Point 32).
+- [ ] **Télémétrie** : Capturer le parcours utilisateur (User Walkthrough) du site vitrine vers le CRM (Points 22, 26). (TATBooker Web & TATBooker FallBack Web UI)
 
 ### Objectif 67 : Polissage UI & Design System
 **Description** : Finalisation des éléments cosmétiques et ergonomiques.
 **Priorité** : MOYENNE
-- [ ] **Branding** : Intégration du Favicon et du slogan dans le Header (Points 2, 15).
-- [ ] **PDF Engine** : Refonte des templates de devis (Logo, Mentions légales, Multi-devises) (Point 10).
+- [X] **Branding** : Intégration du Favicon et du slogan dans le Header (Points 2, 15).
+- [X] **PDF Engine** : Refonte des templates de devis (Logo, Mentions légales, Multi-devises) (Point 10).
 - [ ] **Responsive** : Ajustement des ratios de fenêtres et masquage dynamique d'émojis (Géo-Gating) (Points 13, 47).
-- [ ] **Design System** : Moteur de motifs procéduraux (Wax/8-bit) et correction visuelle des conic-gradients (Points 7, 12).
 - [ ] **Config API** : Interface de saisie des clés Google/Bing Maps dans l'onglet Paramètres (Point 14).
 - [ ] **Aide contextuelle** : Implémenter les infobulles "What if ?" expliquant l'impact des actions (Point 36).
 - [ ] **Internationalisation** : Support multilingue (FR/EN/NL) pour l'interface et la confection des devis (Points 41, 42).
@@ -338,7 +287,6 @@ Crée une nouvelle tâche dans la roadmap pour permettre l'export des fiches emp
 ====================================================================
 =====================| GUIDE UTILISATEUR (TRANSFÉRÉ) |===============
 ====================================================================
-**Statut** : La stratégie documentaire et les prompts Copilot ont été migrés vers `_ECOSYSTEM/ROADMAP_TAT_ECOSYSTEM.md`.
 
 - [ ] Lancer la génération via la **Doc Factory** centrale.
 - [ ] Documenter spécifiquement les flux : Synchro Calendrier / Mode Discret / Recalcul Prix.
@@ -348,7 +296,6 @@ Crée une nouvelle tâche dans la roadmap pour permettre l'export des fiches emp
 ====================================================================
 ==========================| POST-RELEASE |==========================
 ====================================================================
-**Statut** : La stratégie documentaire et les prompts Copilot ont été migrés vers `_ECOSYSTEM/ROADMAP_TAT_ECOSYSTEM.md`.
 
 - [ ] Lancer la génération via la **Doc Factory** centrale.
 - [ ] Documenter spécifiquement les flux : Synchro Calendrier / Mode Discret / Recalcul Prix.
