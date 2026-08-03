@@ -221,6 +221,20 @@ body.splash-body {
     border: 1px solid var(--glass-border);
 }
 
+/* Styles spécifiques pour les éléments déplacés dans la barre de statut */
+.status-bar .user-profile {
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-bar #user-online-indicator {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--status-success);
+}
+
 .content-area {
     flex: 1;
     overflow-y: auto;
@@ -988,22 +1002,41 @@ button:disabled {
     min-width: 250px;
     max-width: 420px;
     padding: 15px 20px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
+    background-color: rgba(26, 32, 44, 0.85); /* Fond sombre semi-opaque pour un meilleur contraste */
+    color: #e2e8f0; /* Texte clair pour lisibilité sur fond sombre */
     border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    color: var(--text-main);
+    border-radius: 10px; /* Bords arrondis plus subtils */
     box-shadow: 0 8px 32px var(--shadow-color);
     display: flex;
     align-items: center;
     gap: 12px;
-    animation: toast-slide-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    animation: toast-slide-in 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Animation plus douce */
+}
+
+/* S'assure que le toast est lisible en thème clair */
+body:not(.theme-dark) .toast {
+    background-color: rgba(45, 55, 72, 0.9);
 }
 
 @keyframes toast-slide-in {
     from { transform: translateX(110%); opacity: 0; }
     to { transform: translateX(0); opacity: 1; }
+}
+
+/* Animation de sortie pour les toasts */
+.toast.fade-out {
+    animation: toast-fade-out 0.5s ease-out forwards;
+}
+
+@keyframes toast-fade-out {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(110%);
+    }
 }
 
 .toast-success { border-left: 6px solid var(--status-success); }

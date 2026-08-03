@@ -328,80 +328,74 @@ const StaffTab = {
      * Affiche une modale pour créer un nouvel utilisateur.
      */
     showCreateUserModal() {
-        console.log("[StaffTab] Affichage de la fenêtre flottante de création d'utilisateur.");
+        console.log("[StaffTab] Affichage de la modale de création d'utilisateur.");
+        const modalId = 'create-user-modal';
         const bodyHtml = TemplateService.staffForm();
-        
-        // Créer le contenu HTML complet avec les boutons
-        const panelContent = `
-            ${bodyHtml}
-            <div class="modal-actions" style="margin-top: 20px; text-align: right;">
-                <button class="btn-secondary" data-action="close">Annuler</button>
-                <button class="btn-primary" data-action="confirm">Créer</button>
-            </div>
+        const footerHtml = `
+            <button class="btn-secondary" onclick="ModalService.hide('${modalId}')">Annuler</button>
+            <button id="create-user-confirm-btn" class="btn-primary">Créer</button>
         `;
-        
-        // Utiliser UiService.showDraggablePanel pour une fenêtre flottante
-        UiService.showDraggablePanel('Nouvel Utilisateur', panelContent, (panelEl) => {
-            // Lier l'événement du toggle mot de passe
-            const toggle = panelEl.querySelector('#toggle-new-password');
-            const passInput = panelEl.querySelector('#form-staff-password');
-            if (toggle && passInput) {
-                toggle.addEventListener('click', () => {
-                    const isPassword = passInput.type === 'password';
-                    passInput.type = isPassword ? 'text' : 'password';
-                });
-            }
-            
-            // Lier le bouton de fermeture
-            const closeBtn = panelEl.querySelector('[data-action="close"]');
-            if (closeBtn) {
-                closeBtn.addEventListener('click', () => panelEl.remove());
-            }
-            
-            // Lier le bouton de confirmation
-            const confirmBtn = panelEl.querySelector('[data-action="confirm"]');
-            if (confirmBtn) {
-                confirmBtn.addEventListener('click', async () => {
-                    console.log("[StaffTab] Tentative de création d'utilisateur...");
-                    const username = panelEl.querySelector('#form-staff-username').value.trim();
-                    const fullname = panelEl.querySelector('#form-staff-fullname').value.trim();
-                    const password = panelEl.querySelector('#form-staff-password').value;
-                    const email = panelEl.querySelector('#form-staff-email').value.trim();
-                    const role = panelEl.querySelector('#form-staff-role').value;
-                    const phone = panelEl.querySelector('#form-staff-phone').value.trim();
-                    const hire_date = panelEl.querySelector('#form-staff-hire-date').value;
 
-                    if (!username || !password) {
-                        console.warn("[StaffTab] Nom d'utilisateur ou mot de passe manquant.");
-                        UiService.showToast("Le nom d'utilisateur et le mot de passe sont obligatoires.", "warning");
-                        return;
-                    }
+        ModalService.show({
+            id: modalId,
+            title: 'Nouvel Utilisateur',
+            content: bodyHtml,
+            footer: footerHtml,
+            onDisplay: (modalEl) => {
+                // Bind password toggle
+                const toggle = modalEl.querySelector('#toggle-new-password');
+                const passInput = modalEl.querySelector('#form-staff-password');
+                if (toggle && passInput) {
+                    toggle.addEventListener('click', () => {
+                        passInput.type = passInput.type === 'password' ? 'text' : 'password';
+                    });
+                }
 
-                    // Validation de la complexité du mot de passe (Objectif 35)
-                    if (password.length < 8) {
-                        console.warn("[StaffTab] Mot de passe trop court.");
-                        UiService.showToast("Le mot de passe doit contenir au moins 8 caractères.", "warning");
-                        return;
-                    }
-                    if (!/\d/.test(password)) {
-                        console.warn("[StaffTab] Mot de passe sans chiffre.");
-                        UiService.showToast("Le mot de passe doit contenir au moins un chiffre.", "warning");
-                        return;
-                    }
+                // Bind confirm button
+                const confirmBtn = modalEl.querySelector('#create-user-confirm-btn');
+                if (confirmBtn) {
+                    confirmBtn.addEventListener('click', async () => {
+                        console.log("[StaffTab] Tentative de création d'utilisateur...");
+                        const username = modalEl.querySelector('#form-staff-username').value.trim();
+                        const fullname = modalEl.querySelector('#form-staff-fullname').value.trim();
+                        const password = modalEl.querySelector('#form-staff-password').value;
+                        const email = modalEl.querySelector('#form-staff-email').value.trim();
+                        const role = modalEl.querySelector('#form-staff-role').value;
+                        const phone = modalEl.querySelector('#form-staff-phone').value.trim();
+                        const hire_date = modalEl.querySelector('#form-staff-hire-date').value;
 
-                    const success = await ApiService.call('auth', 'add_user', { username, password, role, email, fullname, phone, hire_date });
-                    if (success) {
-                        console.log(`[StaffTab] Utilisateur ${username} créé avec succès.`);
-                        UiService.showToast(`Utilisateur ${username} créé avec succès.`, "success");
-                        // Rafraîchissement intelligent selon l'onglet actif
-                        if (StateStore.state.activeTab === 'staff') StaffTab.render();
-                        else if (StateStore.state.activeTab === 'settings') SettingsTab.render();
-                        panelEl.remove();
-                    } else {
-                        UiService.showToast("Erreur lors de la création (l'utilisateur existe peut-être déjà).", "error");
-                        console.error(`[StaffTab] Échec de la création de l'utilisateur ${username}.`);
-                    }
-                });
+                        if (!username || !password) {
+                            UiService.showToast("Le nom d'utilisateur et le mot de passe sont obligatoires.", "warning");
+                            return;
+                        }
+
+                        // Password complexity validation
+                        if (password.length < 8 || !/\d/.test(password)) {
+                            UiService.showToast("Le mot de passe doit contenir au moins 8 caractères et un chiffre.", "warning");
+                            return;
+                        }
+
+                        confirmBtn.disabled = true;
+                        confirmBtn.innerHTML = 'Création...';
+
+                        const res = await ApiService.call('auth', 'add_user', { username, password, role, email, fullname, phone, hire_date });
+                        
+                        confirmBtn.disabled = false;
+                        confirmBtn.innerHTML = 'Créer';
+
+                        if (res && res.success) {
+                            UiService.showToast(`Utilisateur ${username} créé avec succès.`, "success");
+                            if (StateStore.state.activeTab === 'staff') StaffTab.render();
+                            else if (StateStore.state.activeTab === 'settings') SettingsTab.render();
+                            ModalService.hide(modalId);
+                        } else {
+                            // Improved error handling to display backend messages
+                            const errorMessage = res.error || "Erreur lors de la création (l'utilisateur existe peut-être déjà ou la limite de sièges est atteinte).";
+                            UiService.showToast(errorMessage, "error");
+                            console.error(`[StaffTab] Échec de la création de l'utilisateur ${username}:`, errorMessage);
+                        }
+                    });
+                }
             }
         });
     },

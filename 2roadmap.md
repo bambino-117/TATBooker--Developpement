@@ -42,8 +42,61 @@ cd Documents/TATDatas/TATBooker/python scripts/setup_env.py
 - [x] Ajouter la configuration [.gitattributes](.gitattributes) pour un diff lisible sur GitHub.
 - [x] Mettre à jour le README avec l’état actuel du projet et le workflow GitHub.
 - [x] Synchroniser la roadmap avec la préparation du prochain commit.
-- [ ] Préparer le message de commit de la prochaine livraison.
-- [ ] Vérifier la cohérence des documents principaux avant validation finale.
+- [x] Préparer le message de commit de la prochaine livraison.
+- [x] Vérifier la cohérence des documents principaux avant validation finale.
+
+## Phase 2.6 : DEBUGGAGE [EN COURS]
+**Objectif 80 : Correction des régressions et bugs de l'interface Web**
+- [X] **Erreur de Parsing (`settingsTab.js`)** (Point 1)
+    - [x] **Analyse (Terminée)**: L'erreur se produit car une valeur de paramètre récupérée depuis le backend est `null` et est directement assignée à la propriété `.value` d'un champ de formulaire HTML.
+    - [x] **Action Corrective (Terminée)**: Dans `settingsTab.js`, les opérateurs `||` ont été remplacés par l'opérateur de coalescence (`??`) dans le template de rendu. Cela garantit qu'une valeur `null` ou `undefined` est systématiquement remplacée par une chaîne de caractères vide ou '0', évitant ainsi l'erreur de parsing.
+- [X] **Persistance de Session**: Assurer que le compteur de session de travail persiste correctement après une actualisation de la page. (Point 2)
+    - [x] **Analyse (Terminée)**: Le compteur se réinitialisait car l'heure de début n'était pas stockée dans le `localStorage`.
+    - [x] **Action Corrective (Terminée)**: La logique a été ajoutée dans `sessionWidget.js` pour utiliser le `localStorage` afin de sauvegarder (`startWorkSession`), restaurer (`checkExistingSession`) et nettoyer (`endWorkSession`) le timestamp de début de session.
+- [X] **Logique du Bouton de Session**: Le bouton "Terminer la session" doit correctement remplacer "Démarrer la session" lorsque celle-ci est active. (Point 3)
+    - [x] **Analyse (Terminée)**: La logique de bascule du bouton et la méthode `endWorkSession` étaient manquantes dans `SessionWidget.js`.
+    - [x] **Action Corrective (Terminée)**: La méthode `endWorkSession` a été créée et la méthode `startWorkSession` a été mise à jour pour modifier dynamiquement le texte et l'attribut `onclick` du bouton, assurant une bascule correcte entre les deux états.
+- [X] **Bascule de Thème**: Réactiver la fonctionnalité de changement de thème qui est actuellement inactive. (Point 4)
+    - [x] **Analyse (Terminée)**: Le bouton dans `settingsTab.js` appelle `ThemeManager.toggleTheme()`. L'absence d'erreur indique que la fonction existe mais est inefficace, probablement une régression de la refactorisation V2.90.
+    - [x] **Action Corrective (Terminée)**: La logique a été corrigée dans `webapp/js/managers/themeManager.js`. La classe `theme-dark` est maintenant appliquée sur `document.body` (au lieu de `documentElement`). La persistance du thème utilise désormais `ApiService` pour sauvegarder et charger le paramètre `active_theme` (catégorie `Employee`), au lieu du `localStorage`.
+- [ ] **Modale des Logs de Session** (Point 5):
+    - [x] **Analyse (Terminée)**: L'erreur `TemplateService.showCustomModal is not a function` est due à une refactorisation. La fonctionnalité de modale générique a été déplacée vers `ModalService.show`.
+    - [x] **Action Corrective (Terminée)**: Remplacement de l'appel erroné par `ModalService.show` dans `settingsTab.js`, en adaptant la structure des paramètres pour correspondre à la nouvelle API du service.
+- [ ] **Handler API 'system' manquant**:
+    - [x] **Analyse (Terminée)**: L'enquête confirme que `infra/webapp/handlers/system_handler.py` a été créé (voir `historique.md` V3.0.9) mais n'a jamais été enregistré dans le bridge de l'API dans `main_webapp.py`.
+    - [ ] **Impacts Identifiés**:
+        - `settingsTab.js` : Bouton de modification du chemin de transfert P2P (Point 6).
+        - `settingsTab.js` : Boutons "Consulter" et "Exporter" du guide utilisateur (Point 8).
+    - [x] **Action Corrective (Terminée)**: Le `SystemHandler` a été enregistré dans `main_webapp.py`, rendant ses fonctionnalités (guide utilisateur, etc.) de nouveau accessibles à l'API.
+- [ ] **Formulaire d'Ajout d'Utilisateur** (Point 7):
+    - [x] **Analyse (Terminée)**:
+        - **Logique d'ajout**: L'échec est probablement dû au système de licence (V2.97) qui bloque la création si la limite de "sièges" est atteinte. Le frontend ne gère pas l'erreur retournée par le backend.
+        - **Bouton "Annuler"**: Le bouton est inopérant car la modale utilise une implémentation obsolète.
+    - [x] **Action Corrective (Terminée)**:
+        - La modale de création d'utilisateur dans `StaffTab.js` a été migrée vers le `ModalService` standard.
+        - Le bouton "Annuler" est désormais fonctionnel et ferme correctement la modale.
+        - La logique de création intercepte et affiche maintenant les erreurs spécifiques retournées par le backend (ex: "Limite de sièges atteinte"), améliorant le feedback utilisateur.
+- [ ] **Améliorations UI/UX** (Point 9):
+    - [X] **Déplacement d'éléments UI (Point 9)**:
+        - [x] **Action Corrective (Terminée)**: Dans `webapp/index.html`, les éléments `#user-display` et `#connection-status` ont été déplacés du header vers la barre de statut.
+        - [x] **Action Corrective (Terminée)**: Dans `styles.css`, des styles spécifiques ont été ajoutés pour que ces éléments s'affichent correctement dans la barre de statut (taille de police, padding, couleur).
+    - [ ] **Style des Notifications (Point 9)**:
+        - [x] **Action Corrective (Terminée)**: Dans `styles.css`, le style des `.toast` a été revu pour un fond semi-opaque plus contrasté, des bords arrondis et une animation d'entrée/sortie plus douce.
+    - [ ] **Sélecteur de Statut Utilisateur**:
+        - [ ] Le sélecteur de statut (`En travail`, `En pause`, etc.) doit être désactivé (grisé) par défaut.
+        - [x] **Action Corrective (Terminée)**: La logique a été ajoutée dans `sessionWidget.js` pour activer/désactiver le sélecteur au début/fin d'une session de travail.
+    - [ ] **Intégration P2P du Statut Utilisateur**:
+        - [x] **Analyse (Terminée)**: L'intégration nécessite des modifications à la fois sur le frontend et le backend pour propager le changement de statut sur le réseau P2P.
+        - [x] **Action Corrective (Frontend - Terminée)**:
+            - Dans `sessionWidget.js`, un écouteur d'événement a été ajouté sur le sélecteur `#user-status-select`.
+            - Au changement, il appelle la méthode `ApiService.call('p2p', 'update_status', { status: newStatus })`.
+        - [ ] **Action Corrective (Backend)**:
+            - Dans `p2p_handler.py`, créer une nouvelle méthode `update_status` qui relaie le statut au `P2PDiscoveryService`.
+            - Dans `p2p_discovery_service.py`, stocker le statut de l'utilisateur et l'inclure dans le message de broadcast UDP.
+        - [ ] **Action Corrective (Affichage)**:
+            - Mettre à jour le `dashboardTab.js` pour récupérer et afficher le statut de chaque utilisateur dans le widget "Utilisateurs en Ligne".
+- [X] **Erreur d'encodage SQL (`analytics_service.py`)**: Corrigé en forçant l'encodage `utf-8-sig` à la lecture des fichiers Markdown dans `system_handler.py`. Cela assure une interprétation correcte des caractères spéciaux comme 'é'.
+- [X] **Argument `dict_factory` inattendu (`analytics_service.py`)**: Corrigé en supprimant l'argument `dict_factory` de l'appel à `execute_query`. La `row_factory` est déjà configurée au niveau de la connexion pour retourner des dictionnaires.
 
 # --- PHASE 1 : CONSOLIDATION & CORE (PRÉ-BETA) ---
 > **STATUT : TERMINÉE (V2.98)**

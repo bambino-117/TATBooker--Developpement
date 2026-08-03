@@ -2,9 +2,6 @@ import logging
 import os
 from typing import Any, Dict, Optional
 
-import markdown2
-from weasyprint import HTML
-
 logger = logging.getLogger(__name__)
 
 class SystemHandler:
@@ -39,10 +36,17 @@ class SystemHandler:
         """
         Convertit le GUIDE_UTILISATEUR.md en PDF et retourne le contenu binaire.
         """
+        try:
+            import markdown2
+            from weasyprint import HTML
+        except ImportError as e:
+            logger.critical(f"Dépendance manquante pour l'export PDF : {e}. Veuillez installer 'markdown2' et 'weasyprint'.")
+            return {"success": False, "message": f"Dépendance manquante pour l'export PDF: {e.name}."}
+
         guide_path = os.path.join(self.root_dir, 'docs', 'GUIDE_UTILISATEUR.md')
         logger.info(f"Début de la conversion du guide en PDF : {guide_path}")
         try:
-            with open(guide_path, 'r', encoding='utf-8') as f:
+            with open(guide_path, 'r', encoding='utf-8-sig') as f: # Utiliser utf-8-sig pour gérer le BOM
                 md_content = f.read()
             
             # Convertir Markdown en HTML

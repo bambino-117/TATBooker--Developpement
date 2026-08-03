@@ -18,6 +18,7 @@ from infra.webapp.handlers.settings_handler import SettingsHandler
 from infra.webapp.handlers.partner_handler import PartnerHandler
 from infra.webapp.handlers.prospect_handler import ProspectHandler
 from infra.webapp.handlers.tour_handler import TourHandler
+from infra.webapp.handlers.system_handler import SystemHandler
 from infra.webapp.handlers.database_handler import DatabaseHandler
 from infra.webapp.handlers.calendar_handler import CalendarHandler
 from infra.webapp.handlers.geo_handler import GeoHandler
@@ -90,6 +91,7 @@ def start_webapp():
         api_bridge.register_handler('calendar', CalendarHandler(controller.service_locator))
         api_bridge.register_handler('geo', GeoHandler())
         api_bridge.register_handler('p2p', P2PHandler(controller.service_locator))
+        api_bridge.register_handler('system', SystemHandler(controller.service_locator))
         api_bridge.exit_app = lambda: sys.exit(0)
 
         if hasattr(ps_mgr, 'set_ui_delegate'): ps_mgr.set_ui_delegate(ui_delegate)
@@ -129,6 +131,9 @@ def start_webapp():
             if controller.service_locator.has('p2p_service'):
                 p2p_service = controller.service_locator.get('p2p_service')
                 p2p_service.stop()
+            if controller.service_locator.has('p2p_file_service'):
+                p2p_file_service = controller.service_locator.get('p2p_file_service')
+                p2p_file_service.stop_listening()
             return True # Autorise la fermeture de la fenêtre
         main_window.events.closing += on_closing
 

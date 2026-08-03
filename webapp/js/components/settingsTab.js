@@ -106,11 +106,11 @@ const SettingsTab = {
                     <div class="section-content">
                         <div class="settings-item">
                             <span>Nom de l'agence</span>
-                            <input type="text" data-setting="agency_name" value="${agencyName || ''}">
+                            <input type="text" data-setting="agency_name" value="${agencyName ?? ''}">
                         </div>
                         <div class="settings-item">
                             <span>Marge de l'agence (%)</span>
-                            <input type="number" data-setting="agency_margin" value="${agencyMargin || '0'}">
+                            <input type="number" data-setting="agency_margin" value="${agencyMargin ?? '0'}">
                         </div>
                         <div class="settings-item">
                             <span>Secteur d'activité</span>
@@ -138,7 +138,7 @@ const SettingsTab = {
                         </div>
                         <div class="settings-item">
                             <span>Taux de change (1 Main = X Secondary)</span>
-                            <input type="number" step="0.01" data-setting="currency_exchange_rate" value="${exchangeRate || '0'}">
+                            <input type="number" step="0.01" data-setting="currency_exchange_rate" value="${exchangeRate ?? '0'}">
                         </div>
                         <div class="settings-item">
                             <span>Arrondir les prix TAT</span>
@@ -146,7 +146,7 @@ const SettingsTab = {
                         </div>
                         <div class="settings-item">
                             <span>Précision d'arrondi</span>
-                            <input type="number" data-setting="pricing_round_precision" value="${pricingRoundPrecision || '0'}">
+                            <input type="number" data-setting="pricing_round_precision" value="${pricingRoundPrecision ?? '0'}">
                         </div>
                         ${canManageSystem ? `
                         <div class="settings-item" style="border-top: 1px solid var(--glass-border); padding-top: 10px; margin-top: 10px;">
@@ -421,7 +421,7 @@ const SettingsTab = {
     },
 
     /**
-     * Affiche l'historique des sessions de l'utilisateur dans une modale.
+     * Affiche l'historique des sessions de l'utilisateur dans une modale. MODALFUCKER
      */
     async showSessionLogs() {
         console.log("[SettingsTab] Récupération de l'historique des sessions...");
@@ -485,14 +485,19 @@ const SettingsTab = {
                 </div>
             `;
             
-            // Utilisation d'une modale générique pour l'affichage
-            TemplateService.showCustomModal("Historique des sessions", bodyHtml + footerHtml);
-
-            // Ajout de l'écouteur pour le nouveau bouton
-            const exportBtn = document.getElementById('btn-export-session-csv');
-            if (exportBtn) {
-                exportBtn.addEventListener('click', () => this.exportSessionLogsToCSV());
-            }
+            // Utilisation du ModalService pour une modale générique MODALFUCKER
+            ModalService.show({
+                id: 'session-logs-modal',
+                title: "Historique des sessions",
+                content: bodyHtml,
+                footer: footerHtml,
+                onDisplay: (modalElement) => {
+                    const exportBtn = modalElement.querySelector('#btn-export-session-csv');
+                    if (exportBtn) {
+                        exportBtn.addEventListener('click', () => this.exportSessionLogsToCSV());
+                    }
+                }
+            });
         } catch (error) {
             console.error("[SettingsTab] Erreur lors de la récupération des logs de session:", error);
             UiService.showToast("Erreur lors du chargement de l'historique.", "error");

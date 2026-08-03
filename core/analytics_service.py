@@ -49,8 +49,8 @@ class AnalyticsService:
                 ORDER BY
                     month ASC;
             """
-            # Utilise dict_factory pour obtenir une liste de dictionnaires
-            revenue_data = db_mgr.execute_query(query, fetch='all', dict_factory=True)
+            # La row_factory est déjà configurée pour retourner des dictionnaires.
+            revenue_data = db_mgr.execute_query(query, fetch=True)
             logger.info(f"{len(revenue_data) if revenue_data else 0} mois de revenus calculés.")
             return revenue_data
         except Exception as e:

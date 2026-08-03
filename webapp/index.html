@@ -37,12 +37,7 @@
                     <img src="assets/logo_tat_coloured.png" alt="Logo TAT" class="logo-img">
                     <span class="logo-text">TATBooker</span>
                 </div>
-                <div class="header-right">
-                    <div class="user-profile" id="user-display"></div>
-                    <div class="status-indicator">
-                        <span id="connection-status">Online</span>
-                    </div>
-                </div>
+                <!-- Les éléments utilisateur sont maintenant dans la barre de statut -->
             </header>
 
             <!-- Barre d'onglets -->
@@ -81,6 +76,12 @@
                     </div>
                 </div>
                 <div class="status-right" id="footer-info">
+                    <div class="user-profile" id="user-display"></div>
+                    <div class="status-indicator" id="user-online-indicator">
+                        <span id="connection-status">ONLINE</span>
+                    </div>
+                    <!-- Séparateur visuel -->
+                    <div style="width: 1px; height: 16px; background-color: var(--glass-border); margin: 0 10px;"></div>
                     <div class="theme-knob-container" style="display: inline-block; position: relative; margin-right: 15px; vertical-align: middle;">
                         <button id="global-theme-toggle-btn" class="btn-icon theme-toggle-outline" 
                                 onclick="ThemeManager.toggleTheme()" 

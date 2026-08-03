@@ -10,6 +10,9 @@ from core.encryption_service import EncryptionService
 from infra.service_locator import ServiceLocator
 from core.legal_info_service import LegalInfoService
 import core.license_service as license_service
+from core.p2p_discovery_service import P2PDiscoveryService
+from core.p2p_file_transfer_service import P2PFileTransferService
+import datas.settings_service as settings_service
 
 
 
@@ -63,6 +66,31 @@ class AuthHandler:
 
             self.session.start_session(user_session)
             activity_svc.record_activity(user_session['user_id'], "LOGIN", "Connexion réussie via WebApp")
+            
+            # --- Démarrage des services P2P après connexion réussie ---
+            try:
+                user_id = user_session.get('id') or user_session.get('user_id')
+                employee_id = user_session.get('employee_id')
+                role = user_session.get('role')
+
+                if user_id and employee_id and role and not self.safe_mode:
+                    # Création et démarrage du service de découverte
+                    p2p_service = P2PDiscoveryService(user_id, employee_id, role)
+                    p2p_service.start()
+                    self.service_locator.register('p2p_service', p2p_service)
+                    logger.info(f"[P2P] Service de découverte démarré pour {employee_id}.")
+
+                    # Création et démarrage du service de transfert de fichiers
+                    receive_dir = settings_service.get_setting("P2P", "receive_directory", "downloads/p2p")
+                    p2p_file_service = P2PFileTransferService(receive_dir=receive_dir)
+                    p2p_file_service.start_listening()
+                    self.service_locator.register('p2p_file_service', p2p_file_service)
+                    logger.info(f"[P2P] Service de transfert de fichiers démarré. Réception dans : {receive_dir}")
+                else:
+                    logger.warning("[P2P] Impossible de démarrer les services P2P : informations utilisateur manquantes ou mode sans échec actif.")
+
+            except Exception as e:
+                logger.error(f"[P2P] Échec du démarrage des services P2P : {e}", exc_info=True)
             
             # Notifier le contrôleur principal du succès de la connexion
             try:
