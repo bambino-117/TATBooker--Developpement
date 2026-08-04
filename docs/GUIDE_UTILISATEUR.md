@@ -251,8 +251,23 @@ Le calendrier est entièrement interactif :
 - **Pagination** : Lorsque vous passez en vue "Liste" et que le nombre de résultats est important, des contrôles de pagination ("Précédent" / "Suivant") apparaissent automatiquement pour faciliter la navigation.
 - **Impression** : En vue "Liste", un bouton **"Imprimer"** vous permet de générer une version papier de la liste des tours actuellement affichée (en tenant compte de vos filtres).
 
-### 4.9 Onglet Maintenance (Mises à jour & Diagnostic)
-...
+### 4.9 Onglet Maintenance (Mises à jour & Diagnostics)
+
+Cette section, accessible depuis l'onglet **Paramètres**, regroupe les outils pour maintenir l'application en bonne santé.
+
+#### Mises à Jour de l'Application
+
+TATBooker intègre un système pour vous aider à maintenir votre application à jour facilement.
+
+- **Où ?** Dans **Paramètres > Maintenance**.
+- **Comment ?**
+  1.  Cliquez sur le bouton **"Vérifier les mises à jour"**.
+  2.  L'application contacte le serveur pour voir si une nouvelle version est disponible.
+  3.  **Si une mise à jour est trouvée**, une fenêtre s'affiche avec les détails :
+      - Votre version actuelle et la nouvelle version.
+      - Les notes de version (ce qui a été ajouté ou corrigé).
+  4.  Vous pouvez alors choisir de **"Mettre à jour maintenant"** ou **"Plus tard"**.
+  5.  Si vous choisissez de mettre à jour, l'application téléchargera le nouveau package, puis **se fermera automatiquement** pour lancer l'installation.
 
 ## 5. Communications Peer-to-Peer (P2P)
 
@@ -459,4 +474,4 @@ Lorsque vous créez ou éditez un template, une fenêtre modale s'ouvre avec un 
 
 ---
 
-*Guide utilisateur mis à jour le 3 août 2026 par Boris Vermaelen (TATDatas).*
+*Guide utilisateur mis à jour le 5 août 2026 par Boris Vermaelen (TATDatas).*

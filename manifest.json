@@ -1,0 +1,8 @@
+{
+  "version": "3.2.0",
+  "url": "https://github.com/bambino-117/TATBooker---Developpement/releases/latest/download/TATBooker-Installer.exe",
+  "notes": [
+    "Intégration du système de mise à jour automatique.",
+    "Amélioration des performances du calendrier."
+  ]
+}

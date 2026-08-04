@@ -13,17 +13,20 @@ class DevToolsService:
 
     def generate_test_accounts(self) -> int:
         """
-        Génère des comptes de test en base de données.
+        Génère les comptes de test "persona" (Admin, Company, Editor, Employee).
         Retourne le nombre de comptes créés.
         """
-        testeurs = [
-            {"user": "test_admin_1", "pass": "Admin!2026", "role": "Admin"},
-            {"user": "test_admin_2", "pass": "Alpha?99", "role": "Admin"}
+        test_users = [
+            {"user": "admin", "pass": "root", "role": "Admin"},
+            {"user": "legitandevo", "pass": "zduk!", "role": "Employee"},
+            {"user": "leuji", "pass": "celeuhess", "role": "Editor"},
+            {"user": "patatmayo", "pass": "malokoxis", "role": "Company"},
+            {"user": "m.naudain", "pass": "koneparaoul", "role": "Admin"}
         ]
-        print(f"[DEBUG] dev_tools_service: Génération de {len(testeurs)} comptes de test...")
-        logger.info(f"[DEV_TOOLS] Génération de {len(testeurs)} comptes de test...")
+        
+        logger.info(f"[DEV_TOOLS] Génération de {len(test_users)} comptes de test persona...")
         try:
-            for t in testeurs:
+            for t in test_users:
                 hashed = hashlib.sha256(t["pass"].encode()).hexdigest()
                 # Utilisation de ON CONFLICT pour compatibilité SQLite/PostgreSQL (Obj 25)
                 # Note: La colonne is_test_account est requise dans le schéma
@@ -35,13 +38,11 @@ class DevToolsService:
                         role=excluded.role,
                         is_test_account=1
                 """, (t["user"], hashed, t["role"]))
-                logger.debug(f"[DEV_TOOLS] Utilisateur test créé/mis à jour : {t['user']} ({t['role']})")
+                logger.debug(f"[DEV_TOOLS] Compte persona créé/mis à jour : {t['user']} ({t['role']})")
             
-            print(f"[DEBUG] dev_tools_service: {len(testeurs)} comptes créés.")
-            logger.info(f"DevToolsService : {len(testeurs)} comptes de test générés.")
-            return len(testeurs)
+            logger.info(f"DevToolsService : {len(test_users)} comptes de test persona générés.")
+            return len(test_users)
         except Exception as e:
-            print(f"[ERROR] dev_tools_service: Échec de la génération : {e}.")
             logger.error(f"DevToolsService : Erreur génération testeurs : {e}")
             raise e
 

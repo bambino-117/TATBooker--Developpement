@@ -1,7 +1,10 @@
 import logging
 import os
 from typing import Any, Dict, Optional
+import tempfile
+import threading
 
+from core.update_service import UpdateService
 logger = logging.getLogger(__name__)
 
 class SystemHandler:
@@ -13,6 +16,7 @@ class SystemHandler:
     def __init__(self, service_locator: Any, **kwargs):
         self.service_locator = service_locator
         self.root_dir = self.service_locator.get('system_service').get_root_dir()
+        self.manifest_url = "https://raw.githubusercontent.com/bambino-117/TATBooker---Developpement/main/manifest.json"
         logger.debug("[SystemHandler] Instance créée.")
 
     def open_user_guide(self) -> Dict[str, Any]:
@@ -58,3 +62,57 @@ class SystemHandler:
         except Exception as e:
             logger.error(f"Erreur lors de la conversion du guide en PDF : {e}", exc_info=True)
             return {"success": False, "message": str(e)}
+
+    def check_for_updates(self, params: Dict[str, Any] = None) -> Dict[str, Any]:
+        """
+        Vérifie la disponibilité d'une nouvelle version de l'application.
+        """
+        logger.info("Vérification des mises à jour demandée par l'utilisateur.")
+        try:
+            local_version_file = os.path.join(self.root_dir, 'historique.md')
+            update_service = UpdateService(local_version_file, self.manifest_url)
+            result = update_service.check_for_updates()
+            return {"success": True, **result}
+        except Exception as e:
+            logger.error(f"Erreur inattendue lors de la vérification des mises à jour : {e}", exc_info=True)
+            return {"success": False, "error": "Erreur interne du service de mise à jour."}
+
+    def start_update(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Lance le processus de mise à jour en téléchargeant le package
+        et en exécutant le bootstrapper.
+        """
+        url = params.get('url')
+        if not url:
+            return {"success": False, "error": "URL de mise à jour manquante."}
+
+        logger.info(f"Lancement du processus de mise à jour depuis l'URL : {url}")
+
+        def update_thread():
+            try:
+                temp_dir = tempfile.mkdtemp(prefix="tatbooker-update-")
+                logger.info(f"Dossier temporaire pour la mise à jour créé : {temp_dir}")
+
+                local_version_file = os.path.join(self.root_dir, 'historique.md')
+                update_service = UpdateService(local_version_file, self.manifest_url)
+                
+                downloaded_path = update_service.download_update(url, temp_dir)
+
+                if not downloaded_path:
+                    logger.error("Échec du téléchargement de la mise à jour.")
+                    return
+
+                success = update_service.launch_bootstrapper(downloaded_path)
+
+                if success:
+                    logger.info("Bootstrapper lancé. Fermeture de l'application principale dans 3 secondes...")
+                    threading.Timer(3.0, self.service_locator.get('api_bridge').exit_app).start()
+                else:
+                    logger.error("Échec du lancement du bootstrapper.")
+
+            except Exception as e:
+                logger.error(f"Erreur dans le thread de mise à jour : {e}", exc_info=True)
+
+        threading.Thread(target=update_thread, daemon=True).start()
+
+        return {"success": True, "message": "Le téléchargement de la mise à jour a commencé."}

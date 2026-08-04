@@ -988,8 +988,8 @@ button:disabled {
 /* --- Système Toast (Obj 3.2) --- */
 #toast-container {
     position: fixed;
-    top: 25px;
-    right: 25px;
+    bottom: 25px; /* Déplacé en bas à gauche pour le test */
+    left: 25px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -1002,40 +1002,41 @@ button:disabled {
     min-width: 250px;
     max-width: 420px;
     padding: 15px 20px;
-    background-color: rgba(26, 32, 44, 0.85); /* Fond sombre semi-opaque pour un meilleur contraste */
-    color: #e2e8f0; /* Texte clair pour lisibilité sur fond sombre */
-    border: 1px solid var(--glass-border);
-    border-radius: 10px; /* Bords arrondis plus subtils */
-    box-shadow: 0 8px 32px var(--shadow-color);
+    /* Style de débogage très visible */
+    background-color: #e53935; /* Rouge vif */
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(229, 57, 53, 0.5);
     display: flex;
     align-items: center;
     gap: 12px;
-    animation: toast-slide-in 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Animation plus douce */
+    animation: toast-slide-in-debug 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Animation plus lente */
 }
 
 /* S'assure que le toast est lisible en thème clair */
 body:not(.theme-dark) .toast {
-    background-color: rgba(45, 55, 72, 0.9);
+    background-color: #e53935; /* Rouge vif aussi en thème clair */
 }
 
-@keyframes toast-slide-in {
-    from { transform: translateX(110%); opacity: 0; }
+@keyframes toast-slide-in-debug {
+    from { transform: translateX(-120%); opacity: 0; } /* Vient de la gauche */
     to { transform: translateX(0); opacity: 1; }
 }
 
 /* Animation de sortie pour les toasts */
 .toast.fade-out {
-    animation: toast-fade-out 0.5s ease-out forwards;
+    animation: toast-fade-out-debug 1s ease-out forwards;
 }
 
-@keyframes toast-fade-out {
+@keyframes toast-fade-out-debug {
     from {
         opacity: 1;
         transform: translateX(0);
     }
     to {
         opacity: 0;
-        transform: translateX(110%);
+        transform: translateX(-120%); /* Sort vers la gauche */
     }
 }
 

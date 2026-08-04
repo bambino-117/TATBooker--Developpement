@@ -433,6 +433,20 @@ def get_database_info() -> Dict[str, str]:
         "postgresql_database": db_config.postgresql_database if db_config.db_type == DatabaseType.POSTGRESQL else "N/A"
     }
 def get_last_sensitive_data_viewer(target_user_id: int) -> dict | None:
+
+def delete_audit_trail_entry(log_id: int) -> bool:
+    """
+    Supprime une entrée spécifique de la table audit_trail par son ID.
+    """
+    query = "DELETE FROM audit_trail WHERE id = ?"
+    try:
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query, (log_id,))
+            return cursor.rowcount > 0 # Retourne True si au moins une ligne a été supprimée
+    except Exception as e:
+        logger.error(f"Erreur lors de la suppression de l'entrée d'audit ID {log_id}: {e}", exc_info=True)
+        return False
     """
     Récupère le dernier utilisateur ayant consulté les données sensibles d'un employé cible.
 

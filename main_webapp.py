@@ -78,6 +78,7 @@ def start_webapp():
         # Enregistrement du session manager dans le locator pour un accès global 
         controller.service_locator.register('session_manager', session)
 
+        # Le bridge sera enregistré dans le locator plus bas, une fois configuré.
         availability_svc = AvailabilityService()
         api_bridge = Bridge(controller.service_locator, ui_delegate)
         api_bridge.register_handler('auth', AuthHandler(session, ui_delegate, window_manager, controller.service_locator, controller, safe_mode=safe_mode))
@@ -92,6 +93,9 @@ def start_webapp():
         api_bridge.register_handler('geo', GeoHandler())
         api_bridge.register_handler('p2p', P2PHandler(controller.service_locator))
         api_bridge.register_handler('system', SystemHandler(controller.service_locator))
+
+        # Enregistrement du bridge configuré pour que les handlers puissent y accéder en retour.
+        controller.service_locator.register('api_bridge', api_bridge)
         api_bridge.exit_app = lambda: sys.exit(0)
 
         if hasattr(ps_mgr, 'set_ui_delegate'): ps_mgr.set_ui_delegate(ui_delegate)

@@ -20,6 +20,8 @@ const StaffTab = {
         // 1. Initialisation avec le template de base
         try {
             viewport.innerHTML = TemplateService.staffTabContent();
+            this.bindEvents(viewport); // Lier les événements principaux (ex: bouton créer)
+
             const tableWrapper = viewport.querySelector('.staff-table-wrapper');
             if (tableWrapper) {
                 tableWrapper.innerHTML = '<div class="center-content"><p class="pulsing">Chargement de la liste du personnel...</p></div>';
@@ -68,7 +70,6 @@ const StaffTab = {
                 </tbody>
             </table>
         `;
-        this.bindEvents(document.getElementById('app-viewport'));
     },
 
     /**
@@ -155,7 +156,7 @@ const StaffTab = {
         if (!container) return;
 
         // 1. Bouton Création (Header)
-        const createBtn = document.getElementById('btn-staff-create');
+        const createBtn = container.querySelector('#btn-staff-create');
         if (createBtn) createBtn.onclick = () => this.showCreateUserModal();
 
         // 2. Actions sur les lignes du tableau

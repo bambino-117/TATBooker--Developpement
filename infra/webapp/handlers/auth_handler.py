@@ -263,3 +263,19 @@ class AuthHandler:
             "expires_at": data.get("expires_at", "N/A"),
             "seats": license_service.get_seat_info()
         }
+
+    def delete_session_log(self, log_id: int) -> Dict[str, Any]:
+        """
+        Supprime une entrée spécifique de l'audit_trail.
+        Requiert le rôle Admin.
+        """
+        if self.session.current_user_role != 'Admin':
+            logger.warning(f"Tentative de suppression de log par un non-Admin: {self.session.current_username}")
+            return {"success": False, "message": "Accès refusé. Seuls les administrateurs peuvent supprimer des logs."}
+        
+        try:
+            success = db_mgr.delete_audit_trail_entry(log_id)
+            return {"success": success, "message": "Entrée de log supprimée." if success else "Entrée de log introuvable ou erreur."}
+        except Exception as e:
+            logger.error(f"Erreur lors de la suppression de l'entrée de log ID {log_id}: {e}", exc_info=True)
+            return {"success": False, "message": str(e)}

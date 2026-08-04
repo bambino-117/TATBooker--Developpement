@@ -309,6 +309,12 @@ const SettingsTab = {
                         <i class="fas fa-chevron-down folding-icon"></i>
                     </div>
                     <div class="section-content">
+                        ${(/* Règle de rôle temporairement désactivée pour les tests: (userRole === 'Admin' || userRole === 'Company') */ true) ? `
+                        <div class="settings-item">
+                            <span>Mises à jour de l'application</span>
+                            <button class="btn-secondary" data-action="check-for-updates">Vérifier les mises à jour</button>
+                        </div>
+                        ` : ''}
                         <div class="settings-item">
                             <span>Purge RGPD (Droit à l'oubli UBO)</span>
                             <button class="btn-secondary" data-action="maintenance-purge">Lancer la purge (> 5 ans)</button>
@@ -401,6 +407,7 @@ const SettingsTab = {
                 case 'import-template': this.importTemplate(); break;
                 case 'create-template': this.showTemplateEditor(); break;
                 case 'select-p2p-receive-path': this.selectP2PReceivePath(); break;
+                case 'check-for-updates': this.checkForUpdates(); break;
             }
         });
 
@@ -456,11 +463,12 @@ const SettingsTab = {
                                     <th>Fin</th>
                                     <th>Action</th>
                                     <th>Détails</th>
+                                    ${isAdmin ? '<th>Actions</th>' : ''}
                                 </tr>
                             </thead>
                             <tbody id="session-logs-tbody">
-                                ${logs.map((log, index) => `
-                                    <tr data-log-id="${index}">
+                                ${logs.map(log => `
+                                    <tr data-log-id="${log.id}">
                                         ${isAdmin ? `<td>${log.username || 'N/A'}</td>` : ''}
                                         <td>${log.date}</td>
                                         <td>${log.time}</td>
@@ -468,6 +476,12 @@ const SettingsTab = {
                                         <td>${log.action}</td>
                                         <td>${log.details || ''}</td>
                                     </tr>
+                                    ${isAdmin ? `
+                                        <td>
+                                            <button class="btn-icon btn-delete-log" data-action="delete-session-log" data-log-id="${log.id}" title="Supprimer cette entrée">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>` : ''}
                                 `).join('')}
                             </tbody>
                         </table>
@@ -495,6 +509,15 @@ const SettingsTab = {
                     const exportBtn = modalElement.querySelector('#btn-export-session-csv');
                     if (exportBtn) {
                         exportBtn.addEventListener('click', () => this.exportSessionLogsToCSV());
+                    }
+                    // Bind delete events for Admin
+                    if (isAdmin) {
+                        modalElement.querySelectorAll('[data-action="delete-session-log"]').forEach(btn => {
+                            btn.addEventListener('click', (e) => {
+                                const logId = parseInt(e.currentTarget.dataset.logId, 10);
+                                this.deleteSessionLog(logId);
+                            });
+                        });
                     }
                 }
             });
@@ -589,6 +612,32 @@ const SettingsTab = {
             console.error("Erreur lors de l'export PDF du guide:", error);
             UiService.showToast("Impossible de générer le PDF.", "error");
         }
+    },
+
+    /**
+     * Supprime une entrée spécifique de l'historique des sessions.
+     * @param {number} logId - L'ID de l'entrée de log à supprimer.
+     */
+    async deleteSessionLog(logId) {
+        TemplateService.showConfirm(
+            "Supprimer l'entrée de log",
+            `Êtes-vous sûr de vouloir supprimer cette entrée d'historique (ID: ${logId}) ? Cette action est irréversible.`,
+            async () => {
+                try {
+                    const result = await ApiService.call('auth', 'delete_session_log', { log_id: logId });
+                    if (result.success) {
+                        UiService.showToast("Entrée de log supprimée.", "success");
+                        this.showSessionLogs(); // Refresh the modal
+                    } else {
+                        UiService.showToast(`Erreur : ${result.message}`, "error");
+                    }
+                } catch (error) {
+                    console.error("[SettingsTab] Erreur lors de la suppression de l'entrée de log:", error);
+                    UiService.showToast("Erreur technique lors de la suppression.", "error");
+                }
+            },
+            "Supprimer"
+        );
     },
 
     async loadUserTemplates() {
@@ -733,6 +782,73 @@ const SettingsTab = {
                 }
             }
         );
+    },
+
+    async checkForUpdates() {
+        UiService.showToast("Vérification des mises à jour en cours...", "info");
+        try {
+            const result = await ApiService.call('system', 'check_for_updates', {});
+            if (result.success) {
+                if (result.update_available) {
+                    // Étape 2: Afficher une modale de confirmation
+                    const notesHtml = result.notes && result.notes.length > 0
+                        ? `<h4>Notes de version :</h4><ul class="update-notes">${result.notes.map(note => `<li>${note}</li>`).join('')}</ul>`
+                        : '<p>Aucune note de version disponible.</p>';
+
+                    const contentHtml = `
+                        <style>
+                            .update-notes { 
+                                list-style-type: disc; 
+                                padding-left: 20px; 
+                                margin-top: 10px;
+                                background-color: var(--bg-medium-alpha);
+                                padding: 15px;
+                                border-radius: 8px;
+                            }
+                            .update-notes li {
+                                margin-bottom: 5px;
+                            }
+                        </style>
+                        <p>Une nouvelle version de TATBooker est disponible !</p>
+                        <p><strong>Version actuelle :</strong> v${result.current_version}<br>
+                           <strong>Nouvelle version :</strong> v${result.latest_version}</p>
+                        ${notesHtml}
+                    `;
+
+                    const footerHtml = `
+                        <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                            <button id="btn-update-later" class="btn-secondary">Plus tard</button>
+                            <button id="btn-update-now" class="btn-primary">Mettre à jour maintenant</button>
+                        </div>
+                    `;
+
+                    ModalService.show({
+                        id: 'update-confirm-modal',
+                        title: 'Mise à jour disponible',
+                        content: contentHtml + footerHtml,
+                        onDisplay: (modalElement) => {
+                            modalElement.querySelector('#btn-update-later').addEventListener('click', () => {
+                                ModalService.close('update-confirm-modal');
+                            });
+                            modalElement.querySelector('#btn-update-now').addEventListener('click', () => {
+                                UiService.showToast("Lancement de la mise à jour... L'application va se fermer.", "info", 10000);
+                                ModalService.close('update-confirm-modal');
+                                ApiService.call('system', 'start_update', { url: result.url });
+                            });
+                        }
+                    });
+                } else if (result.error) {
+                    UiService.showToast(`Erreur : ${result.error}`, "error");
+                } else {
+                    UiService.showToast("Votre application est à jour.", "info");
+                }
+            } else {
+                UiService.showToast("Échec de la vérification des mises à jour.", "error");
+            }
+        } catch (error) {
+            console.error("Erreur lors de la vérification des mises à jour:", error);
+            UiService.showToast("Erreur de communication avec le service de mise à jour.", "error");
+        }
     },
 
     async selectP2PReceivePath() {

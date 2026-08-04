@@ -1,5 +1,52 @@
 # 📜 Historique des Modifications - TATBooker
 
+## [V3.1.1] - 2026-08-05 : Stabilisation & Corrections de Régressions
+
+### ✨ Fonctionnalités
+- **Système de Mise à Jour (Étape 1 & 2)**:
+    - Ajout d'un bouton "Vérifier les mises à jour" dans les paramètres.
+    - Le système compare la version locale à un `manifest.json` distant pour détecter les nouvelles versions.
+    - Une modale de confirmation s'affiche si une mise à jour est disponible, présentant les notes de version et proposant de lancer la mise à jour.
+    - Le processus de téléchargement est initié en arrière-plan et l'application est configurée pour se fermer automatiquement.
+
+### 🐛 Corrections & Améliorations
+- **API Système (Points 6, 8)**: Le `SystemHandler` a été correctement enregistré dans `main_webapp.py`, restaurant les fonctionnalités dépendantes (guide utilisateur, modification du chemin P2P).
+- **Widget de Session (Points 2, 3)**:
+  - La persistance du minuteur de session est maintenant assurée via le `localStorage`, permettant au compteur de survivre à un rafraîchissement de la page.
+  - La logique du bouton de session a été entièrement restaurée : le bouton bascule correctement entre "Démarrer" et "Terminer la session".
+- **Parsing des Paramètres (Point 1)**: Correction de l'erreur `The specified value "null" cannot be parsed` dans `settingsTab.js` en utilisant l'opérateur de coalescence (`??`) pour fournir des valeurs par défaut.
+- **Bascule de Thème (Point 4)**: La logique a été corrigée dans `ThemeManager.js`. La classe `theme-dark` est maintenant appliquée sur `document.body` et la persistance utilise `ApiService` au lieu du `localStorage`.
+- **Modale des Logs (Point 5)**: Remplacement de l'appel obsolète `TemplateService.showCustomModal` par `ModalService.show` dans `settingsTab.js`, réactivant l'affichage de l'historique des sessions.
+- **Formulaire Utilisateur (Point 7)**: La modale de création d'utilisateur a été migrée vers `ModalService` dans `staffTab.js`, rendant le bouton "Annuler" fonctionnel et améliorant l'affichage des erreurs (ex: limite de sièges atteinte).
+- **Améliorations UI (Point 9)**:
+  - Le nom de l'utilisateur et l'indicateur "ONLINE" ont été déplacés du header vers la barre de statut.
+  - Le style des notifications (toasts) a été revu pour un meilleur contraste et une animation plus douce.
+- **Erreurs Backend (`analytics_service.py`)**:
+  - Correction d'une erreur d'encodage sur les statuts (`Confirmé`).
+  - Suppression de l'argument `dict_factory` non supporté lors de la récupération des revenus mensuels.
+- **Robustesse au Démarrage**: Implémentation d'un import paresseux (lazy import) pour les dépendances PDF (`markdown2`, `weasyprint`) dans `system_handler.py`, empêchant l'application de crasher si elles ne sont pas installées.
+
+- **Statut Utilisateur P2P**: Le sélecteur de statut ("En travail", "En pause", etc.) envoie désormais les mises à jour au backend pour une future diffusion sur le réseau P2P.
+- **Synchronisation Statut/Session**: Le sélecteur de statut est maintenant dynamiquement activé ou désactivé en fonction de l'état de la session de travail, améliorant la cohérence de l'UX.
+
+### 🏗️ Architecture & Backend
+- **`main_webapp.py`**: Enregistrement du `SystemHandler` dans le bridge de l'API.
+- **`core/update_service.py`**: Création du service pour gérer la logique de vérification de version, de téléchargement et de lancement du bootstrapper.
+- **`infra/webapp/handlers/system_handler.py`**:
+    - Ajout de l'endpoint `check_for_updates` pour interroger le service de mise à jour.
+    - Ajout de l'endpoint `start_update` qui lance le téléchargement dans un thread séparé et prépare la fermeture de l'application.
+- **`main_webapp.py`**: Le `api_bridge` est maintenant accessible depuis les handlers via le `service_locator` pour permettre la fermeture de l'application.
+- **`core/analytics_service.py`**: Correction de la requête SQL (encodage) et suppression de l'argument `dict_factory`.
+- **`infra/webapp/handlers/system_handler.py`**: Refactorisation pour utiliser un import paresseux des bibliothèques de conversion PDF.
+
+### 🎨 Frontend
+- **`webapp/js/components/sessionWidget.js`**: Refonte complète pour gérer la persistance de session via `localStorage`, la logique de bascule du bouton, et la synchronisation de l'état du sélecteur de statut. Ajout de l'envoi du statut P2P.
+- **`webapp/js/components/settingsTab.js`**: Correction des appels de modale et de la gestion des valeurs `null`.
+- **`webapp/js/managers/themeManager.js`**: Correction de la cible CSS (`document.body`) et de la méthode de persistance du thème.
+- **`webapp/js/components/staffTab.js`**: Migration de la modale de création d'utilisateur vers `ModalService` pour une meilleure gestion des erreurs et de l'UX.
+- **`webapp/js/components/settingsTab.js`**: Ajout du bouton "Vérifier les mises à jour" et de la logique d'appel API. La fonction `checkForUpdates` a été enrichie pour afficher une modale détaillée (`ModalService`) en cas de nouvelle version.
+- **`webapp/index.html` & `webapp/styles.css`**: Réorganisation de l'affichage du statut utilisateur et amélioration du style des notifications.
+
 ## [V3.1.0] - 2026-08-04 : Géocodage Dynamique & Améliorations UX
 
 ### ✨ Fonctionnalités
