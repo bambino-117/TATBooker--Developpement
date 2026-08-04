@@ -1,109 +1,120 @@
-# TATBooker
+# TATBooker - Solution de Gestion pour Agences de Voyage
 
-TATBooker est une solution de gestion centralisée pour la création, la validation et le suivi des disponibilités touristiques, conçue pour accompagner les équipes commerciales et opérationnelles dans la préparation de voyages et de réservations.
+![TATBooker Logo](webapp/assets/logo_tat_coloured.png)
 
-## Nouveautés de la version
-Version actuelle : V3.00
+TATBooker est une application de bureau multi-plateforme conçue pour les tour-opérateurs et les agences de voyage. Elle centralise la gestion des partenaires, la création de circuits, la planification, la facturation et la collaboration d'équipe dans une interface unique et moderne.
 
-- Stabilisation complète du démarrage : suppression des vestiges de l'ancienne architecture (`WebApi`), réécriture propre de `main_webapp.py` autour de `AppController` + `Bridge`.
-- Authentification web fonctionnelle : correction du bridge pywebview 6.x (`js_api` dans `create_window`), méthodes directes `login`/`getCurrentUser`/`is_backend_ready` exposées sur le bridge.
-- Tous les handlers enregistrés : `auth`, `settings`, `dashboard`, `partners`, `prospects`, `tour` — tous les onglets chargent leurs données correctement.
-- Correction des settings : résolution du `user_id` par catégorie (`Company`/`Editor` → 0, `Employee` → session courante).
-- Corrections runtime : `get_root_dir()`, `_fetch_json_from_url(url)`, `register_handler()`, `get_stats()` manquants ajoutés.
+L'application est construite sur une architecture hybride robuste :
+- **Backend** : Python
+- **Frontend** : HTML, CSS, JavaScript
+- **Pont** : `pywebview` pour une expérience de bureau native.
 
-## Fonctionnalités clés
-- Gestion des partenaires et de l'inventaire des disponibilités.
-- Assistant de création de tour guidé, étape par étape.
-- Contrôle des conflits de disponibilité via l'interface web.
-- Authentification et gestion des rôles : Admin, Company, Editor, Employee.
-- Calcul de prix dynamique avec marge agence et arrondi intelligent.
-- Support multi-devises et conversion en temps réel.
-- Audit trail des actions utilisateur.
-- Validation des données métier et mode discret pour les prix sensibles.
-- Gestion de configuration, prospects, facturation et tours sauvegardés.
+---
 
-## Architecture du projet
-L'application est structurée par couches pour faciliter la maintenance et l'évolution :
+## 📑 Table des Matières
 
-- core : logique métier et calculs.
-- datas : accès aux données avec support SQLite et PostgreSQL.
-- infra : services système, authentification, sessions, fenêtres et orchestration UI.
-- infra/webapp : handlers, session manager, window manager et UI delegate.
-- integrations : connexions externes (Google, Outlook, ICS, images, etc.).
-- webapp : interface utilisateur basée sur HTML/CSS/JS via Pywebview.
-- scripts : utilitaires de configuration, maintenance et migration.
+1.  Fonctionnalités Clés
+2.  Installation
+3.  Lancement de l'Application
+4.  Architecture du Projet
+5.  Documentation
+6.  Roadmap
 
-## Sécurité et gouvernance
-- Protection des données sensibles avec logique RGPD et géo-gating.
-- Intégrité documentaire et traçabilité via signatures et journalisation.
-- Gestion granulaire des droits avec mécanismes RBAC et accès temporaires audités.
-- Console de diagnostic et logs structurés pour le suivi des opérations.
+---
 
-## Prérequis
-- Python 3.10 ou supérieur
-- pip installé
+## ✨ Fonctionnalités Clés
 
-## Installation
-1. Cloner le dépôt :
-   ```bash
-   git clone <repo-url>
-   cd TATBooker
-   ```
-2. Créer un environnement virtuel :
-   ```bash
-   python -m venv .venv
-   .\.venv\Scripts\activate
-   ```
-3. Installer les dépendances :
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Configurer l'environnement :
-   ```bash
-   python scripts/setup_env.py
-   ```
+- **Gestion CRM Complète** : Suivi des partenaires et prospects, gestion des contrats et des statuts.
+- **Assistant de Création de Tours** : Interface multi-sessions pour construire plusieurs devis simultanément avec sauvegarde automatique.
+- **Calendrier Interactif** : Planification visuelle des tours avec gestion des statuts et codes couleur.
+- **Écosystème P2P** : Messagerie instantanée et transfert de fichiers entre utilisateurs sur le même réseau local.
+- **Facturation & Personnalisation** : Génération de devis/factures PDF avec un système de templates personnalisables par l'utilisateur.
+- **Gestion d'Équipe Avancée** : Rôles (`Admin`, `Company`, `Editor`, `Employee`), permissions granulaires et journal d'audit complet.
+- **Mise à Jour Automatique** : Système intégré pour vérifier et appliquer les nouvelles versions de l'application.
+- **Outils de Diagnostic** : Console SQL en lecture seule, gestionnaires de logs et outils de maintenance de la base de données.
+- **Architecture Robuste** : Démarrage en mode sans échec, gestion des dépendances paresseuse et intégrité des configurations.
 
-Ce script génère le fichier .env ainsi que la clé de chiffrement nécessaire au démarrage.
+---
 
-## Configuration de la base de données
-### SQLite (par défaut)
-- Base locale simple et prête à l'emploi.
-- Fichier principal : tatbooker.db.
+## 🚀 Installation
 
-### PostgreSQL (optionnel)
-Pour activer PostgreSQL, définir les variables suivantes dans .env :
+Suivez ces étapes pour mettre en place votre environnement de développement.
+
+### 1. Prérequis
+
+- **Python 3.10** ou une version plus récente.
+- **pip** (généralement inclus avec Python).
+- **Git** pour cloner le dépôt.
+
+### 2. Cloner le Dépôt
 
 ```bash
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=tatbooker_user
-DB_PASSWORD=motdepasse
-DB_NAME=tatbooker
+git clone https://github.com/bambino-117/TATBooker---Developpement.git
+cd TATBooker---Developpement
 ```
 
-La détection automatique bascule vers PostgreSQL si ces paramètres sont présents.
+### 3. Installer les Dépendances
 
-## Démarrage
-Depuis la racine du projet :
+Il est recommandé d'utiliser un environnement virtuel.
+
+```bash
+# Créer un environnement virtuel (optionnel mais recommandé)
+python -m venv venv
+source venv/bin/activate  # Sur Windows: venv\Scripts\activate
+
+# Installer les paquets requis
+pip install -r requirements.txt
+```
+
+### 4. Configurer l'Environnement
+
+Ce script génère le fichier `.env` et la clé de chiffrement `secret.key`.
+
+```bash
+python scripts/setup_env.py
+```
+
+### 5. (Optionnel) Initialiser les Comptes de Test
+
+Pour peupler la base de données avec des comptes utilisateurs prédéfinis pour les tests (`admin`, `patatmayo`, `legitandevo`, etc.).
+
+```bash
+python scripts/setup_test_accounts.py
+```
+
+---
+
+## 🏁 Lancement de l'Application
+
+Une fois l'installation terminée, lancez l'application avec la commande suivante :
 
 ```bash
 python main_webapp.py
 ```
 
-Au premier lancement, l'application initialise automatiquement la base SQLite et crée les structures nécessaires.
+Au premier lancement, la base de données `tatbooker.db` sera créée et un compte `admin` (`root`) sera initialisé si aucun n'existe.
 
-## Scripts utiles
-- python scripts/setup_env.py : création du fichier .env et génération de la clé de chiffrement.
-- python scripts/setup_prospects_db.py : création de la table prospects.
-- python scripts/setup_tours_db.py : création de la table tours_valides.
-- python scripts/reset_users.py : réinitialisation des comptes utilisateurs si ce script est disponible.
+---
 
-## Documentation
-- [GUIDE_UTILISATEUR.md](GUIDE_UTILISATEUR.md)
-- [roadmap.md](roadmap.md)
-- [historique.md](historique.md)
-- [.gitattributes](.gitattributes)
+## 🏗️ Architecture du Projet
 
-## Notes de livraison
-- Le dépôt inclut désormais une configuration de diff GitHub via [.gitattributes](.gitattributes) pour améliorer la lisibilité des changements.
-- La documentation a été alignée sur l'état actuel du projet pour faciliter les revues et les prochains commits.
+- **`/core`** : Contient la logique métier pure de l'application, indépendante de l'infrastructure.
+- **`/infra`** : Gère les aspects techniques : contrôleurs, handlers d'API, gestionnaires de fenêtres, services système.
+- **`/datas`** : Couche d'accès aux données, responsable de la communication avec la base de données.
+- **`/webapp`** : Contient tous les fichiers du frontend (HTML, CSS, JavaScript).
+  - `js/components/` : Composants UI pour chaque onglet (Dashboard, Partners, etc.).
+  - `js/managers/` : Gestionnaires d'état et de logique pour le frontend.
+- **`main_webapp.py`** : Point d'entrée de l'application qui initialise `pywebview` et le pont API.
+
+---
+
+## 📚 Documentation
+
+Pour un guide détaillé sur l'utilisation de toutes les fonctionnalités, veuillez consulter le **GUIDE_UTILISATEUR.md**.
+
+---
+
+## 🗺️ Roadmap
+
+Le suivi des développements, des objectifs futurs et des priorités est disponible dans le fichier **2roadmap.md**.
+
